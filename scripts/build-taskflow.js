@@ -47,10 +47,9 @@ const TARGETS = [
     path.join(ROOT, 'projects', 'tasks_app', 'dashboard.html'),
     path.join(ROOT, 'projects', 'tasks_app', 'plan.html'),
     path.join(ROOT, 'projects', 'whiteboard', 'index.html'),
-    path.join(ROOT, 'projects', 'tasks_app', 'cra.html'),
-    path.join(ROOT, 'projects', 'tasks_app', 'orgchart.html')
+    path.join(ROOT, 'projects', 'tasks_app', 'cra.html')
 ];
-// Le CSS commun aux 8 widgets desormais (harmonisation complete des en-tetes).
+// Le CSS commun aux 7 widgets desormais (harmonisation complete des en-tetes).
 const UI_TARGETS = TARGETS.slice();
 
 const NOTE = ' -- GENERE par scripts/build-taskflow.js, NE PAS EDITER ICI';

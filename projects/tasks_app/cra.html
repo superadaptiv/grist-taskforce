@@ -444,7 +444,7 @@ textarea { line-height: 1.45; }
 
 <div class="legend">
   <span id="lgUnit"></span>
-  <span style="margin-left:auto">Saisie du realise par jour - validation par le chef (annuaire) - export Excel</span>
+  <span style="margin-left:auto">Saisie du realise par jour - export Excel</span>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1032,6 +1032,7 @@ const TF_I18N = (function () {
         "Effacer la recherche": "Suche löschen",
         "Effacer les filtres": "Filter zurücksetzen",
         "Effectif": "Personalbestand",
+        "Elle cree la table": "Sie legt die Tabelle an",
         "Elle cree les tables": "Sie legt die Tabellen an",
         "elle sera enregistrée telle quelle.": "sie wird unverändert gespeichert.",
         "Email": "E-Mail",
@@ -1313,6 +1314,7 @@ const TF_I18N = (function () {
         "Rôle": "Rolle",
         "Routes API": "API-Routen",
         "Saisi via la Feuille de temps": "Über den Stundenzettel erfasst",
+        "Saisie du realise par jour - export Excel": "Tägliche Zeiterfassung – Excel-Export",
         "Saisie du realise par jour - validation par le chef (annuaire) - export Excel": "Tägliche Zeiterfassung – Freigabe durch Vorgesetzte (Verzeichnis) – Excel-Export",
         "Saisies de temps": "Zeiterfassungen",
         "Saisissez au moins": "Geben Sie mindestens",
@@ -3555,15 +3557,14 @@ const S = {
   me: null,                 // id Team du connecte
   meName: '',               // nom du connecte
   meUserId: null,           // userId Grist
-  team: [], tasks: [], projects: [], entries: [], feuilles: [],
+  team: [], tasks: [], projects: [], entries: [],
   weekStart: 0,             // ms, lundi
   unit: 'heures',           // heures | jours | demi
   hoursPerDay: 7,
   extraRows: [],            // taches ajoutees manuellement a la grille (ids)
   hasTable: false,
-  tab: 'saisie',            // saisie | valider
-  feuilles: [],             // enveloppes personne x semaine (workflow)
-  mesGeres: [],             // ids Team que je supervise (agents_geres de l'annuaire)
+  // 16/12/2026 : workflow soumettre / valider retire avec l'organigramme (decision de Peter).
+  // La CRA ne sert plus qu'a saisir et exporter ; une table Feuilles existante est ignoree.
 };
 
 // En-tete partagee (meme moteur que Kanban/Gantt/Calendar/Dashboard) : le markup des controles
@@ -3575,10 +3576,6 @@ TF.ui.mount({
     meta: '<div class="status"><span class="dot" id="stDot"></span><span id="stTxt">Demo</span></div>'
   },
   view: [
-    TF.ui.segmented({ cls: 'tab-seg', items: [
-      { label: 'Ma semaine', id: 'tabSaisie', active: true, onclick: "switchTab('saisie')" },
-      { label: 'A valider', id: 'tabValider', onclick: "switchTab('valider')" }
-    ] }),
     TF.ui.periodNav({ id: 'wLabel', text: '', prev: 'weekPrev()', next: 'weekNext()', today: 'weekNow()' }),
     TF.ui.segmented({ cls: 'unit-seg', items: [
       { label: 'h', id: 'uHeures', active: true, onclick: "setUnit('heures')" },
@@ -3588,7 +3585,6 @@ TF.ui.mount({
   ],
   tools: [],
   actions: [
-    TF.ui.button({ id: 'submitBtn', icon: 'check', label: 'Soumettre la semaine', primary: true }),
     TF.ui.button({ id: 'exportBtn', icon: 'download', label: 'Export', title: 'Export Excel (CSV)', onclick: 'exportCSV()' })
   ]
 });
@@ -3651,11 +3647,6 @@ function loadDemo() {
     { id: 5, membre: 2, tache: 2, date: d(0), heures: 6 },
     { id: 6, membre: 2, tache: 2, date: d(1), heures: 7 },
   ];
-  S.feuilles = [
-    { id: 1, membre: 2, semaine: msToGrist(S.weekStart), statut: 'soumis' },
-    { id: 2, membre: 3, semaine: msToGrist(S.weekStart), statut: 'soumis' },
-  ];
-  S.mesGeres = [2, 3];   // demo : Alice supervise Bob + Claire
   render();
 }
 
@@ -3665,44 +3656,23 @@ function render() {
   document.getElementById('stTxt').textContent = (S.gOk ? 'Connecte' : 'Demo') + (S.meName ? ' · ' + S.meName : '');
   document.getElementById('wLabel').textContent = weekLabel();
   document.getElementById('lgUnit').textContent = 'Unite : ' + unitLabel() + (S.unit !== 'heures' ? ' (' + S.hoursPerDay + ' h/jour)' : '');
-  // Onglet "A valider" : visible seulement si je supervise des agents (annuaire)
-  const tv = document.getElementById('tabValider');
-  const pending = S.feuilles.filter(f => S.mesGeres.includes(f.membre) && f.statut === 'soumis').length;
-  tv.style.display = S.mesGeres.length ? 'inline-block' : 'none';
-  tv.textContent = 'A valider' + (pending ? ' (' + pending + ')' : '');
-  document.getElementById('tabSaisie').classList.toggle('active', S.tab === 'saisie');
-  document.getElementById('tabValider').classList.toggle('active', S.tab === 'valider');
-  updateSubmitBtn();
+  document.getElementById('exportBtn').style.display = (S.hasTable && S.me) ? '' : 'none';
   const main = document.getElementById('main');
   if (!S.hasTable) {
     main.innerHTML = '<div class="empty-cta">La feuille de temps n\'est pas encore activee sur ce document.<br>'
-      + 'Elle cree les tables <b>TimeEntries</b> + <b>Feuilles</b> (opt-in, non destructif).<br><br>'
+      + 'Elle cree la table <b>TimeEntries</b> (opt-in, non destructif).<br><br>'
       + '<button class="btn primary" id="activateBtn">Activer la feuille de temps</button></div>';
     const b = document.getElementById('activateBtn'); if (b) b.onclick = activate;
     return;
   }
   if (!S.me) { main.innerHTML = '<div class="empty-cta">Impossible de t\'identifier dans la table Team.<br>Verifie que ta ligne Team a le bon email / gristUserId.</div>'; return; }
-  if (S.tab === 'valider') return renderValider();
   renderSaisie();
-}
-
-function updateSubmitBtn() {
-  const sb = document.getElementById('submitBtn'), eb = document.getElementById('exportBtn');
-  eb.style.display = (S.hasTable && S.me) ? '' : 'none';
-  if (!(S.tab === 'saisie' && S.hasTable && S.me)) { sb.style.display = 'none'; return; }
-  sb.style.display = '';
-  const st = myStatut();
-  const sbLabel = (t) => { const l = sb.querySelector('.btn-label'); if (l) l.textContent = t; else sb.textContent = t; };
-  if (st === 'valide') { sbLabel('Semaine validee'); sb.disabled = true; sb.className = 'btn'; sb.onclick = null; }
-  else if (st === 'soumis') { sbLabel('Retirer (soumise)'); sb.disabled = false; sb.className = 'btn'; sb.onclick = withdrawWeek; }
-  else { sbLabel('Soumettre la semaine' + (st === 'rejete' ? ' (rejetee)' : '')); sb.disabled = false; sb.className = 'btn primary'; sb.onclick = submitWeek; }
 }
 
 function renderSaisie() {
   const main = document.getElementById('main');
-  const days = weekDays(), todayMs = Date.now(), locked = isLocked(), st = myStatut();
+  const days = weekDays(), todayMs = Date.now();
   let html = '';
-  if (st !== 'brouillon') html += '<div class="fstatus ' + st + '">Feuille ' + ({ soumis: 'SOUMISE - en attente de validation', valide: 'VALIDEE', rejete: 'REJETEE - a corriger et resoumettre' }[st] || st) + '</div>';
   html += '<table class="grid"><thead><tr><th class="left">Tache</th><th class="left">Projet / imputation</th>';
   days.forEach((d, i) => { const dt = new Date(d); html += '<th class="day' + (sameDay(d, todayMs) ? ' today' : '') + '">' + JOURS[i] + '<br><small>' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</small></th>'; });
   html += '<th class="total">Total</th></tr></thead><tbody>';
@@ -3713,14 +3683,14 @@ function renderSaisie() {
     days.forEach((d) => {
       const h = cellHours(t.id, d);
       html += '<td class="day' + (h ? ' filled' : '') + (sameDay(d, todayMs) ? ' today' : '') + '">'
-        + '<input type="number" min="0" step="' + (S.unit === 'heures' ? '0.5' : '0.25') + '" value="' + fmtQty(h) + '"' + (locked ? ' disabled' : '') + ' onchange="setCell(' + t.id + ',' + d + ',this.value)"></td>';
+        + '<input type="number" min="0" step="' + (S.unit === 'heures' ? '0.5' : '0.25') + '" value="' + fmtQty(h) + '" onchange="setCell(' + t.id + ',' + d + ',this.value)"></td>';
     });
     html += '<td class="total">' + (fmtQty(taskWeekHours(t.id)) || '0') + '</td></tr>';
   }
   html += '</tbody><tfoot><tr><td class="left" colspan="2">Total ' + unitLabel() + '</td>';
   days.forEach((d) => html += '<td>' + (fmtQty(dayHours(d)) || '0') + '</td>');
   html += '<td class="total">' + (fmtQty(weekHours()) || '0') + '</td></tr></tfoot></table>';
-  if (!locked) {
+  {
     const inGrid = new Set(tasks.map(t => t.id));
     const addable = S.tasks.filter(t => !inGrid.has(t.id));
     if (addable.length) html += '<div class="addrow"><select id="addSel"><option value="">+ Ajouter une tache...</option>' + addable.map(t => '<option value="' + t.id + '">' + esc(t.titre) + ' (' + esc(projName(t)) + ')</option>').join('') + '</select></div>';
@@ -3728,25 +3698,6 @@ function renderSaisie() {
   main.innerHTML = html;
   const sel = document.getElementById('addSel');
   if (sel) sel.onchange = () => { if (sel.value) { S.extraRows.push(Number(sel.value)); render(); } };
-}
-
-function renderValider() {
-  const main = document.getElementById('main');
-  const subs = S.feuilles.filter(f => S.mesGeres.includes(f.membre)).sort((a, b) => (a.statut === 'soumis' ? 0 : 1) - (b.statut === 'soumis' ? 0 : 1));
-  if (!subs.length) { main.innerHTML = '<div class="empty-cta">Aucune feuille de ton equipe pour l\'instant.</div>'; return; }
-  let html = '<table class="grid"><thead><tr><th class="left">Agent</th><th class="left">Semaine</th><th class="total">Total</th><th class="left">Statut</th><th class="left">Action</th></tr></thead><tbody>';
-  for (const f of subs) {
-    const p = S.team.find(t => t.id === f.membre), wk = gristToMs(f.semaine);
-    const act = f.statut === 'soumis'
-      ? '<button class="btn primary" onclick="validerFeuille(' + f.id + ')">Valider</button> <button class="btn" onclick="rejeterFeuille(' + f.id + ')">Rejeter</button>' : '';
-    html += '<tr><td class="tcell">' + esc(p ? p.nom : '?') + '</td>'
-      + '<td class="tcell">' + new Date(wk).toLocaleDateString(TF_I18N.locale(), { day: 'numeric', month: 'short' }) + '</td>'
-      + '<td class="total">' + (fmtQty(weekTotalFor(f.membre, wk)) || '0') + '</td>'
-      + '<td class="tcell"><span class="fbadge ' + f.statut + '">' + f.statut + '</span></td>'
-      + '<td class="tcell">' + act + '</td></tr>';
-  }
-  html += '</tbody></table>';
-  main.innerHTML = html;
 }
 
 function weekLabel() {
@@ -3795,34 +3746,15 @@ function setUnit(u) {
   const btn = document.getElementById(map[u]); if (btn) btn.classList.add('active');
   S.unit = u; render();
 }
-function switchTab(t) { S.tab = t; render(); }
-
-// ---- Workflow : soumission / validation par le chef (via l'annuaire) ------
-function myStatut() { const f = S.feuilles.find(x => x.membre === S.me && sameDay(gristToMs(x.semaine), S.weekStart)); return f ? f.statut : 'brouillon'; }
-function isLocked() { return ['soumis', 'valide'].includes(myStatut()); }
-function weekTotalFor(membre, wkMs) { let h = 0; for (let i = 0; i < 7; i++) { const d = wkMs + i * DAY; for (const e of S.entries) if (e.membre === membre && sameDay(gristToMs(e.date), d)) h += Number(e.heures) || 0; } return h; }
-async function setFeuille(membre, wkSec, patch) {
-  const ex = S.feuilles.find(f => f.membre === membre && sameDay(gristToMs(f.semaine), wkSec * 1000));
-  if (ex) { Object.assign(ex, patch); if (!S.alone) await grist.docApi.applyUserActions([['UpdateRecord', 'Feuilles', ex.id, patch]]); return ex; }
-  const base = Object.assign({ membre: membre, semaine: wkSec }, patch);
-  if (S.alone) { const nid = Math.max(0, ...S.feuilles.map(f => f.id)) + 1; const f = Object.assign({ id: nid }, base); S.feuilles.push(f); return f; }
-  const r = await grist.docApi.applyUserActions([['AddRecord', 'Feuilles', null, base]]);
-  const f = Object.assign({ id: r.retValues[0] }, base); S.feuilles.push(f); return f;
-}
-async function submitWeek() { try { await setFeuille(S.me, msToGrist(S.weekStart), { statut: 'soumis' }); render(); toast('Semaine soumise pour validation'); } catch (e) { toast('Refuse : ' + (e.message || e)); } }
-async function withdrawWeek() { try { await setFeuille(S.me, msToGrist(S.weekStart), { statut: 'brouillon' }); render(); toast('Soumission retiree'); } catch (e) { toast('Refuse : ' + (e.message || e)); } }
-window.validerFeuille = async (id) => { const f = S.feuilles.find(x => x.id === id); if (!f) return; f.statut = 'valide'; render(); if (!S.alone) { try { await grist.docApi.applyUserActions([['UpdateRecord', 'Feuilles', id, { statut: 'valide', validePar: S.me, dateValidation: msToGrist(Date.now()) }]]); } catch (e) { toast('Refuse : ' + (e.message || e)); } } toast('Feuille validee'); };
-window.rejeterFeuille = async (id) => { const f = S.feuilles.find(x => x.id === id); if (!f) return; f.statut = 'rejete'; render(); if (!S.alone) { try { await grist.docApi.applyUserActions([['UpdateRecord', 'Feuilles', id, { statut: 'rejete' }]]); } catch (e) { toast('Refuse : ' + (e.message || e)); } } toast('Feuille rejetee'); };
 
 // ---- Export Excel (CSV + BOM, comme le Plan) ------------------------------
 function exportCSV() {
   const nameOf = (id) => { const p = S.team.find(t => t.id === id); return p ? p.nom : id; };
   const taskOf = (id) => { const t = S.tasks.find(x => x.id === id); return t ? t.titre : id; };
   const projOf = (id) => { const t = S.tasks.find(x => x.id === id); if (!t) return ''; const p = S.projects.find(x => x.id === t.projet); return p ? p.nom : ''; };
-  const statutOf = (membre, dateSec) => { const wk = mondayOf(dateSec * 1000); const f = S.feuilles.find(x => x.membre === membre && sameDay(gristToMs(x.semaine), wk)); return f ? f.statut : 'brouillon'; };
   const fmtDate = (sec) => { const d = new Date(sec * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const rows = [['Agent', 'Date', 'Projet/Imputation', 'Tache', 'Heures', 'Statut feuille']];
-  S.entries.slice().sort((a, b) => a.date - b.date).forEach(e => rows.push([nameOf(e.membre), fmtDate(e.date), projOf(e.tache), taskOf(e.tache), String(e.heures), statutOf(e.membre, e.date)]));
+  const rows = [['Agent', 'Date', 'Projet/Imputation', 'Tache', 'Heures']];
+  S.entries.slice().sort((a, b) => a.date - b.date).forEach(e => rows.push([nameOf(e.membre), fmtDate(e.date), projOf(e.tache), taskOf(e.tache), String(e.heures)]));
   const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'feuilles-de-temps.csv'; a.click();
@@ -3840,39 +3772,18 @@ async function loadGrist() {
   S.weekStart = S.weekStart || mondayOf(Date.now());
   const tables = await grist.docApi.listTables();
   S.hasTable = tables.includes('TimeEntries');
-  S.team = colObjToRows(await grist.docApi.fetchTable('Team')).map(r => ({ id: r.id, nom: r.nom, email: r.email, gristUserId: r.gristUserId, entite: Number(r.entite) || 0, agentsGeres: refIds(r.agents_geres) }));
-  // Annuaire (Entites) : Refs SIMPLES parent/chef — necessaires pour recalculer "qui je gere" cote client
-  // (la colonne FORMULE Team.agents_geres se vide en passant par le relais launcher : valeurs null).
-  S.entites = tables.includes('Entites') ? colObjToRows(await grist.docApi.fetchTable('Entites')).map(e => ({ id: e.id, parent: Number(e.parent) || 0, chef: Number(e.chef) || 0 })) : [];
+  S.team = colObjToRows(await grist.docApi.fetchTable('Team')).map(r => ({ id: r.id, nom: r.nom, email: r.email, gristUserId: r.gristUserId }));
   S.tasks = tables.includes('Tasks') ? colObjToRows(await grist.docApi.fetchTable('Tasks')).map(r => ({ id: r.id, titre: r.titre, projet: r.projet, assignees: r.assignees })) : [];
   S.projects = tables.includes('Projects') ? colObjToRows(await grist.docApi.fetchTable('Projects')).map(r => ({ id: r.id, nom: r.nom })) : [];
   S.entries = S.hasTable ? colObjToRows(await grist.docApi.fetchTable('TimeEntries')).map(r => ({ id: r.id, membre: r.membre, tache: r.tache, date: r.date, heures: r.heures })) : [];
-  S.feuilles = tables.includes('Feuilles') ? colObjToRows(await grist.docApi.fetchTable('Feuilles')).map(r => ({ id: r.id, membre: r.membre, semaine: r.semaine, statut: r.statut, validePar: r.validePar, motifRejet: r.motifRejet })) : [];
   S.meUserId = await getMyUserId();
   // resolution "moi" : par gristUserId (si pont present) sinon 1er membre (fallback demo-like)
   let me = S.team.find(t => t.gristUserId && t.gristUserId === S.meUserId);
   S.me = me ? me.id : (S.team[0] ? S.team[0].id : null);
   const meRow = S.team.find(t => t.id === S.me);
   S.meName = meRow ? meRow.nom : '';
-  // "Qui je gere" : recalcul cote client depuis l'annuaire (Refs simples, robuste au relais) ;
-  // repli sur la formule agents_geres si pas d'Entites mais ids valides (widget direct hors relais).
-  S.mesGeres = S.me ? computeMesGeres(S.me) : [];
-  if (!S.mesGeres.length && meRow) { const f = (meRow.agentsGeres || []).filter(id => id && id !== S.me); if (f.length) S.mesGeres = f; }
   S.gOk = true;
   render();
-}
-// chaine_chefs d'une personne = chefs de son entite + entites ancetres (Entites.parent), borne anti-cycle.
-function chaineChefsOf(entiteId) {
-  const byId = {}; for (const e of (S.entites || [])) byId[e.id] = e;
-  const chefs = []; const seen = new Set(); let e = byId[entiteId];
-  while (e && !seen.has(e.id)) { seen.add(e.id); if (e.chef) chefs.push(e.chef); e = e.parent ? byId[e.parent] : null; }
-  return chefs;
-}
-// agents_geres de "me" = personnes (hors soi) dont la chaine_chefs contient me. Replique F_GERES de l'annuaire.
-function computeMesGeres(me) {
-  const out = [];
-  for (const a of (S.team || [])) { if (a.id === me) continue; if (chaineChefsOf(a.entite).includes(me)) out.push(a.id); }
-  return out;
 }
 
 async function activate() {
@@ -3883,11 +3794,6 @@ async function activate() {
       { id: 'membre', type: 'Ref:Team' }, { id: 'tache', type: 'Ref:Tasks' },
       { id: 'date', type: 'Date' }, { id: 'heures', type: 'Numeric' },
       { id: 'imputation', type: 'Text' }, { id: 'description', type: 'Text' },
-    ]]);
-    if (!tables.includes('Feuilles')) actions.push(['AddTable', 'Feuilles', [
-      { id: 'membre', type: 'Ref:Team' }, { id: 'semaine', type: 'Date' },
-      { id: 'statut', type: 'Choice', widgetOptions: JSON.stringify({ choices: ['brouillon', 'soumis', 'valide', 'rejete'] }) },
-      { id: 'validePar', type: 'Ref:Team' }, { id: 'dateValidation', type: 'Date' }, { id: 'motifRejet', type: 'Text' },
     ]]);
     if (actions.length) await grist.docApi.applyUserActions(actions);
     await loadGrist();

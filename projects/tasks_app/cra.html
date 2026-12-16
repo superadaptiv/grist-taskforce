@@ -72,6 +72,42 @@ tfoot td.left { text-align: left; color: var(--text-muted); font-weight: 600; }
 .fbadge.valide { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
 .fbadge.rejete { background: color-mix(in srgb, var(--over) 20%, transparent); color: var(--over); }
 .tcell .btn { padding: 5px 10px; font-size: .74rem; }
+.mode-note { color: var(--text-muted); font-size: .76rem; margin: 10px 2px 0; max-width: 80ch; line-height: 1.5; }
+/* Saisies avec heure de debut et de fin (16/12/2026) */
+.zl { max-width: 1100px; }
+.zday { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); margin-bottom: 10px; overflow: hidden; }
+.zday.we { background: var(--surface-2); }
+.zdh { display: flex; align-items: center; gap: 14px; padding: 10px 14px; min-height: 52px; }
+.zday.has .zdh { border-bottom: 1px solid var(--border); }
+.zdh .dl { font-weight: 600; min-width: 92px; white-space: nowrap; }
+.zday.today .zdh .dl { color: var(--ba-signal, var(--primary)); }
+.zdh .mut { color: var(--text-muted); font-size: .8rem; }
+.ztl { flex: 1; position: relative; height: 16px; border: 1px solid var(--border); cursor: copy; margin: 10px 6px 0; min-width: 160px; }
+.ztl:hover { border-color: var(--text); }
+.ztl i { position: absolute; top: -1px; bottom: -1px; width: 1px; background: var(--border); }
+.ztl i em { position: absolute; top: -15px; left: -6px; font: 9.5px var(--kit-police-mono, ui-monospace, monospace); font-style: normal; color: var(--text-muted); }
+.zb { position: absolute; top: 2px; bottom: 2px; cursor: pointer; background: var(--text-muted); }
+.zb.ov { outline: 2px solid var(--ba-signal, var(--over)); }
+.ztot { font-family: var(--kit-police-mono, ui-monospace, monospace); min-width: 64px; text-align: right; font-size: .85rem; }
+.zplus { color: var(--ba-signal, var(--primary)); background: none; border: 0; font: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+.zplus:hover { text-decoration: underline; }
+.zr { display: grid; grid-template-columns: minmax(0,1.6fr) 92px 92px 80px minmax(0,1fr) 28px; align-items: end; gap: 0 14px; padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--border); position: relative; }
+.zr:last-child { border-bottom: 0; }
+.zr::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--text-muted)); }
+.zr.hl { background: var(--surface-2); }
+.zf { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.zf > span { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.zf select, .zf input { font: inherit; font-size: .85rem; outline: 0; border: 0; border-bottom: 1px solid var(--border); padding: 4px 0; width: 100%; background: none; color: inherit; }
+.zf input:focus, .zf select:focus { border-bottom-color: var(--text); }
+.zf.t input, .zd b, .zd input { font-family: var(--kit-police-mono, ui-monospace, monospace); }
+.zd b { font-weight: 400; font-size: .85rem; padding: 4px 0; display: block; }
+.zd.bad b { color: var(--ba-signal, var(--over)); font-family: inherit; font-size: .75rem; }
+.zx { color: var(--text-muted); background: none; border: 0; cursor: pointer; font-size: .9rem; padding: 4px; }
+.zx:hover { color: var(--ba-signal, var(--over)); }
+.zw { grid-column: 1 / -1; font-size: .74rem; color: var(--ba-signal, var(--over)); padding-top: 3px; }
+td.day .rv { display: block; height: 38px; line-height: 38px; text-align: center; }
+td.day.filled .rv { background: var(--cell-fill); font-weight: 600; }
+@media (max-width: 760px) { .zr { grid-template-columns: 1fr 1fr 1fr; row-gap: 6px; } .zr .zf.k, .zr .zf.n { grid-column: 1 / -1; } .zx { position: absolute; right: 8px; top: 6px; } .ztl { display: none; } }
 .modal-ov { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
 .modal-ov.open { display: flex; }
 .modal { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; width: min(560px,92vw); max-height: 88vh; overflow: auto; padding: 22px 24px; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
@@ -534,7 +570,7 @@ body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-seri
 
 <div class="legend">
   <span id="lgUnit"></span>
-  <span style="margin-left:auto">Saisie du realise par jour - export Excel</span>
+  <span style="margin-left:auto">Saisie du realise avec heure de debut et de fin - export Excel</span>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1405,6 +1441,23 @@ const TF_I18N = (function () {
         "Routes API": "API-Routen",
         "Saisi via la Feuille de temps": "Über den Stundenzettel erfasst",
         "Saisie du realise par jour - export Excel": "Tägliche Zeiterfassung – Excel-Export",
+        "Saisie du realise avec heure de debut et de fin - export Excel": "Zeiterfassung mit Von- und Bis-Zeit – Excel-Export",
+        "Saisies": "Einträge",
+        "+ Saisie": "+ Eintrag",
+        "De": "von",
+        "A": "bis",
+        "Duree": "Dauer",
+        "Note": "Notiz",
+        "optionnel": "optional",
+        "Week-end": "Wochenende",
+        "Heure a verifier": "Zeit prüfen",
+        "Passe minuit": "Geht über Mitternacht",
+        "Chevauche une autre saisie": "Überschneidet sich mit einem anderen Eintrag",
+        "Supprimer la saisie": "Eintrag löschen",
+        "Cliquer dans la frise cree une saisie a cette heure": "Ein Klick in die Zeitleiste legt einen Eintrag zu dieser Uhrzeit an",
+        "Aucune tache disponible": "Keine Aufgabe verfügbar",
+        "Vue de lecture : somme des saisies par tache et par jour. Pour saisir ou corriger, passer sur « Saisies ».": "Nur zum Ansehen: Summe der Einträge je Aufgabe und Tag. Eingeben und ändern geht unter „Einträge“.",
+        "Une saisie = un jour, une tache, de… a… (ex. 10:00-11:30). Saisie rapide : 10 → 10:00, 915 → 09:15. « + Saisie » commence la ou la derniere saisie du jour s'arrete. Fin avant debut = passage de minuit. La somme par tache alimente « temps passe ».": "Ein Eintrag ist ein Tag, eine Aufgabe, von … bis … (z. B. 10:00–11:30). Kurz tippen: 10 → 10:00, 915 → 09:15. „+ Eintrag“ beginnt dort, wo der letzte Eintrag des Tages endet. Liegt „bis“ vor „von“, geht der Eintrag über Mitternacht. Die Summe je Aufgabe landet in „Ist-Stunden“.",
         "Saisie du realise par jour - validation par le chef (annuaire) - export Excel": "Tägliche Zeiterfassung – Freigabe durch Vorgesetzte (Verzeichnis) – Excel-Export",
         "Saisies de temps": "Zeiterfassungen",
         "Saisissez au moins": "Geben Sie mindestens",
@@ -3653,6 +3706,8 @@ const S = {
   hoursPerDay: 7,
   extraRows: [],            // taches ajoutees manuellement a la grille (ids)
   hasTable: false,
+  hasTimes: false,          // colonnes TimeEntries.debut / fin presentes
+  mode: (function () { try { return localStorage.getItem('taskflow_cra_mode') || 'saisies'; } catch (e) { return 'saisies'; } })(), // saisies | semaine
   // 16/12/2026 : workflow soumettre / valider retire avec l'organigramme (decision de Peter).
   // La CRA ne sert plus qu'a saisir et exporter ; une table Feuilles existante est ignoree.
 };
@@ -3667,6 +3722,10 @@ TF.ui.mount({
   },
   view: [
     TF.ui.periodNav({ id: 'wLabel', text: '', prev: 'weekPrev()', next: 'weekNext()', today: 'weekNow()' }),
+    TF.ui.segmented({ cls: 'mode-seg', items: [
+      { label: 'Saisies', id: 'mSaisies', active: true, onclick: "setMode('saisies')" },
+      { label: 'Semaine', id: 'mSemaine', onclick: "setMode('semaine')" }
+    ] }),
     TF.ui.segmented({ cls: 'unit-seg', items: [
       { label: 'h', id: 'uHeures', active: true, onclick: "setUnit('heures')" },
       { label: 'j', id: 'uJours', onclick: "setUnit('jours')" },
@@ -3720,7 +3779,7 @@ function loadDemo() {
   S.alone = true; S.gOk = false; S.hasTable = true;
   S.team = [{ id: 1, nom: 'Alice Martin' }, { id: 2, nom: 'Bob Durant' }, { id: 3, nom: 'Claire Bernard' }];
   S.me = 1; S.meName = 'Alice Martin';
-  S.projects = [{ id: 1, nom: 'Refonte Portail' }, { id: 2, nom: 'App Mobile' }];
+  S.projects = [{ id: 1, nom: 'Refonte Portail', couleur: '#5a3fd1' }, { id: 2, nom: 'App Mobile', couleur: '#0b8a5f' }];
   S.tasks = [
     { id: 1, titre: 'Analyse besoins', projet: 1, assignees: ['L', 1] },
     { id: 2, titre: 'Dev Backend', projet: 1, assignees: ['L', 1, 2] },
@@ -3729,13 +3788,17 @@ function loadDemo() {
   ];
   S.weekStart = mondayOf(Date.now());
   const d = (i) => msToGrist(S.weekStart + i * DAY);
+  S.hasTimes = true;
+  const e = (id, membre, tache, i, debut, fin, description) => ({ id, membre, tache, date: d(i), debut, fin, heures: dureeHeures(debut, fin), description: description || '' });
   S.entries = [
-    { id: 1, membre: 1, tache: 1, date: d(0), heures: 4 },
-    { id: 2, membre: 1, tache: 2, date: d(0), heures: 3 },
-    { id: 3, membre: 1, tache: 2, date: d(1), heures: 7 },
-    { id: 4, membre: 1, tache: 1, date: d(2), heures: 5 },
-    { id: 5, membre: 2, tache: 2, date: d(0), heures: 6 },
-    { id: 6, membre: 2, tache: 2, date: d(1), heures: 7 },
+    e(1, 1, 1, 0, '08:00', '12:00', ''),
+    e(2, 1, 2, 0, '13:00', '16:00', 'API'),
+    e(3, 1, 2, 1, '08:30', '12:00', ''),
+    e(4, 1, 2, 1, '12:45', '16:15', ''),
+    e(5, 1, 1, 2, '09:00', '11:30', 'Atelier'),
+    e(6, 1, 6, 2, '21:00', '23:00', ''),
+    e(7, 2, 2, 0, '09:00', '15:00', ''),
+    e(8, 2, 2, 1, '09:00', '16:00', ''),
   ];
   render();
 }
@@ -3756,7 +3819,7 @@ function render() {
     return;
   }
   if (!S.me) { main.innerHTML = '<div class="empty-cta">Impossible de t\'identifier dans la table Team.<br>Verifie que ta ligne Team a le bon email / gristUserId.</div>'; return; }
-  renderSaisie();
+  if (S.mode === 'semaine') renderSaisie(); else renderSaisies();
 }
 
 function renderSaisie() {
@@ -3772,23 +3835,164 @@ function renderSaisie() {
     html += '<tr><td class="tcell"><div class="tt">' + esc(t.titre) + '</div></td><td class="tcell"><div class="tp">' + esc(projName(t)) + '</div></td>';
     days.forEach((d) => {
       const h = cellHours(t.id, d);
-      html += '<td class="day' + (h ? ' filled' : '') + (sameDay(d, todayMs) ? ' today' : '') + '">'
-        + '<input type="number" min="0" step="' + (S.unit === 'heures' ? '0.5' : '0.25') + '" value="' + fmtQty(h) + '" onchange="setCell(' + t.id + ',' + d + ',this.value)"></td>';
+      // 16/12/2026 : la semaine est une vue de lecture ; on saisit dans « Saisies » (heure de debut et de fin)
+      html += '<td class="day' + (h ? ' filled' : '') + (sameDay(d, todayMs) ? ' today' : '') + '"><span class="rv">' + fmtQty(h) + '</span></td>';
     });
     html += '<td class="total">' + (fmtQty(taskWeekHours(t.id)) || '0') + '</td></tr>';
   }
   html += '</tbody><tfoot><tr><td class="left" colspan="2">Total ' + unitLabel() + '</td>';
   days.forEach((d) => html += '<td>' + (fmtQty(dayHours(d)) || '0') + '</td>');
   html += '<td class="total">' + (fmtQty(weekHours()) || '0') + '</td></tr></tfoot></table>';
-  {
-    const inGrid = new Set(tasks.map(t => t.id));
-    const addable = S.tasks.filter(t => !inGrid.has(t.id));
-    if (addable.length) html += '<div class="addrow"><select id="addSel"><option value="">+ Ajouter une tache...</option>' + addable.map(t => '<option value="' + t.id + '">' + esc(t.titre) + ' (' + esc(projName(t)) + ')</option>').join('') + '</select></div>';
-  }
+  html += '<p class="mode-note">Vue de lecture : somme des saisies par tache et par jour. Pour saisir ou corriger, passer sur « Saisies ».</p>';
   main.innerHTML = html;
-  const sel = document.getElementById('addSel');
-  if (sel) sel.onchange = () => { if (sel.value) { S.extraRows.push(Number(sel.value)); render(); } };
 }
+
+// ---- Rendu : saisies avec heure de debut et de fin -------------------------
+// Une saisie = un jour, une tache, une heure de debut et une heure de fin (ex. lun. 10:00-11:30).
+// « heures » se calcule depuis debut/fin. Fin avant debut = passage de minuit (compte pour le jour de debut).
+// Une saisie sans heures (anciennes donnees) garde sa duree saisie a la main.
+function minutesDe(x) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(x || '').trim()); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; }
+function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+// Saisie rapide : 10 -> 10:00, 915 -> 09:15, 9.15 / 9,15 / 9h15 -> 09:15, 1330 -> 13:30
+function normHeure(x) {
+  x = String(x || '').trim(); if (!x) return '';
+  let h, m; const a = x.split(/[:.,hH ]/).filter(v => v !== '');
+  if (a.length > 1) { h = +a[0]; m = +a[1]; }
+  else { const d = x.replace(/\D/g, ''); if (!d) return x; if (d.length <= 2) { h = +d; m = 0; } else { h = +d.slice(0, -2); m = +d.slice(-2); } }
+  return Number.isFinite(h) && Number.isFinite(m) && h < 24 && m < 60 ? hhmm(h * 60 + m) : x;
+}
+function finMinutes(debut, fin) { const a = minutesDe(debut), b = minutesDe(fin); if (a == null || b == null || a === b) return null; return b > a ? b : b + 1440; }
+function dureeHeures(debut, fin) { const a = minutesDe(debut), b = finMinutes(debut, fin); return a == null || b == null ? 0 : Math.round((b - a) / 60 * 100) / 100; }
+function aDesHeures(e) { return minutesDe(e.debut) != null && finMinutes(e.debut, e.fin) != null; }
+function fmtDuree(h) { const m = Math.round((Number(h) || 0) * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function mesSaisies(dayMs) {
+  return S.entries.filter(e => e.membre === S.me && sameDay(gristToMs(e.date), dayMs))
+    .sort((a, b) => (minutesDe(a.debut) ?? 9999) - (minutesDe(b.debut) ?? 9999) || a.id - b.id);
+}
+function projetDe(taskId) { const t = S.tasks.find(x => x.id === taskId); return t ? S.projects.find(p => p.id === t.projet) : null; }
+const TL_DEFAUT = [7 * 60, 19 * 60];
+
+function renderSaisies() {
+  const main = document.getElementById('main');
+  const days = weekDays(), todayMs = Date.now();
+  // Fenetre de la frise : 7 h - 19 h, elargie aux saisies de la semaine (soir, nuit)
+  let t0 = TL_DEFAUT[0], t1 = TL_DEFAUT[1];
+  days.forEach(d => mesSaisies(d).filter(aDesHeures).forEach(e => { t0 = Math.min(t0, Math.floor(minutesDe(e.debut) / 60) * 60); t1 = Math.max(t1, Math.min(1440, Math.ceil(finMinutes(e.debut, e.fin) / 60) * 60)); }));
+  const ticks = []; for (let k = Math.ceil(t0 / 120) * 2; k * 60 < t1; k += 2) if (k * 60 > t0) ticks.push(k);
+  const pct = (m) => ((m - t0) / (t1 - t0) * 100).toFixed(3) + '%';
+  const opts = (sel) => {
+    const L = S.tasks;
+    return L.map(t => '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(TF_I18N.t(t.titre)) + (projName(t) ? ' · ' + esc(TF_I18N.t(projName(t))) : '') + '</option>').join('');
+  };
+  let html = '<div class="zl">';
+  days.forEach((d, i) => {
+    const L = mesSaisies(d), dt = new Date(d), we = i >= 5, today = sameDay(d, todayMs);
+    const tot = L.reduce((a, e) => a + (Number(e.heures) || 0), 0);
+    const avec = L.filter(aDesHeures);
+    const ov = new Set();
+    avec.forEach((a, k) => avec.slice(k + 1).forEach(b => { if (minutesDe(a.debut) < finMinutes(b.debut, b.fin) && minutesDe(b.debut) < finMinutes(a.debut, a.fin)) { ov.add(a.id); ov.add(b.id); } }));
+    const lab = '<span class="dl">' + JOURS[i] + ' ' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</span>';
+    html += '<div class="zday' + (we ? ' we' : '') + (today ? ' today' : '') + (L.length ? ' has' : '') + '"><div class="zdh">' + lab;
+    if (we && !L.length) {
+      html += '<span class="mut">Week-end</span><span style="flex:1"></span>';
+    } else {
+      html += '<div class="ztl" data-tl="' + d + '" data-t0="' + t0 + '" data-t1="' + t1 + '" title="Cliquer dans la frise cree une saisie a cette heure">'
+        + ticks.map(k => '<i style="left:' + pct(k * 60) + '"><em>' + k + '</em></i>').join('')
+        + avec.map(e => { const p = projetDe(e.tache), a = Math.max(minutesDe(e.debut), t0), b = Math.min(finMinutes(e.debut, e.fin), t1);
+            return '<span class="zb' + (ov.has(e.id) ? ' ov' : '') + '" data-zfocus="' + e.id + '" style="left:' + pct(a) + ';width:' + ((b - a) / (t1 - t0) * 100).toFixed(3) + '%;' + (p && p.couleur ? 'background:' + esc(p.couleur) : '') + '"></span>'; }).join('')
+        + '</div><span class="ztot">' + fmtDuree(tot) + ' h</span>';
+    }
+    html += '<button class="zplus" data-zadd="' + d + '">+ Saisie</button></div>';
+    html += L.map(e => {
+      const p = projetDe(e.tache), avecH = aDesHeures(e), vide = !e.debut && !e.fin, nuit = avecH && minutesDe(e.fin) < minutesDe(e.debut);
+      const duree = avecH ? '<b' + (nuit ? ' title="Passe minuit"' : '') + '>' + fmtDuree(e.heures) + (nuit ? ' ☾' : '') + '</b>'
+        : vide ? '<input inputmode="decimal" data-ze="' + e.id + '" data-k="heures" value="' + (e.heures ? String(e.heures).replace('.', ',') : '') + '" placeholder="h">'
+        : '<b>Heure a verifier</b>';
+      return '<div class="zr' + (ov.has(e.id) ? ' ov' : '') + '" id="ze-' + e.id + '"' + (p && p.couleur ? ' style="--c:' + esc(p.couleur) + '"' : '') + '>'
+        + '<label class="zf k"><span>Tache</span><select data-ze="' + e.id + '" data-k="tache">' + opts(e.tache) + '</select></label>'
+        + '<label class="zf t"><span>De</span><input inputmode="numeric" maxlength="5" data-ze="' + e.id + '" data-k="debut" value="' + esc(e.debut || '') + '" placeholder="hh:mm"></label>'
+        + '<label class="zf t"><span>A</span><input inputmode="numeric" maxlength="5" data-ze="' + e.id + '" data-k="fin" value="' + esc(e.fin || '') + '" placeholder="hh:mm"></label>'
+        + '<div class="zf zd' + (!avecH && !vide ? ' bad' : '') + '"><span>Duree</span>' + duree + '</div>'
+        + '<label class="zf n"><span>Note</span><input data-ze="' + e.id + '" data-k="description" value="' + esc(e.description || '') + '" placeholder="optionnel"></label>'
+        + '<button class="zx" data-zdel="' + e.id + '" title="Supprimer la saisie">✕</button>'
+        + (ov.has(e.id) ? '<div class="zw">Chevauche une autre saisie</div>' : '') + '</div>';
+    }).join('');
+    html += '</div>';
+  });
+  html += '</div><p class="mode-note">Une saisie = un jour, une tache, de… a… (ex. 10:00-11:30). Saisie rapide : 10 → 10:00, 915 → 09:15. « + Saisie » commence la ou la derniere saisie du jour s\'arrete. Fin avant debut = passage de minuit. La somme par tache alimente « temps passe ».</p>';
+  main.innerHTML = html;
+}
+
+// Evenements de la vue Saisies (delegation, une seule fois)
+(function () {
+  const main = document.getElementById('main');
+  main.addEventListener('click', (ev) => {
+    const t = ev.target; let b;
+    if ((b = t.closest('[data-zadd]'))) { ajouterSaisie(Number(b.dataset.zadd)); return; }
+    if ((b = t.closest('[data-zdel]'))) { supprimerSaisie(Number(b.dataset.zdel)); return; }
+    if ((b = t.closest('[data-zfocus]'))) { const r = document.getElementById('ze-' + b.dataset.zfocus); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('hl'); setTimeout(() => r.classList.remove('hl'), 900); } return; }
+    if ((b = t.closest('[data-tl]'))) {
+      const r = b.getBoundingClientRect(), t0 = +b.dataset.t0, t1 = +b.dataset.t1;
+      const m = Math.round((t0 + (ev.clientX - r.left) / r.width * (t1 - t0)) / 15) * 15;
+      ajouterSaisie(Number(b.dataset.tl), Math.min(m, 23 * 60)); return;
+    }
+  });
+  main.addEventListener('change', (ev) => { const t = ev.target; if (t.dataset && t.dataset.ze) modifierSaisie(Number(t.dataset.ze), t.dataset.k, t.value); });
+})();
+
+// Ajoute les colonnes debut / fin a une table TimeEntries existante (non destructif, une fois)
+async function assurerColonnesHeures() {
+  if (S.hasTimes || S.alone) { S.hasTimes = true; return; }
+  await grist.docApi.applyUserActions([['AddColumn', 'TimeEntries', 'debut', { type: 'Text' }], ['AddColumn', 'TimeEntries', 'fin', { type: 'Text' }]]);
+  S.hasTimes = true;
+}
+async function majTempsPasse(ids) {
+  if (S.alone) return;
+  // INTEGRATION (source unique du realise) : Tasks.tempsPasse = somme des TimeEntries de la tache.
+  for (const id of new Set(ids)) { if (!id) continue; try { await grist.docApi.applyUserActions([['UpdateRecord', 'Tasks', id, { tempsPasse: taskRealizedHours(id) }]]); } catch (e) {} }
+}
+async function ajouterSaisie(dayMs, debutMin) {
+  const L = mesSaisies(dayMs), der = L.filter(aDesHeures).slice(-1)[0];
+  const deb = debutMin != null ? debutMin : (der ? finMinutes(der.debut, der.fin) % 1440 : 8 * 60);
+  const fin = Math.min(deb + 60, 23 * 60 + 59);
+  const mesTaches = gridTasks();
+  const tache = der ? der.tache : (L.length ? L[L.length - 1].tache : ((mesTaches[0] || S.tasks[0] || {}).id));
+  if (!tache) { toast('Aucune tache disponible'); return; }
+  const rec = { membre: S.me, tache, date: msToGrist(dayMs), debut: hhmm(deb), fin: hhmm(fin), heures: dureeHeures(hhmm(deb), hhmm(fin)) };
+  try {
+    let id;
+    if (S.alone) id = Math.max(0, ...S.entries.map(e => e.id)) + 1;
+    else { await assurerColonnesHeures(); const r = await grist.docApi.applyUserActions([['AddRecord', 'TimeEntries', null, rec]]); id = r.retValues[0]; }
+    S.entries.push(Object.assign({ id, description: '' }, rec));
+    await majTempsPasse([tache]);
+    render();
+    const el = document.querySelector('[data-ze="' + id + '"][data-k="fin"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); el.select(); }
+  } catch (e) { toast('Ecriture refusee : ' + (e.message || e)); render(); }
+}
+async function modifierSaisie(id, k, v) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  const avant = e.tache, patch = {};
+  if (k === 'tache') patch.tache = Number(v);
+  else if (k === 'debut' || k === 'fin') { patch[k] = normHeure(v); const deb = k === 'debut' ? patch.debut : e.debut, fin = k === 'fin' ? patch.fin : e.fin; if (minutesDe(deb) != null && finMinutes(deb, fin) != null) patch.heures = dureeHeures(deb, fin); }
+  else if (k === 'heures') patch.heures = Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
+  else patch[k] = v;
+  Object.assign(e, patch);
+  try {
+    if (!S.alone) { if ('debut' in patch || 'fin' in patch) await assurerColonnesHeures(); await grist.docApi.applyUserActions([['UpdateRecord', 'TimeEntries', id, patch]]); }
+    if ('heures' in patch || 'tache' in patch) await majTempsPasse([avant, e.tache]);
+  } catch (err) { toast('Ecriture refusee : ' + (err.message || err)); }
+  render();
+}
+async function supprimerSaisie(id) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  S.entries = S.entries.filter(x => x !== e);
+  try { if (!S.alone) await grist.docApi.applyUserActions([['RemoveRecord', 'TimeEntries', id]]); await majTempsPasse([e.tache]); }
+  catch (err) { toast('Ecriture refusee : ' + (err.message || err)); S.entries.push(e); }
+  render();
+}
+function marquerMode() { document.querySelectorAll('.mode-seg button').forEach(x => x.classList.toggle('active', x.id === (S.mode === 'semaine' ? 'mSemaine' : 'mSaisies'))); }
+function setMode(m) { S.mode = m; try { localStorage.setItem('taskflow_cra_mode', m); } catch (e) {} marquerMode(); render(); }
+window.setMode = setMode;
 
 function weekLabel() {
   const s = new Date(S.weekStart), e = new Date(S.weekStart + 6 * DAY);
@@ -3843,8 +4047,8 @@ function exportCSV() {
   const taskOf = (id) => { const t = S.tasks.find(x => x.id === id); return t ? t.titre : id; };
   const projOf = (id) => { const t = S.tasks.find(x => x.id === id); if (!t) return ''; const p = S.projects.find(x => x.id === t.projet); return p ? p.nom : ''; };
   const fmtDate = (sec) => { const d = new Date(sec * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const rows = [['Agent', 'Date', 'Projet/Imputation', 'Tache', 'Heures']];
-  S.entries.slice().sort((a, b) => a.date - b.date).forEach(e => rows.push([nameOf(e.membre), fmtDate(e.date), projOf(e.tache), taskOf(e.tache), String(e.heures)]));
+  const rows = [['Agent', 'Date', 'De', 'A', 'Projet/Imputation', 'Tache', 'Heures', 'Note']];
+  S.entries.slice().sort((a, b) => a.date - b.date).forEach(e => rows.push([nameOf(e.membre), fmtDate(e.date), e.debut || '', e.fin || '', projOf(e.tache), taskOf(e.tache), String(e.heures).replace('.', ','), e.description || '']));
   const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'feuilles-de-temps.csv'; a.click();
@@ -3864,8 +4068,10 @@ async function loadGrist() {
   S.hasTable = tables.includes('TimeEntries');
   S.team = colObjToRows(await grist.docApi.fetchTable('Team')).map(r => ({ id: r.id, nom: r.nom, email: r.email, gristUserId: r.gristUserId }));
   S.tasks = tables.includes('Tasks') ? colObjToRows(await grist.docApi.fetchTable('Tasks')).map(r => ({ id: r.id, titre: r.titre, projet: r.projet, assignees: r.assignees })) : [];
-  S.projects = tables.includes('Projects') ? colObjToRows(await grist.docApi.fetchTable('Projects')).map(r => ({ id: r.id, nom: r.nom })) : [];
-  S.entries = S.hasTable ? colObjToRows(await grist.docApi.fetchTable('TimeEntries')).map(r => ({ id: r.id, membre: r.membre, tache: r.tache, date: r.date, heures: r.heures })) : [];
+  S.projects = tables.includes('Projects') ? colObjToRows(await grist.docApi.fetchTable('Projects')).map(r => ({ id: r.id, nom: r.nom, couleur: r.couleur })) : [];
+  const te = S.hasTable ? await grist.docApi.fetchTable('TimeEntries') : null;
+  S.hasTimes = !!(te && 'debut' in te && 'fin' in te);
+  S.entries = te ? colObjToRows(te).map(r => ({ id: r.id, membre: r.membre, tache: r.tache, date: r.date, heures: r.heures, debut: r.debut || '', fin: r.fin || '', description: r.description || '' })) : [];
   S.meUserId = await getMyUserId();
   // resolution "moi" : par gristUserId (si pont present) sinon 1er membre (fallback demo-like)
   let me = S.team.find(t => t.gristUserId && t.gristUserId === S.meUserId);
@@ -3884,6 +4090,7 @@ async function activate() {
       { id: 'membre', type: 'Ref:Team' }, { id: 'tache', type: 'Ref:Tasks' },
       { id: 'date', type: 'Date' }, { id: 'heures', type: 'Numeric' },
       { id: 'imputation', type: 'Text' }, { id: 'description', type: 'Text' },
+      { id: 'debut', type: 'Text' }, { id: 'fin', type: 'Text' },
     ]]);
     if (actions.length) await grist.docApi.applyUserActions(actions);
     await loadGrist();
@@ -3897,6 +4104,7 @@ async function activate() {
   // ?demo : donnees d'exemple tout de suite, sans attendre Grist. Necessaire derriere le
   // lanceur (iframe imbriquee) : l'appel ne repond jamais au lieu de rejeter, et le catch
   // ci-dessous ne se declenche alors jamais (meme bascule que kanban.html).
+  marquerMode();
   if (TF.isExplicitDemo()) { loadDemo(); return; }
   try {
     grist.ready({ requiredAccess: 'full' });

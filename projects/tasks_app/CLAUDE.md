@@ -408,6 +408,10 @@ Niveau « au-dessus des projets » = **regroupement simple** (pas une hiérarchi
 
 ---
 
+## Organigramme retiré (16/12/2026)
+
+`orgchart.html` a été supprimé de `projects/tasks_app/` à la demande de Peter : onglet retiré du lanceur (`index.html`, `TABS` et `LABELS_DE`) et cible retirée de `scripts/build-taskflow.js`. `published/taskflow/orgchart/` n'est pas touché (pas de publication demandée). Conséquences : plus de bouton « Droits » (ACL Tasks/TimeEntries/Feuilles) dans TaskFlow, et la table `Entites` n'est plus créée ni éditée par un widget. Les mentions de l'organigramme plus bas sont historiques.
+
 ## Feuille de temps / CRA — `cra.html` (6ᵉ widget, opt-in)
 
 Saisie du **réalisé daté par personne** (lot temps #9 + export Excel #12). Spec : `CRA_FEUILLE_DE_TEMPS_SPEC.md`. Standalone (hors `build-taskflow`). Onglet dans le launcher.
@@ -419,7 +423,7 @@ Saisie du **réalisé daté par personne** (lot temps #9 + export Excel #12). Sp
 - **Grille hebdo** (lignes tâches × jours, totaux), unité configurable **heures/jours/½j** (stockage canonique en heures + `heuresParJour`, modèle Odoo).
 - **Workflow** : soumettre → **valider/rejeter par le chef** (onglet « À valider » ; verrouille la grille). Le « qui je gère » est **recalculé côté client** depuis l'annuaire (`Team.entite` + `Entites.parent/chef`) : la colonne formule `Team.agents_geres` se **vide** en passant par le relais launcher (valeurs null ; les Refs simples passent, pas les RefList calculées par formule).
 - **Export** CSV+BOM (Excel).
-- **Droits/ACL** : configurés **dans l'organigramme** (bouton « Droits » unique pour Tasks + TimeEntries + Feuilles), PAS dans la CRA. La CRA est un outil de saisie pur.
+- **Droits/ACL** : (historique, organigramme retiré le 16/12/2026) configurés **dans l'organigramme** (bouton « Droits » unique pour Tasks + TimeEntries + Feuilles), PAS dans la CRA. La CRA est un outil de saisie pur.
 
 ### ⚠️ Modèle de données du RÉALISÉ — source unique, pas de doublon
 

@@ -26,6 +26,20 @@ Le code commun (conversions, dates, statuts dynamiques, calcul de charge, `charg
 - `node scripts/build-taskflow.js --check` vérifie que tout est en phase (utilisé en validation/CI).
 - **Ne jamais éditer la zone entre les marqueurs à la main** — éditer `core/taskflow-core.js` puis rebuild.
 
+### Langue de l'interface (`core/taskflow-i18n.js`) — allemand par défaut, 16/12/2026
+
+L'interface s'affiche **en allemand par défaut** ; le français d'origine reste disponible. Le code des widgets reste écrit en français (texte source) : on ne traduit que ce qui est **affiché**, jamais les données ni les identifiants Grist (`titre`, `statut`, `dateEcheance`… inchangés).
+
+- **Source** : `core/taskflow-i18n.js` (objet global `TF_I18N`, exposé aussi en `TF.i18n`). Inliné par `scripts/build-taskflow.js` **avant** le core, dans le même bloc `<taskflow-core>`, pour les widgets de `projects/tasks_app/` seulement (le Whiteboard n'est pas traduit : `TF.i18n === null`, core inchangé).
+- **Langue** : `?lang=fr|de` dans l'URL (prioritaire, non mémorisé) > `localStorage.taskflow_lang` (partagé par tous les widgets d'une même origine) > `de`. Champ « Langue » ajouté automatiquement en fin de chaque menu Affichage (`TF.ui.displayMenu`) ; changer de langue recharge la page. Plan/CRA/Organigramme suivent le même réglage. En `fr`, **rien n'est traduit** : comportement d'origine strictement identique.
+- **Mécanisme** : dictionnaire FR→DE (`DICT.de`, clé = texte français affiché) appliqué aux nœuds texte et aux attributs `title`/`placeholder`/`aria-label`/`alt`/`data-tip` au chargement puis via un `MutationObserver` ; `alert`/`confirm`/`prompt` traduits. Une clé avec `{0}`, `{1}`… est un **motif** (parties variables capturées, réordonnables). Affixes non alphabétiques (puces, nombres, ponctuation) conservés. Texte inconnu = laissé tel quel. Jamais traduit : `textarea`, `[contenteditable]`, `[translate="no"]`, `.notranslate`, `code`/`pre`.
+- **Ajouter un texte** : écrire le texte français dans le widget comme avant, puis ajouter la paire dans `DICT.de` (ordre alphabétique) et `npm run build:taskflow`. Pour un texte composé (`'Erreur : ' + msg`), une clé motif `"Erreur : {0}"` ou le fragment fixe suffit.
+- **Dates** : `TF_I18N.months('long'|'short'|'abbr')`, `TF_I18N.days('long'|'short')` (index 0 = dimanche), `TF_I18N.locale()` (`de-DE`/`fr-FR`) remplacent les tableaux de mois/jours et les `'fr-FR'` des widgets (en `fr`, valeurs d'origine).
+- **Exemples** : `seedData()` (Kanban/Gantt/Calendar) et la démo passent titres et noms de projets par `TF_I18N.t()` : un nouveau document est amorcé en allemand. Les statuts restent des codes (`todo`, `inprogress`…), leurs libellés sont traduits à l'affichage.
+- **Statuts allemands** : `DONE_HINT`/`DEAD_HINT` reconnaissent aussi `Erledigt`, `Abgeschlossen`, `Fertig`, `Geliefert`, `Freigegeben`… / `Abgebrochen`, `Storniert`, `Verworfen`, `Abgelehnt`…
+- **Limites connues** : un texte de **données** identique à une clé du dictionnaire (ex. une tâche nommée « Analyse » ou « Fermer ») est aussi traduit à l'affichage. Les libellés de colonnes Grist créés par le schéma ne sont pas traduits. Le lanceur `index.html` traduit seulement ses onglets.
+- Tests : `tests/i18n.test.js`.
+
 ### Statuts dynamiques (`statusCfg`)
 
 Les statuts ne sont **plus** une enum hardcodée : ils sont lus depuis les Choices réels de la colonne `Tasks.statut` via `TF.loadStatusConfig()` → `statusCfg.byValue[v] = {value, label, fillColor, textColor}`, `statusCfg.doneValue` / `statusCfg.deadValues`, `TF.isDone` / `TF.isDead` / `TF.isLive(cfg, value)`. Trois notions : **fait** (clôture positive : Validé, Terminé, Livré…), **annulé** (Annulé, Abandonné, Rejeté…), **actif** (ni l'un ni l'autre). Le statut « fait » est détecté par le libellé (formes ancrées : « Réalisation », « À valider », « Non terminé » ne comptent pas), à défaut c'est le dernier statut non annulé (ancienne convention « dernier = terminé »). `terminalValue` / `isTerminal` (= le dernier) restent exposés par compatibilité mais ne pilotent plus la complétion. Tests : `npm run test:taskflow`. Aucune valeur de statut n'est codée en dur.

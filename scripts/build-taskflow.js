@@ -32,6 +32,11 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const CORE_PATH = path.join(ROOT, 'projects', 'tasks_app', 'core', 'taskflow-core.js');
 const UI_PATH = path.join(ROOT, 'projects', 'tasks_app', 'core', 'taskflow-ui.css');
+// Traduction de l'interface (allemand par defaut, francais reactivable). Inlinee AVANT le core,
+// dans le meme bloc, pour les seuls widgets TaskFlow (projects/tasks_app). Le Whiteboard n'est pas
+// traduit : le core y reste identique et TF.i18n y vaut null.
+const I18N_PATH = path.join(ROOT, 'projects', 'tasks_app', 'core', 'taskflow-i18n.js');
+const I18N_DIR = path.join(ROOT, 'projects', 'tasks_app') + path.sep;
 
 // Widgets cibles. Le Whiteboard n'adopte qu'un sous-ensemble mais partage les memes
 // marqueurs : le core est concu pour etre inerte si ses fonctions ne sont pas appelees.
@@ -117,7 +122,9 @@ function buildFile(filePath, sources, check) {
 
     for (const block of BLOCKS) {
         if (block.targets.indexOf(filePath) === -1 || sources[block.nom] == null) continue;
-        const r = inlineBlock(lines, block, sources[block.nom], name);
+        let content = sources[block.nom];
+        if (block.nom === 'core' && sources.i18n && filePath.indexOf(I18N_DIR) === 0) content = sources.i18n + '\n\n' + content;
+        const r = inlineBlock(lines, block, content, name);
         if (r.error) return { changed: false, error: true };
         if (r.lines) lines = r.lines;
     }
@@ -144,6 +151,7 @@ function main() {
         if (block.nom === 'ui' && !fs.existsSync(block.source)) { sources.ui = null; continue; }
         sources[block.nom] = readSource(block);
     }
+    sources.i18n = fs.existsSync(I18N_PATH) ? fs.readFileSync(I18N_PATH, 'utf8').replace(/\r\n/g, '\n').replace(/\s+$/, '') : null;
     let desync = false, error = false;
     for (const f of TARGETS) {
         const r = buildFile(f, sources, check);

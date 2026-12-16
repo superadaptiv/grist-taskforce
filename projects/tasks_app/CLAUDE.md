@@ -732,3 +732,12 @@ URLs publiées : `https://nic01asfr.github.io/Widgets-Grist/taskflow/{widget}/`
   a une table existante a la premiere saisie avec heures. Une ancienne saisie sans heures garde sa duree.
 - Saisie rapide : `10` → 10:00, `915` → 09:15. Les chevauchements sont signales.
 - `Tasks.tempsPasse` reste la somme des TimeEntries de la tache.
+
+## Projets + lanceur style Büro-App (16/12/2026)
+
+- `projets.html` (nouveau widget, cible de `build-taskflow.js`) : liste des projets (en cours / termines) et
+  fiche editable de la table `Projects`. Champs TaskFlow + champs « bureau » partages avec l'AVA :
+  `Projektnummer`, `Kuerzel`, `Bauherr`, `Strasse`, `PLZ`, `Ort` (Text, ajoutes par AddColumn a la premiere ecriture).
+  Le code affiche est `Projektnummer-Kuerzel` (ex. 2501-AMS). La suppression reste dans Grist.
+- `index.html` (lanceur) : barre noire de 6 px en haut, registres verticaux numerotes a gauche, onglet « Projets ».
+- Non publie : `published/` n'a pas ete touche.

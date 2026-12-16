@@ -412,6 +412,8 @@ Niveau « au-dessus des projets » = **regroupement simple** (pas une hiérarchi
 
 `orgchart.html` a été supprimé de `projects/tasks_app/` à la demande de Peter : onglet retiré du lanceur (`index.html`, `TABS` et `LABELS_DE`) et cible retirée de `scripts/build-taskflow.js`. `published/taskflow/orgchart/` n'est pas touché (pas de publication demandée). Conséquences : plus de bouton « Droits » (ACL Tasks/TimeEntries/Feuilles) dans TaskFlow, et la table `Entites` n'est plus créée ni éditée par un widget. Les mentions de l'organigramme plus bas sont historiques.
 
+**Workflow de validation de la CRA retiré en même temps** (choix de Peter) : plus d'onglet « À valider », plus de bouton « Soumettre la semaine », plus de verrouillage, plus de lecture de `Entites`/`agents_geres`. L'activation ne crée plus que `TimeEntries` ; une table `Feuilles` déjà présente est ignorée (rien n'est supprimé). L'export CSV perd la colonne « Statut feuille ». La saisie, les unités h/j/½j, l'ajout de tâches, l'export et l'alimentation de `Tasks.tempsPasse` sont inchangés.
+
 ## Feuille de temps / CRA — `cra.html` (6ᵉ widget, opt-in)
 
 Saisie du **réalisé daté par personne** (lot temps #9 + export Excel #12). Spec : `CRA_FEUILLE_DE_TEMPS_SPEC.md`. Standalone (hors `build-taskflow`). Onglet dans le launcher.

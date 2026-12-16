@@ -108,19 +108,22 @@ body { display: flex; flex-direction: column; background: var(--bg); }
 
 <script>
 // ── Config (auto local / prod) ─────────────────────────────────────
+// Les widgets sont TOUJOURS resolus relativement au lanceur (jamais un site externe) :
+//  - disposition « source » (projects/tasks_app/index.html, ou serveur local) : <id>.html,
+//    whiteboard dans ../whiteboard/index.html ;
+//  - disposition « publiee » (published/taskflow/index.html) : <id>/ et whiteboard/.
+// Le lanceur sert donc la version du meme depot, quel que soit l'hebergement (GitHub Pages, serveur propre).
 const LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-const PROD  = 'https://nic01asfr.github.io/Widgets-Grist/taskflow/';
-// dev : les widgets sont resolus RELATIVEMENT au lanceur (tasks_app/<id>.html ; le
-// whiteboard est dans projects/whiteboard/), donc sur n'importe quel serveur de dev,
-// port ou worktree. prod : taskflow/<id>/
+const SOURCE = LOCAL || /\/projects\/tasks_app\//.test(location.pathname);
+const PROD  = new URL('./', location.href).href;
 function urlFor(id) {
   // Hors document Grist (dev local, page ouverte directement, apercu de la vitrine), personne ne repond derriere
   // le lanceur : ?demo garde les donnees d'exemple dans les iframes, sans attente.
   // (Grist ajoute ?access=… au lanceur : dans un document, jamais de donnees d'exemple.)
   const dansGrist = /[?&]access=/.test(location.search);
   const q = '?shell=1' + (!dansGrist ? '&demo=1' : '') + (/[?&]lang=/.test(location.search) ? '&lang=' + LANG : '');
-  if (id === 'whiteboard') return (LOCAL ? new URL('../whiteboard/index.html', location.href).href : PROD + 'whiteboard/') + q;
-  return (LOCAL ? new URL(id + '.html', location.href).href : PROD + id + '/') + q;
+  if (id === 'whiteboard') return (SOURCE ? new URL('../whiteboard/index.html', location.href).href : PROD + 'whiteboard/') + q;
+  return (SOURCE ? new URL(id + '.html', location.href).href : PROD + id + '/') + q;
 }
 
 // ── Onglets (statiques) ──

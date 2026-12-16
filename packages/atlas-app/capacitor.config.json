@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.nic01asfr.atlas",
+  "appName": "Atlas",
+  "webDir": "www",
+  "android": { "allowMixedContent": true },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

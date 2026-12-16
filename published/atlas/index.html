@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Durcissement : GitHub Pages n'envoie aucun en-tete CSP. Ces trois directives (honorees par une balise meta,
+         contrairement a frame-ancestors) interdisent a du HTML injecte de reecrire les adresses relatives (<base>),
+         de charger un plugin (<object>, <embed>) ou de poster un formulaire hors d'Atlas. Aucun script-src : les
+         gestionnaires onclick="A.…" et l'import map en ligne en ont besoin. Atlas n'emploie aucun de ces elements
+         vers l'exterieur (tests/csp-meta.test.js le verifie). -->
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
+    <link rel="icon" href="data:," />
+    <title>Atlas</title>
+
+    <script>try { var mq = new URLSearchParams(location.search).get('marque'); document.documentElement.setAttribute('data-marque', mq === 'atlas' || mq === 'aucune' || mq === 'icone' ? mq : 'aucune'); } catch (e) { document.documentElement.setAttribute('data-marque', 'aucune'); /* adresse illisible : sans marque */ }</script>
+    <script>try { if (new URLSearchParams(location.search).get('theme') === 'atlas') document.documentElement.setAttribute('data-origine', 'atlas'); } catch (e) { /* adresse illisible : l'origine Grist */ }</script>
+    <script>
+        /* Mémoire de démarrage (lib/demarrage-cache.js) : embarqué (widget Grist), Atlas relit AVANT le premier affichage le dernier thème appliqué et la dernière vue pour cette instance,
+           pour que la première image soit déjà la bonne ; les textes provisoires (nom du projet, légende vide) restent cachés jusqu'à ce que les données soient là (classe `atlas-demarrage`,
+           retirée par app_v7.js, et d'office après 10 s). Chaque valeur relue est vérifiée : le stockage n'est pas de confiance. */
+        (function () { try {
+            var o = (location.ancestorOrigins && location.ancestorOrigins[0]) || (document.referrer ? new URL(document.referrer).origin : '');
+            if (!o || o === location.origin || /(?:^|[?&])bi=(?:1|true)(?:&|$)/.test(location.search)) return;
+            var h = document.documentElement; h.classList.add('atlas-demarrage');
+            setTimeout(function () { h.classList.remove('atlas-demarrage'); }, 10000);
+            if (!/^https?:\/\/[A-Za-z0-9.:_-]{1,120}$/.test(o)) return;
+            var cle = 'atlas-demarrage:' + o; window.__atlasCleDemarrage = cle;
+            var c = JSON.parse(localStorage.getItem(cle) || 'null');
+            if (!c || c.format !== 1) return;
+            var permises = ['--mode-application', '--bg', '--surface', '--surface-muted', '--ink', '--text', '--muted', '--muted-light', '--hairline', '--hairline-strong', '--accent', '--accent-soft', '--accent2', '--sans', '--serif'];
+            var t = c.theme;
+            if (t && t.variables && typeof t.variables === 'object') {
+                for (var i = 0; i < permises.length; i++) { var v = t.variables[permises[i]]; if (typeof v === 'string' && /^(?![\s\S]*(?:url|expression)\s*\()[#a-zA-Z0-9 ,.()%"'_-]{1,300}$/i.test(v)) h.style.setProperty(permises[i], v); }
+                if (t.mode === 'sombre') { h.setAttribute('data-mode', 'sombre'); h.style.setProperty('color-scheme', 'dark'); }
+            }
+            window.__atlasDemarrage = c;
+        } catch (e) { /* stockage ou adresse illisible : démarrage d'origine */ } })();
+    </script>
+
+    <!-- Le composant carte BI (paramètre bi=1) n'a pas besoin de l'application : ce script, le PREMIER de la page, mène à la page maigre (index_bi.html, publiée sous
+         le nom bi.html) avec les mêmes paramètres, et la page de l'application s'arrête là. Aucun hôte ne change d'adresse. Une scène externe
+         (`?scene=`) reste dans l'application : elle charge des couches d'application. Gardé par tests/bi-page-maigre.test.js. -->
+    <script>try { var spb = new URLSearchParams(location.search), bib = spb.get('bi'); if ((bib === '1' || bib === 'true') && !spb.has('scene') && spb.get('profil') !== 'complet') location.replace('./bi.html' + location.search + location.hash); } catch (e) { /* page de l'application */ }</script>
+
+    <!-- Garde d'amorçage du mode composant : si la carte ne démarre pas (dépendance bloquée, réseau lent), le voile le DIT au lieu de rester sur « Chargement… »,
+         et l'hôte en est averti (événement `error`, aux seules origines déclarées par `hote=`). Sans ce garde, un CDN bloqué laissait un écran vide sans cause.
+         Place EN TETE de la page : il doit ecouter avant les scripts du head (MapLibre, SunCalc), dont l'echec survient avant que le voile existe.
+         Gardé par tests/amorcage-garde.test.js ; `window.__biPret` est posé par lib/bi/montage.js. -->
+    <script>
+        (function () {
+            var sp; try { sp = new URLSearchParams(location.search); } catch (e) { return; }
+            var biv = sp.get('bi'); if (biv !== '1' && biv !== 'true') return;
+            var causes = [], alerte = false;
+            function voile(t) { var v = document.getElementById('bi-voile'); if (v) v.textContent = t; }
+            function hote(u) { try { return new URL(u, location.href).host; } catch (e) { return String(u).slice(0, 60); } }
+            /* Les origines à prévenir sont celles que le composant écoute (lireHotes, lib/bi/liaison.js) : la configuration de la page (window.ATLAS_BI.hotes ou
+               <meta name="atlas-bi-hotes">) fait seule autorité si elle déclare au moins une origine valide ; sinon, les ?hote= de l'adresse. Même règle d'origine que normaliserOrigine. */
+            function origine(b) {
+                try {
+                    if (typeof b !== 'string' || b.indexOf('*') >= 0) return null;
+                    var u = new URL(b.trim());
+                    return ((u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password && !u.search && !u.hash && (!u.pathname || u.pathname === '/')) ? u.origin : null;
+                } catch (e) { return null; }
+            }
+            function hotes() {
+                var conf = [];
+                try { if (window.ATLAS_BI && Array.isArray(window.ATLAS_BI.hotes)) conf = conf.concat(window.ATLAS_BI.hotes); } catch (e) { /* configuration illisible */ }
+                try { var m = document.querySelector && document.querySelector('meta[name="atlas-bi-hotes"]'); if (m && m.content) conf = conf.concat(m.content.split(/[\s,]+/)); } catch (e) { /* pas de meta */ }
+                var liste = conf.map(origine).filter(Boolean);
+                if (!liste.length) liste = sp.getAll('hote').map(origine).filter(Boolean);
+                return liste.filter(function (o, i) { return liste.indexOf(o) === i; });
+            }
+            function prevenir(code, message, niveau) {
+                if (alerte) return; alerte = true;
+                console.error('[Atlas BI] ' + message);
+                try {
+                    if (window.parent && window.parent !== window) hotes().forEach(function (o) {
+                        try { window.parent.postMessage({ source: 'atlas-bi', version: '0.3', type: 'error', charge: { code: code, message: message, niveau: niveau || 'fatal' }, origine: 'utilisateur' }, o); } catch (e) { /* origine invalide */ }
+                    });
+                } catch (e) { /* pas d'hote */ }
+            }
+            addEventListener('error', function (e) {
+                var t = e && e.target;
+                if (!t || t.tagName !== 'SCRIPT' || window.__biPret) return;
+                causes.push(hote(t.src));
+                montrer();
+            }, true);
+            function montrer() { if (causes.length) voile('Une dépendance de la carte ne se charge pas : ' + causes.join(', ') + ' (réseau ou accès bloqué).'); }
+            setTimeout(function () { if (!window.__biPret) montrer(); }, 1500);   // le voile n'existait pas encore au moment d'une erreur du head
+            setTimeout(function () { if (!window.__biPret && !causes.length) voile('Chargement lent… (réseau ou dépendance)'); }, 6000);
+            setTimeout(function () {
+                if (window.__biPret) return;
+                var m = causes.length ? 'La carte n’a pas démarré : ' + causes.join(', ') + ' ne se charge pas.' : 'La carte n’a pas démarré après 20 s (réseau lent ou dépendance bloquée).';
+                voile(m); prevenir(causes.length ? 'dependance' : 'delai', m, causes.length ? 'fatal' : 'avertissement');
+            }, 20000);
+        })();
+    </script>
+
+
+    <!-- MapLibre GL JS (remplace Mapbox) -->
+    <!-- MapLibre GL JS v5 (projection globe native).
+         MapLibre et SunCalc sont `defer` : ils ne bloquent plus l'analyse du HTML (le téléchargement part tout de suite, l'exécution attend la fin de l'analyse)
+         et s'exécutent AVANT `app_v7.js`, module différé qui vient après eux dans le document : les globales `maplibregl` et `SunCalc` y sont présentes
+         comme avant. Gardé par tests/page-chargement.test.js. -->
+    <script defer src="./vendor/maplibre-gl/maplibre-gl.js"></script>
+    <link href="./vendor/maplibre-gl/maplibre-gl.css" rel="stylesheet" />
+
+    <!-- SunCalc : position solaire réaliste -->
+    <script defer src="./vendor/suncalc/suncalc.js"></script>
+
+    <!-- Grist Plugin API : chargee des l'analyse de la page (meme moment qu'avant), SAUF en mode composant (parametre bi=1), ou elle ne sert a rien :
+         967 Ko non compresses, jamais appelee, et c'est la que l'hote embarque Atlas. app_v7.js attend `window.__gristApi` avant de demarrer. -->
+    <script>
+        (function () {
+            if (/(?:^|[?&])bi=(?:1|true)(?:&|$)/.test(location.search)) { window.__gristApi = null; return; }
+            window.__gristApi = new Promise(function (fini) {
+                var s = document.createElement('script');
+                s.src = 'https://docs.getgrist.com/grist-plugin-api.js';
+                s.onload = s.onerror = function () { fini(); };   // une erreur de chargement n'empeche pas Atlas de demarrer (hors Grist)
+                document.head.appendChild(s);
+            });
+        })();
+    </script>
+
+    <!-- Fonts Atlas : Newsreader (serif éditorial) + Hanken Grotesk + JetBrains Mono -->
+<link href="./vendor/polices/polices.css" rel="stylesheet" />
+
+    <!-- three.js : custom layer pour modèles 3D GLTF sur MapLibre -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/",
+        "terra-draw": "./vendor/terra-draw/terra-draw.module.js",
+        "terra-draw-maplibre-gl-adapter": "./vendor/terra-draw-maplibre-gl-adapter/terra-draw-maplibre-gl-adapter.module.js"
+      }
+    }
+    </script>
+
+    <!-- Moteur de formulaire de grist_forms : la fiche d'entité, quand la table
+         est décrite par un FormDef. Voir docs/CADRAGE-FICHE-ENTITE.md.
+         Il n'est PAS chargé ici : ses sept scripts (166 Ko) bloquaient la page de
+         tous les modes, et seul un document Grist ouvert s'en sert. `app_v7.js`
+         le demande à la demande (lib/moteur-formulaire.js) à partir de ce dossier.
+         `dsfr-like.css` n'est PAS chargé non plus — `lib/formulaire-atlas.css`
+         habille les mêmes classes avec les jetons d'Atlas, et reste confiné au
+         panneau ; elle se charge avec le moteur, et non plus ici. Chemin relatif au
+         dépôt : valable sur le serveur de dev ;
+         scripts/promote-atlas.js le réécrit vers vendor/grist_forms/ dans
+         published/atlas/, où les fichiers sont embarqués. -->
+    <meta name="atlas-moteur-formulaire" content="./vendor/grist_forms/" />
+
+    <style>
+        /* ============================================
+           ATLAS — TOKENS D'ORIGINE : ceux de l'instance Grist DINUM (lib/charte/origine-grist.js, test d'égalité : tests/origine-grist.test.js).
+           L'ancienne palette (papier, serif, terre cuite) reste disponible par `?theme=atlas` (bloc html[data-origine="atlas"] plus bas).
+        ============================================ */
+        :root {
+            --bg: #f6f8f9;
+            --surface: #fbfcfd;
+            --surface-muted: #eef0f1;
+            --ink: #222631;
+            --text: #3b3f49;
+            --muted: #6c7077;
+            --muted-light: #a1a4a9;
+            --hairline: #d8dbdd;
+            --hairline-strong: #bbbdc1;
+            --accent: #3e5de7;
+            /*
+             * Atlas est une interface claire, et ne le disait a personne. Sans
+             * ce jeton, le navigateur peint TOUS les controles natifs — cases,
+             * boutons radio, selecteur de date, ascenseurs — dans la palette du
+             * theme ambiant : les cases du formulaire d'entite apparaissaient en
+             * disques noirs. Un champ texte masquait le probleme, puisqu'il est
+             * entierement repeint par la feuille.
+             *
+             * > **Et il faut `!important`.** `grist-plugin-api.js` pousse le
+             * > theme du document DANS le widget, en style EN LIGNE sur `<html>`
+             * > (`style="color-scheme: dark"`, avec `data-grist-theme` et
+             * > `data-grist-appearance`). Un style en ligne bat toute feuille :
+             * > la declaration simple ne servait a rien, et c'est mesure — la
+             * > valeur calculee valait `dark` dans Grist et `light` hors de lui.
+             *
+             * Atlas n'a qu'une palette, claire. Suivre le theme sombre de Grist
+             * demanderait de la doubler entierement ; tant que ce n'est pas fait,
+             * annoncer clair est la seule chose vraie.
+             */
+            color-scheme: light !important;
+            --accent-soft: #dce2f6;
+            --accent2: #2E4E54;
+            --sun: #E8A234;
+            --green: #5B7A4F;
+
+            --serif: Marianne, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --sans: Marianne, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+
+            --header-h: 52px;
+            --rail-w: 64px;
+            --module-w: 260px;
+            --inspector-w: 360px;
+            --t-fast: 140ms ease;
+        }
+        /* `?theme=atlas` : la palette historique d'Atlas (papier crème, terre cuite, Newsreader et Hanken Grotesk), posée par le script de tête. */
+        html[data-origine="atlas"] {
+            --bg: #F4EFE3; --surface: #FFFFFF; --surface-muted: #FAF6EB; --ink: #1F1B14; --text: #2D2820; --muted: #7A6F5E; --muted-light: #A89E8B;
+            --hairline: #E2DBC8; --hairline-strong: #C9C0A8; --accent: #C44536; --accent-soft: #F5E9DC;
+            --serif: 'Newsreader', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 14px;
+        }
+
+        button { font-family: inherit; }
+
+        .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+        /* ============================================
+           HEADER
+        ============================================ */
+        .app-header {
+            height: var(--header-h);
+            border-bottom: 1px solid var(--hairline);
+            background: var(--surface);
+            display: flex; align-items: center;
+            padding: 0 20px; gap: 20px;
+            flex-shrink: 0; z-index: 30;
+        }
+        /*
+         * `?navbar=false` — pour une integration en cadre, ou la page hote porte
+         * deja son titre et sa navigation. La classe est posee par `app_v7.js`
+         * avec les autres classes d'affichage ; ici on ne fait qu'appliquer.
+         */
+        body.sans-navbar .app-header { display: none; }
+        /*
+         * `?bi=1` — Atlas comme composant carte d'une application hote (lib/bi/). La classe n'est posee que par ce
+         * parametre ; sans elle, aucune de ces regles ne s'applique. La page ne garde que la carte et son
+         * attribution (obligatoire) : l'hote porte son propre habillage, sa legende et ses controles.
+         */
+        body.mode-bi .app-header, body.mode-bi .rail, body.mode-bi .module-panel, body.mode-bi .inspector,
+        body.mode-bi #mobile-nav, body.mode-bi #mobile-plus, body.mode-bi #cmd-overlay, body.mode-bi #commandes-hote,
+        body.mode-bi #viewer-controls, body.mode-bi #map-hud, body.mode-bi #legend, body.mode-bi #dock-epingle,
+        body.mode-bi #map-controls-dock, body.mode-bi #selection-bar, body.mode-bi #compass, body.mode-bi #toasts,
+        body.mode-bi #loading, body.mode-bi #story-present,
+        body.mode-bi .maplibregl-ctrl-top-left, body.mode-bi .maplibregl-ctrl-top-right, body.mode-bi .maplibregl-ctrl-bottom-left { display: none !important; }
+        /* Profil complet, manifeste BI monté : la légende est celle du composant (interface.legende), comme sur la carte nue. */
+        body.scene-bi #legend { display: none !important; }
+        /*
+         * Premier rendu du composant (`?bi=1`, sauf `?voile=0`) : un voile neutre cache la carte jusqu'à ce que l'hôte ait posé sa scène (lib/bi/voile.js
+         * le lève), pour qu'aucun fond ni style par défaut d'Atlas ne se voie avant sa configuration. Hors de ce mode, l'élément n'existe pas à l'écran.
+         */
+        #bi-voile { display: none; }
+        body.voile-bi #bi-voile {
+            display: grid; place-items: center; position: fixed; inset: 0; z-index: 2147483000;
+            background: #F6F6F4; color: #5D5D58;
+            font: 500 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        @media (prefers-color-scheme: dark) { body.voile-bi #bi-voile { background: #1D1D1B; color: #A9A9A2; } }
+        /*
+         * Dans l'application, en lecture, la barre est retiree et ses commandes
+         * passent sur la carte : le menu principal (qui offre aussi le retour a
+         * l'edition) et la recherche. Elles s'effacent quand le dock de
+         * pastilles ou la barre de selection s'ouvrent : sur un telephone, ceux-ci
+         * occupent toute la largeur du haut.
+         */
+        .commandes-hote {
+            display: none; position: absolute; z-index: 9;
+            top: calc(16px + env(safe-area-inset-top, 0px)); left: 16px;
+            flex-direction: column; gap: 8px;
+        }
+        body.commandes-hote-visibles .commandes-hote { display: flex; }
+        body:has(.map-controls-dock:not(.collapsed)) .commandes-hote,
+        body:has(.selection-bar.open) .commandes-hote { display: none; }
+        .commande-hote {
+            /* 54 px, comme les pastilles de la carte et la boussole : la colonne de l'hôte n'a pas à être plus petite que ce qui l'entoure. */
+            width: 54px; height: 54px; padding: 0; border-radius: 50%;
+            background: var(--surface); color: var(--ink);
+            border: 1px solid var(--hairline); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            display: grid; place-items: center; cursor: pointer;
+        }
+        .commande-hote:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .commande-hote[hidden] { display: none; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        /* Le glyphe est generique et prend les couleurs de la charte (jeton --accent, que le thème du document ou de l'hôte redéfinit) ; un autre logo viendra du thème, pas d'ici. */
+        /* Démarrage embarqué : ni nom de projet provisoire ni légende vide avant que les données soient là (voir le script de tête et lib/demarrage-cache.js). */
+        html.atlas-demarrage .brand-project, html.atlas-demarrage .dirty-dot, html.atlas-demarrage .legend { visibility: hidden; }
+        .brand-logo-corps { fill: var(--accent); }
+        .brand-logo-trait { stroke: var(--surface); }
+        .brand-name { font-family: var(--serif); font-size: 19px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+        .brand-sep { color: var(--muted-light); font-size: 13px; }
+        /* La marque de l'en-tête, réglée par `?marque=` : « aucune » (DÉFAUT, ni glyphe ni nom : le nom du projet seul, décidé en tête de page donc sans clignotement), « icone » (le glyphe seul), « atlas » (le glyphe et le nom). */
+        html[data-marque="icone"] .brand-name, html[data-marque="icone"] .brand-chevron { display: none !important; }
+        html[data-marque="aucune"] .brand > svg, html[data-marque="aucune"] .brand-name, html[data-marque="aucune"] .brand-chevron, html[data-marque="aucune"] .brand-sep { display: none !important; }
+        /* Sans marque, le menu principal garde son indice : le chevron suit le nom du projet (l'application seulement : `.brand-menu` n'existe pas en widget Grist), et le bouton de la carte montre trois traits à la place du glyphe. */
+        html[data-marque="aucune"] .brand.brand-menu .brand-chevron { display: inline !important; order: 9; }
+        .commande-hote .ic-menu { display: none; }
+        html[data-marque="aucune"] .commande-hote .brand-logo { display: none; }
+        html[data-marque="aucune"] .commande-hote .ic-menu { display: block; }
+        .brand-project { font-size: 13px; color: var(--text); font-weight: 500; }
+        .dirty-dot { width: 6px; height: 6px; border-radius: 3px; background: var(--accent); margin-left: 4px; display: none; }
+        .dirty .dirty-dot { display: inline-block; }
+
+        .cmdk {
+            margin-left: auto; display: flex; align-items: center; gap: 8px;
+            background: var(--surface-muted); padding: 6px 12px; border-radius: 8px;
+            border: 1px solid var(--hairline); font-size: 12.5px; color: var(--muted);
+            min-width: 280px; cursor: pointer; transition: var(--t-fast);
+        }
+        .cmdk:hover { border-color: var(--hairline-strong); }
+        .cmdk .kbd {
+            margin-left: auto; font-family: var(--mono); font-size: 10.5px;
+            padding: 2px 6px; background: var(--surface); border-radius: 4px;
+            color: var(--muted-light); border: 1px solid var(--hairline);
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .btn-ghost {
+            background: transparent; border: none; cursor: pointer;
+            width: 32px; height: 32px; border-radius: 8px; color: var(--muted);
+            display: flex; align-items: center; justify-content: center; transition: var(--t-fast);
+        }
+        .btn-ghost:hover { background: var(--surface-muted); color: var(--ink); }
+        /* Le choix de posture : la meme icone, le meme habillage ici et sur la carte (#hote-edition). */
+        .btn-posture {
+            display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 9px;
+            background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: 16px;
+            font: 500 12.5px/1 var(--sans); cursor: pointer; transition: var(--t-fast);
+        }
+        .btn-posture:hover:not([aria-disabled="true"]) { border-color: var(--hairline-strong); background: var(--surface-muted); }
+        .btn-posture:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn-posture[aria-disabled="true"] { cursor: default; }
+        .posture-ic { display: inline-flex; color: var(--accent); }
+        .posture-ic .ic-trait { color: inherit; }
+        .avatar[hidden] { display: none; }
+        /* Le bouton de synchronisation : un point dit la gravite (rouge a verifier, ambre hors reseau, teal en attente). */
+        /* Enregistrement : l'etat a cote du nom du projet, annuler / retablir dans les actions. */
+        .enreg-etat { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; margin-left: 2px; background: none; border: none; border-radius: 13px; color: var(--muted); font: 500 11.5px/1 var(--sans); cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
+        .enreg-etat[hidden] { display: none; }
+        .enreg-etat:hover { background: var(--surface-muted); color: var(--ink); }
+        .enreg-etat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .enreg-etat[data-etat="propre"] .enreg-lib { display: none; }
+        .enreg-etat[data-etat="propre"] { color: var(--muted-light); }
+        .enreg-etat[data-etat="modifie"] .ic, .enreg-etat[data-etat="envoi"] .ic { color: var(--accent); }
+        .enreg-etat[data-etat="envoi"] .ic { animation: enreg-pulse 1s ease-in-out infinite; }
+        .enreg-etat[data-etat="erreur"] { color: var(--accent); font-weight: 700; }
+        @keyframes enreg-pulse { 50% { opacity: 0.35; } }
+        @media (prefers-reduced-motion: reduce) { .enreg-etat[data-etat="envoi"] .ic { animation: none; } }
+        .btn-ghost:disabled { opacity: 0.35; cursor: default; }
+        .btn-ghost:disabled:hover { background: transparent; color: var(--muted); }
+        .btn-ghost[hidden] { display: none; }
+        .dirty-dot { display: none !important; }
+        .panneau-enreg { width: min(340px, calc(100vw - 24px)); padding: 10px 12px; gap: 10px; }
+        .enreg-reglage { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+        .enreg-reglage input { margin-top: 3px; }
+        .enreg-reglage small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+        /* Une pastille a cote du nom du projet : calme (rouge doux) hors reseau ou en attente, pleine quand il faut verifier. */
+        .synchro-pastille {
+            display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; margin-left: 4px;
+            border-radius: 13px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); background: var(--accent-soft); color: var(--accent);
+            font: 600 11.5px/1 var(--sans); cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+        }
+        .synchro-pastille[hidden], #hote-synchro[hidden] { display: none; }
+        .synchro-pastille:hover { border-color: var(--accent); }
+        .synchro-pastille:focus-visible, #hote-synchro:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .synchro-pastille.etat-alerte { background: var(--accent); border-color: var(--accent); color: #fff; }
+        /* Sur la carte (barre retiree) : meme signal, en rond. */
+        #hote-synchro { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+        #hote-synchro.etat-alerte { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .panneau-synchro { width: min(360px, calc(100vw - 24px)); padding: 10px 12px; }
+        .panneau-synchro .dock-slot-data { padding: 0; }
+        .export-portee { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+        .export-portee .input { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; }
+        .export-choix .posture-nom { display: flex; align-items: center; gap: 8px; }
+        .avatar {
+            width: 30px; height: 30px; border-radius: 15px; margin-left: 6px;
+            background: var(--accent2); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 600;
+        }
+        .avatar.bascule-session { cursor: pointer; }
+
+        /* ============================================
+           MAIN LAYOUT
+        ============================================ */
+        .main { flex: 1; display: flex; min-height: 0; }
+
+        /* Left icon rail */
+        .rail {
+            width: var(--rail-w); background: var(--surface);
+            border-right: 1px solid var(--hairline);
+            display: flex; flex-direction: column; padding: 8px 0; flex-shrink: 0; z-index: 20;
+        }
+        .rail-item {
+            background: transparent; border: none; cursor: pointer;
+            width: var(--rail-w); height: 60px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 4px;
+            position: relative; color: var(--muted);
+            font-size: 10px; font-weight: 500; transition: var(--t-fast);
+        }
+        .rail-item:hover { color: var(--ink); }
+        .rail-item .rail-icon-box {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; transition: var(--t-fast);
+        }
+        .rail-item.active { color: var(--ink); font-weight: 600; }
+        .rail-item.active .rail-icon-box { background: var(--accent-soft); }
+        .rail-item.active::before {
+            content: ''; position: absolute; left: 0; top: 14px; bottom: 14px;
+            width: 3px; background: var(--accent); border-radius: 0 2px 2px 0;
+        }
+        .rail-item.active svg { color: var(--accent); }
+        .rail-badge {
+            position: absolute; top: -2px; right: -2px; background: var(--accent);
+            color: white; font-size: 9px; font-weight: 600; padding: 0 4px;
+            border-radius: 6px; min-width: 14px; height: 14px; line-height: 14px; text-align: center;
+        }
+        .rail-spacer { flex: 1; }
+        .rail-divider { margin: 0 12px 8px; height: 1px; background: var(--hairline); }
+
+        /* Contextual module panel (left) */
+        .module-panel {
+            width: var(--module-w); background: var(--surface);
+            border-right: 1px solid var(--hairline);
+            display: none; flex-direction: column; flex-shrink: 0; overflow: hidden; z-index: 15;
+        }
+        .module-panel.open { display: flex; }
+        /* Carte étroite (tablette en portrait) : la fiche prime, le module attend replié. */
+        body:not(.mobile-layout) .module-panel.open.module-cede { display: none; }
+        /* La poignee n'a de sens que sur la feuille mobile ; le panneau du
+           bureau est ancre, rien n'y glisse. */
+        .feuille-poignee { display: none; }
+        /* Le nom du projet et le lieu se lisaient comme un seul bloc : l'un
+           nomme la scene, l'autre dit ou elle se trouve. Un filet les separe. */
+        .loc-identite { padding-bottom: 16px; margin-bottom: 4px;
+            border-bottom: 1px solid var(--hairline); }
+        .panel-head {
+            padding: 14px 16px 10px; display: flex; align-items: center; justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .panel-head h2 { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--ink); }
+        .panel-body { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
+        .panel-foot { flex-shrink: 0; border-top: 1px solid var(--hairline); padding: 12px 16px; }
+
+        /* Map frame */
+        .map-frame { flex: 1; position: relative; background: var(--bg); overflow: hidden; min-width: 0; }
+        #map { position: absolute; inset: 0; }
+        #map .maplibregl-ctrl-attrib { background: rgba(255,255,255,0.7); font-size: 10px; }
+        html[data-mode="sombre"] #map .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 78%, transparent); }
+        html[data-mode="sombre"] #map .maplibregl-ctrl-attrib, html[data-mode="sombre"] #map .maplibregl-ctrl-attrib a { color: var(--text); }
+
+        /* Inspector (right) — ouvert / fermé (pas de pastille carte) */
+        .inspector {
+            width: var(--inspector-w); background: var(--surface);
+            border-left: 1px solid var(--hairline);
+            display: none; flex-direction: column; flex-shrink: 0; overflow: hidden; z-index: 15;
+            position: relative;
+        }
+        .inspector.open { display: flex; }
+        .insp-main {
+            flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0;
+            position: relative; overflow: hidden;
+        }
+        .insp-close-btn {
+            position: absolute; top: 12px; right: 12px; z-index: 2;
+            width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid var(--hairline); background: var(--surface);
+            color: var(--muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .insp-close-btn:hover { color: var(--ink); border-color: var(--hairline-strong); }
+        /* Les actions sous le titre d'une couche : deux boutons cote a cote, la case dessous. */
+        .insp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .insp-act { flex: 1 1 0; min-width: 0; padding: 8px 10px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .insp-act-pleine { flex-basis: 100%; }
+        .insp-act-reglage { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
+        .insp-head { padding: 16px 48px 14px 20px; border-bottom: 1px solid var(--hairline); flex-shrink: 0; }
+        .insp-eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .insp-title { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+        .insp-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-family: var(--mono); }
+        /* Etat d'un luminaire a l'heure de la scene : un point, un mot, la raison. */
+        .etat-eclairage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; margin-top: 8px; font-size: 12.5px; color: var(--ink); }
+        .etat-eclairage-point { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; margin-top: 5px; background: var(--muted-light); }
+        .etat-eclairage-point.allume { background: var(--sun); }
+        .etat-eclairage-point.abaisse { background: var(--sun); opacity: .55; }
+        .etat-eclairage-texte { flex: 1 1 0; min-width: 0; }
+        .etat-eclairage-hyp, .etat-eclairage-attente { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
+        .legend-etat { display: flex; align-items: center; gap: 7px; padding: 2px 0 6px 18px; font-size: 11.5px; color: var(--muted); }
+        /* Specifications des objets du catalogue : un formulaire genere depuis le schema du type. */
+        .spec-ligne { margin: 0 0 14px; }
+        .spec-nom { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+        .spec-unite { font-weight: 400; color: var(--muted); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
+        .spec-saisies { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .spec-saisies.avec-effacer { grid-template-columns: 1fr auto; }
+        .spec-champ { color: var(--muted); font-size: 11.5px; padding-top: 5px; padding-bottom: 5px; }
+        .spec-situation { margin-top: 5px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+        .spec-situation.alerte { color: var(--accent); }
+        .spec-aide { margin-top: 3px; font-size: 11px; color: var(--muted-light); line-height: 1.4; }
+        .spec-moments { display: flex; gap: 6px; margin-top: 8px; }
+        .spec-effacer { border: 1px solid var(--hairline); background: var(--surface); border-radius: 8px; width: 34px; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; }
+        .spec-effacer:hover { color: var(--accent); border-color: var(--accent); }
+        .spec-figer-ligne { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-size: 12px; color: var(--ink); cursor: pointer; }
+        .spec-figer-ligne input { margin-top: 2px; }
+        /*
+         * La barre defile, et il a fallu la mesurer pour le savoir.
+         *
+         * Elle portait deux onglets fixes — Attributs, Placement 3D — et rien
+         * n'imposait de largeur. Depuis qu'un onglet nait de chaque formulaire
+         * de la couche, il y en a autant que de tables qui la referencent : dans
+         * les 320 px utiles de l'inspecteur, trois libelles passent, le
+         * quatrieme se coupe en deux lignes. `nowrap` sur l'onglet, le
+         * defilement sur la barre.
+         */
+        /*
+         * `overflow-y: hidden` n'est pas decoratif. Declarer le seul `overflow-x`
+         * fait passer l'autre axe a `auto` — c'est la regle CSS —, et les onglets
+         * debordent de 1 px a cause de leur `margin-bottom: -1px`. Une barre de
+         * defilement VERTICALE apparaissait donc sur la barre d'onglets, volant
+         * 10 px de largeur (mesure dans le widget) pour un pixel de trop.
+         */
+        .insp-tabs {
+            display: flex; border-bottom: 1px solid var(--hairline); padding: 0 20px; flex-shrink: 0;
+            overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+        }
+        .insp-tab {
+            background: transparent; border: none; cursor: pointer; padding: 12px 0; margin-right: 22px;
+            font-size: 12.5px; font-weight: 500; color: var(--muted);
+            border-bottom: 2px solid transparent; margin-bottom: -1px;
+            white-space: nowrap; flex: 0 0 auto;
+            /* Un formulaire de l'equipe porte un titre long (« Formulaire d'ajout d'une visite ou
+               des travaux a la base de donnees ») : il se coupe, l'infobulle le dit en entier. */
+            max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+        }
+        .insp-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+        /* Onglet Forme : taille, icone et modele 3D en blocs qui se replient. */
+        .insp-bloc { border-top: 1px solid var(--hairline); padding-top: 4px; }
+        .insp-bloc:first-child { border-top: none; padding-top: 0; }
+        .insp-bloc > summary {
+            list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 0;
+            font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+        }
+        .insp-bloc > summary::-webkit-details-marker { display: none; }
+        .insp-bloc > summary::before { content: '▸'; font-size: 10px; transition: transform .15s; }
+        .insp-bloc[open] > summary::before { transform: rotate(90deg); }
+        .insp-bloc > summary:hover { color: var(--ink); }
+        .insp-bloc > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+        .insp-bloc-corps { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 14px; }
+        .insp-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; }
+        .insp-foot { padding: 14px 20px; border-top: 1px solid var(--hairline); display: flex; gap: 8px; flex-shrink: 0; }
+
+        /* ============================================
+           MAP OVERLAYS
+        ============================================ */
+        .compass {
+            position: absolute; top: 16px; right: 16px; width: 54px; height: 54px;
+            background: var(--surface); border-radius: 50%; border: 1px solid var(--hairline);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 8;
+        }
+        .compass .n-label { position: absolute; top: 3px; font-size: 9px; line-height: 10px; font-weight: 700; color: var(--accent); }
+        /* L'aiguille du nord prend la couleur principale (celle du thème), comme la lettre N ; le rouge d'origine reste la couleur de repli du dessin. */
+        .compass #compass-svg path:first-child { fill: var(--accent); }
+
+        /* Dock contrôles — ancré à gauche de la boussole (gap 12px) */
+        .map-controls-dock {
+            position: absolute; top: 16px; right: 82px; /* 16 + 54 + 12 */
+            z-index: 9;
+            display: flex; align-items: center; justify-content: flex-end;
+            max-width: calc(100% - 98px);
+        }
+        .dock-fabs {
+            display: none;
+            flex-direction: row; align-items: center; gap: 8px;
+            overflow-x: auto; max-width: 100%;
+            scrollbar-width: none;
+        }
+        .dock-fabs::-webkit-scrollbar { display: none; }
+        /* La rangée défile quand elle ne tient pas : sans indice, la dernière pastille était coupée net, ou
+           invisible (« Me localiser » restait hors de vue sans que rien ne dise qu'on pouvait défiler). Un fondu
+           marque le bord derrière lequel il y a encore des pastilles ; `majIndiceDefilement` le pose. */
+        .dock-fabs.fondu-d { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); }
+        .dock-fabs.fondu-g { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent); }
+        .dock-fabs.fondu-g.fondu-d { -webkit-mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+        /* Au bord de la rangée qui cache encore des pastilles, un flou dégradé en plus du fondu : le verre dépoli d'un défilement, pas une coupe sèche.
+           Le flou est celui de ce qui est DERRIÈRE (les pastilles qui s'effacent et la carte) ; son masque le fait croître vers le bord. */
+        .map-controls-dock.collapsed::before, .map-controls-dock.collapsed::after {
+            content: ''; position: absolute; top: 0; bottom: 0; width: 38px; z-index: 2; pointer-events: none; opacity: 0;
+            transition: opacity .15s ease;
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        }
+        .map-controls-dock.collapsed::before { left: 0; -webkit-mask-image: linear-gradient(to right, #000 10%, transparent); mask-image: linear-gradient(to right, #000 10%, transparent); }
+        .map-controls-dock.collapsed::after { right: 0; -webkit-mask-image: linear-gradient(to left, #000 10%, transparent); mask-image: linear-gradient(to left, #000 10%, transparent); }
+        .map-controls-dock.flou-g::before, .map-controls-dock.flou-d::after { opacity: 1; }
+        @media (prefers-reduced-transparency: reduce) { .map-controls-dock.collapsed::before, .map-controls-dock.collapsed::after { display: none; } }
+        /* Les pastilles qui doivent rester à portée — « Me localiser » — ne défilent pas : elles se posent sous la boussole. */
+        .dock-epingle { position: absolute; top: 80px; right: 16px; z-index: 9; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .dock-epingle:empty { display: none; }
+        /* Sans pastille, pas de dock — en édition comme en lecture. Au premier
+           chargement il s'ouvrait sur son panneau, vide faute de pastille :
+           un rectangle portant le seul bouton « Replier », qui disparaissait au
+           clic. La règle de lecture plus bas (`!important`) disait déjà la même
+           chose pour le lecteur. */
+        #map-controls-dock:not(.has-pills) { display: none; }
+        .map-controls-dock.collapsed .dock-fabs { display: flex; }
+        .map-controls-dock:not(.collapsed) .dock-fabs { display: none; }
+        .map-controls-dock.collapsed .dock-panel { display: none; }
+
+        .map-controls-dock .dock-fab,
+
+        .dock-epingle .dock-fab {
+            display: flex;
+            width: 54px; height: 54px; border-radius: 50%;
+            background: var(--surface); border: 1px solid var(--hairline);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            align-items: center; justify-content: center; cursor: pointer;
+            padding: 0; flex-shrink: 0;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .map-controls-dock .dock-fab:hover,
+        .dock-epingle .dock-fab:hover { border-color: var(--hairline-strong); }
+        .map-controls-dock .dock-fab.active,
+        .dock-epingle .dock-fab.active {
+            border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+            box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 16%, transparent);
+            transform: translateY(-1px);
+        }
+        .map-controls-dock .dock-fab.alerte,
+        .dock-epingle .dock-fab.alerte {
+            border-color: color-mix(in srgb, var(--accent) 85%, transparent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+        }
+        .trajet-poignee {
+            min-width: 22px; height: 22px; padding: 0 5px;
+            border-radius: 11px;
+            background: var(--accent); border: 2px solid var(--surface);
+            box-shadow: 0 1px 4px rgba(0,0,0,.35);
+            cursor: grab; box-sizing: border-box;
+            color: #fff; font: 700 11px/18px system-ui, sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            user-select: none;
+        }
+        .trajet-poignee:active { cursor: grabbing; }
+        .trajet-sens {
+            width: 0; height: 0;
+            border-left: 7px solid var(--accent);
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35));
+            pointer-events: none;
+        }
+        .map-controls-dock .dock-fab .sun-dot,
+        .dock-epingle .dock-fab .sun-dot {
+            position: static; transform: none; pointer-events: none;
+            width: 18px; height: 18px; border-radius: 9px;
+        }
+        .map-controls-dock .dock-fab .dock-fab-ic,
+        .dock-epingle .dock-fab .dock-fab-ic { font-size: 17px; line-height: 1; }
+        /* Les icones sont tracees, pas ecrites : elles suivent l'encre du dock
+           au lieu de dependre d'une police d'emoji propre a chaque appareil. */
+        .ic-trait { display: block; color: var(--ink); }
+        .ic-trait.ic-ligne { display: inline-block; vertical-align: -3px; margin-right: 5px; color: currentColor; }
+        .dock-chip .ic-trait { display: inline-block; vertical-align: -3px; margin-right: 2px; }
+
+        .map-controls-dock .dock-panel {
+            display: flex; align-items: center; gap: 10px;
+            background: var(--surface); border-radius: 27px;
+            border: 1px solid var(--hairline);
+            box-shadow: 0 8px 20px rgba(30,20,10,0.08);
+            height: 54px;
+            padding: 0 8px 0 14px;
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .map-controls-dock .dock-panel.dock-panel-tall {
+            height: auto; max-height: min(62vh, 460px);
+            border-radius: 16px; align-items: flex-start;
+            padding: 10px 12px; position: relative;
+        }
+        /* Dans un panneau haut, la flèche de repli se pose en haut à droite, sur la ligne du titre : elle laissait une colonne vide à droite
+           de toute la liste. Le titre lui laisse la place. */
+        .map-controls-dock .dock-panel.dock-panel-tall .dock-collapse { position: absolute; top: 8px; right: 8px; z-index: 1; }
+        .map-controls-dock .dock-panel.dock-panel-tall .dock-slot-data > :first-child { padding-right: 34px; }
+        /* La hauteur du panneau haut est bornée ; son contenu s'y range au lieu de la dépasser. Une liste dont la hauteur maximale dépassait la place
+           restante était rognée par le panneau, et sa piste de défilement — composée à part — se dessinait en dessous (bande beige). */
+        .map-controls-dock .dock-panel.dock-panel-tall { --haut-panneau: min(62vh, 460px); max-height: var(--haut-panneau); }
+        .map-controls-dock .dock-panel.dock-panel-tall .dock-slot-host { align-items: flex-start; min-height: 0; max-height: calc(var(--haut-panneau) - 22px); }
+        .map-controls-dock .dock-panel.dock-panel-tall .dock-slot-data { min-height: 0; max-height: calc(var(--haut-panneau) - 22px); }
+        /* Les défilements du dock utilisent la barre fine standard : la barre native, imbriquée dans un panneau arrondi qui rogne, laissait
+           sa piste se dessiner sous le panneau (bande beige à l'ouverture de « Contexte »). */
+        .map-controls-dock .dock-panel, .map-controls-dock .dock-panel * { scrollbar-width: thin; scrollbar-color: rgba(120, 110, 95, 0.45) transparent; }
+        .dock-slot-contexte > .dock-slot-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        .dock-slot-contexte .contexte-courant { flex: 0 0 auto; }
+        .dock-slot-contexte .contexte-liste { flex: 1 1 auto; min-height: 0; max-height: none; }
+        .dock-slot-tournee > .dock-slot-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+        .dock-slot-tournee .contexte-ouvrages { max-height: none; overflow: visible; }
+        .dock-slot-host {
+            display: flex; align-items: center;
+            flex: 1; min-width: 0; overflow: hidden;
+        }
+        .dock-slot-data {
+            width: 100%; min-width: 180px; max-width: min(440px, 100%);
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .dock-slot-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 0 2px;
+        }
+        .dock-slot-title {
+            font-size: 11.5px; font-weight: 600; color: var(--ink);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .dock-slot-tag {
+            font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase;
+            color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+            border-radius: 999px; padding: 2px 7px; flex-shrink: 0;
+        }
+        .dock-slot-body {
+            background: color-mix(in srgb, var(--bg) 52%, transparent);
+            border: 1px solid var(--hairline);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .dock-slot-data .cats { max-height: min(44vh, 300px); overflow-y: auto; margin-top: 0 !important; overscroll-behavior: contain; }
+        /* Un libelle de categorie long (« C_Etat mauvais, travaux a envisager a court terme »)
+           passe sur deux ou trois lignes au lieu d'etre coupe : choisir une valeur sans pouvoir
+           la lire en entier, c'est cocher a l'aveugle. */
+        .dock-slot-data .cat-value { white-space: normal; overflow: hidden; text-overflow: clip; overflow-wrap: anywhere;
+            line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+        .dock-slot-data .cat-row { align-items: flex-start; }
+        .dock-slot-data .cat-row .cat-count { margin-top: 1px; }
+        /* La pastille Releve : une rangee par couche ou l'on peut saisir. */
+        /* Le panneau haut plafonne a 200 px : au-dela d'une couche, la liste
+           defile au lieu d'etre coupee. */
+        .dock-slot-releve .dock-slot-body { max-height: 150px; overflow-y: auto; overscroll-behavior: contain; }
+        /* La synchronisation : l'etat de la file des releves partis ou en attente. */
+        .dock-slot-synchro .dock-slot-body { max-height: min(46vh, 300px); overflow-y: auto; overscroll-behavior: contain; }
+        .dock-slot-synchro .synchro-ligne { padding: 7px 0; border-top: 1px solid var(--hairline); font-size: 12px; line-height: 1.4; }
+        .dock-slot-synchro .synchro-ligne:first-of-type { border-top: none; }
+        .dock-slot-synchro .synchro-etat { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.06); margin-right: 4px; }
+        .dock-slot-synchro .etat-refusee .synchro-etat, .dock-slot-synchro .etat-incertaine .synchro-etat { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+        .dock-slot-synchro .synchro-raison { font-size: 11px; color: var(--muted); margin-top: 3px; }
+        .dock-slot-data .releve-aide { margin: 0 0 6px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+        .dock-slot-data .releve-couche { padding: 8px 0; border-top: 1px solid var(--hairline); }
+        .dock-slot-data .releve-couche:first-of-type { border-top: none; padding-top: 2px; }
+        .dock-slot-data .releve-nom { display: flex; align-items: center; gap: 7px;
+            font-size: 12.5px; font-weight: 600; color: var(--ink); }
+        .dock-slot-data .releve-nom .sw { width: 14px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+        .dock-slot-data .releve-forms { font-size: 11px; color: var(--muted); margin: 2px 0 7px 17px; }
+        .dock-slot-data .releve-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: 17px; }
+        .dock-slot-data .releve-actions .btn { padding: 6px 10px; font-size: 12px; min-height: 36px; }
+        .dock-slot-data .releve-actions small { opacity: .75; font-weight: 400; margin-left: 4px; }
+        /* La liste d'objets : choisir sans toucher la carte. Dans le panneau de
+           l'objet (une feuille à la fois sur téléphone), cibles de 36 px au moins. */
+        body.view-mode.mode-liste .inspector.open { display: flex !important; }
+        #insp-body .liste-outils { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        #insp-body .liste-tri { display: flex; flex-wrap: wrap; gap: 6px; }
+        #insp-body .liste-tri button {
+            min-height: 36px; padding: 6px 12px; border-radius: 999px;
+            border: 1px solid var(--hairline); background: transparent; color: var(--muted);
+            font: inherit; font-size: 12px; cursor: pointer;
+        }
+        #insp-body .liste-tri button.on { color: var(--ink); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+        #insp-body .liste-lignes { display: flex; flex-direction: column; }
+        #insp-body .liste-ligne {
+            display: flex; align-items: center; gap: 10px; min-height: 52px;
+            padding: 8px 6px; border-top: 1px solid var(--hairline); border-radius: 8px; cursor: pointer;
+        }
+        #insp-body .liste-ligne:first-child { border-top: none; }
+        #insp-body #liste-pied:empty { display: none; }
+        #insp-body .liste-ligne:hover { background: rgba(0,0,0,0.03); }
+        #insp-body .liste-ligne:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        #insp-body .liste-pastille { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; border: 1px solid rgba(0,0,0,0.15); }
+        #insp-body .liste-texte { flex: 1; min-width: 0; }
+        #insp-body .liste-nom { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #insp-body .liste-sous, #insp-body .liste-trouve { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #insp-body .liste-trouve { color: var(--ink); }
+        #insp-body .liste-dist { flex: 0 0 auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        #insp-body .liste-visite {
+            flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border-radius: 8px;
+            border: 1px solid var(--accent); background: var(--accent); color: #fff;
+            font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        /* Les deux curseurs d'une plage : la poignee deborde de sa piste de 7 px de chaque cote, et le panneau
+           coupe ce qui deborde. Une marge les garde entiers ; l'ecart entre les deux les rend saisissables. */
+        /* Écrites avec `input[type=range]` : la règle générale des curseurs (`input[type=range].rng { width: 100% }`) est plus spécifique qu'un simple
+           `.dock-slot-data .rng`, qui perdait — les curseurs débordaient de 8 px et la poignée de droite était rognée. */
+        .dock-slot-data input[type=range].rng { display: block; width: calc(100% - 16px); max-width: none; margin: 8px 8px 0; box-sizing: border-box; }
+        .dock-slot-data input[type=range].rng + input[type=range].rng { margin-top: 20px; }
+        /* Sous le dernier curseur, la place de la moitié de sa poignée : sinon le panneau la coupe par le bas. */
+        @media (pointer: coarse) {
+            /* Au doigt, une poignée de 14 px ne se saisit pas : 22 px, et la marge qui la garde entière suit. */
+            .dock-slot-data input[type=range].rng::-webkit-slider-thumb { width: 22px; height: 22px; border-radius: 11px; }
+            .dock-slot-data input[type=range].rng::-moz-range-thumb { width: 22px; height: 22px; border-radius: 11px; }
+            .dock-slot-data input[type=range].rng { width: calc(100% - 24px); margin-left: 12px; margin-right: 12px; }
+            .dock-slot-data .dock-slot-body { padding-bottom: 14px; }
+        }
+        .dock-slot-data .range-info {
+            font-size: 12.5px; color: var(--ink); margin: 0 0 5px 0 !important;
+        }
+        .dock-slot-data .cat-row { border-radius: 8px; padding: 4px 6px; }
+        .dock-slot-data .cat-row:hover { background: rgba(0,0,0,0.03); }
+        .dock-slot-data .cat-count { opacity: 0.86; }
+        .dock-seg-btn { border: none; background: transparent; cursor: pointer; color: var(--muted); }
+        .dock-seg-btn.active { background: var(--ink); color: var(--bg); }
+        .dock-slot-basemap .dock-chips {
+            display: flex; gap: 6px; flex-wrap: nowrap;
+            overflow-x: auto; max-width: min(calc(100vw - 140px), 400px);
+            scrollbar-width: none;
+        }
+        .dock-slot-basemap .dock-chips::-webkit-scrollbar { display: none; }
+        .dock-chip {
+            display: flex; align-items: center; gap: 4px;
+            padding: 4px 10px; border-radius: 12px;
+            border: 1px solid var(--hairline); background: transparent;
+            font-size: 11px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+        }
+        .dock-chip:hover { border-color: var(--hairline-strong); }
+        .dock-chip.active {
+            border-color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent);
+        }
+        .dock-collapse {
+            flex-shrink: 0;
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 1px solid var(--hairline); background: transparent;
+            color: var(--muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+        .dock-collapse:hover {
+            color: var(--ink); border-color: var(--hairline-strong); transform: translateY(-1px);
+            background: rgba(0,0,0,0.03);
+        }
+
+        /* Slot soleil — une ligne, contenu contenu (pas de scroll) */
+        .dock-slot-sun {
+            display: flex; align-items: center; gap: 10px;
+            flex-shrink: 1; min-width: 0; overflow: hidden;
+        }
+        .dock-slot-sun .seg-inline {
+            display: flex; align-items: baseline; gap: 6px;
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .dock-slot-sun .date { font-size: 11px; color: var(--muted); }
+        .dock-slot-sun .time {
+            font-family: var(--mono); font-size: 13px; font-weight: 500;
+            color: var(--ink); letter-spacing: 0.02em;
+        }
+        .dock-slot-sun .alt-lbl {
+            font-size: 9px; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .dock-slot-sun .alt-v {
+            font-family: var(--mono); font-size: 12px; color: var(--ink);
+        }
+        .sun-arc {
+            position: relative; width: 168px; height: 34px;
+            cursor: ew-resize; flex-shrink: 0; overflow: hidden;
+            /* Le geste règle l'heure : le navigateur ne doit ni faire défiler
+               ni zoomer pendant qu'on parcourt l'arc au doigt. */
+            touch-action: none;
+        }
+        .sun-arc svg { display: block; }
+        .sun-dot {
+            position: absolute; width: 12px; height: 12px; border-radius: 6px; background: var(--sun);
+            box-shadow: 0 0 0 3px rgba(232,162,52,0.15), 0 1px 4px rgba(232,162,52,0.35);
+            transform: translate(-50%, 0); pointer-events: none;
+        }
+        .sun-arc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+        .sun-dot.nuit {
+            background: #5B6B8C;
+            box-shadow: 0 0 0 3px rgba(91,107,140,0.18), 0 1px 4px rgba(91,107,140,0.35);
+        }
+        .sun-arc .hlbl {
+            position: absolute; bottom: 1px; font-size: 8px;
+            color: var(--muted-light); font-family: var(--mono); line-height: 1;
+        }
+        .dock-slot-sun .vsep { width: 1px; height: 18px; background: var(--hairline); flex-shrink: 0; }
+        /* Téléphone : date, heure et arc (168 px) débordaient la pastille —
+           mesuré à 390 px de large (24/09/2026), l'hôte offre 230 px et
+           l'ensemble en demandait 282 : l'arc perdait 16 h 30 → 24 h, c'est-à-dire
+           toute la nuit, et le point du soleil disparaissait sous le chevron.
+           La date cède sa place (l'heure reste) : 215 px. */
+        @media (max-width: 480px) {
+            .dock-slot-sun { gap: 6px; }
+            .dock-slot-sun .date { display: none; }
+        }
+        /* Téléphone étroit (≤ 400 px, 375 mesuré) : même sans la date, l'arc
+           dépassait encore d'environ 15 px (point P8, 24/09/2026). Le mot
+           « Hauteur » cède sa place, la valeur reste (−23°) : ≈ 50 px rendus. */
+        @media (max-width: 400px) {
+            .dock-slot-sun .alt-lbl { display: none; }
+        }
+        /* Dock : un meme habillage pour tous les controles, celui du soleil pour reference — une capsule, une ligne, un libelle
+           en petites capitales, des segments arrondis, pas de boites dans les boites. */
+        .dock-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); flex-shrink: 0; }
+        .dock-slot-basemap, .dock-slot-view3d { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .dock-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--surface-muted); }
+        .dock-seg-btn { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; flex-shrink: 0; transition: background-color 0.14s ease, color 0.14s ease; }
+        .dock-seg-btn:not(.active):hover { color: var(--ink); background: rgba(0,0,0,0.04); }
+        .dock-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .dock-sw { width: 13px; height: 13px; border-radius: 50%; flex: 0 0 auto; border: 1px solid rgba(0,0,0,0.18); }
+        .dock-seg-btn.active .dock-sw { border-color: rgba(255,255,255,0.55); }
+        .dock-slot-basemap .dock-seg { overflow-x: auto; scrollbar-width: none; max-width: min(calc(100vw - 200px), 440px); }
+        .dock-slot-basemap .dock-seg::-webkit-scrollbar { display: none; }
+        /* Un trait separe les pastilles qui agissent de celles qui reglent. */
+        /* Toutes les pastilles de la carte sont rondes et de même taille, actions comprises : leur nom se lit dans l'infobulle et se dit aux lecteurs
+           d'écran (`title`, `aria-label`), pas dans une forme ovale qui détonnait à côté des autres. */
+        .dock-fab-lib { display: none; }
+        .dock-sep { width: 1px; height: 26px; flex: 0 0 auto; margin: 0 2px; background: var(--hairline-strong); }
+        /* Contenu des panneaux : pas de carte beige dans la capsule blanche. */
+        .dock-slot-data .dock-slot-body { background: transparent; border: none; padding: 0 0 9px; }
+        .dock-slot-data .cats { background: none; border: none; padding: 0; }
+        .dock-slot-data .cat-row { padding: 6px 4px; font-size: 12.5px; }
+        .dock-slot-data .cat-count { background: none; padding: 0; font-size: 10.5px; color: var(--muted); opacity: 1; }
+        .dock-ligne-outils { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; font-size: 11px; color: var(--muted); }
+        .dock-outils { display: flex; gap: 2px; }
+        .dock-outils .ctl-mini { border: none; background: none; padding: 3px 7px; border-radius: 6px; color: var(--accent); font: 600 11.5px/1 var(--sans); cursor: pointer; }
+        .dock-outils .ctl-mini:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+        .dock-slot-title .info-i { margin-left: 6px; }
+        /* Téléphone : les fonds se reconnaissent à leur pastille ; seul le fond choisi garde son nom. */
+        @media (max-width: 480px) {
+            .dock-slot-basemap .dock-seg-btn { padding: 5px 8px; }
+            .dock-slot-basemap .dock-seg-btn:not(.active) > span:not(.dock-sw) { display: none; }
+        }
+        .dock-slot-data input[type="checkbox"], .dock-slot-data input[type="radio"] { accent-color: var(--accent); }
+        .shadow-toggle {
+            background: transparent; border: none; cursor: pointer; color: var(--muted);
+            font-size: 11px; display: flex; align-items: center; gap: 4px;
+            padding: 4px 6px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .shadow-toggle:hover { background: rgba(0,0,0,0.03); }
+        .shadow-toggle.on { color: var(--accent); }
+
+        .map-hud {
+            position: absolute; bottom: 24px; right: 24px;
+            background: var(--surface); border-radius: 10px; border: 1px solid var(--hairline);
+            padding: 6px 12px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); z-index: 8;
+        }
+        .map-hud .dot { color: var(--hairline-strong); }
+
+        .legend {
+            position: absolute; bottom: 24px; left: 24px; width: 220px;
+            background: var(--surface); border-radius: 12px; border: 1px solid var(--hairline);
+            box-shadow: 0 4px 16px rgba(30,20,10,0.06); overflow: hidden; z-index: 8;
+        }
+        .legend-head {
+            padding: 10px 14px; border-bottom: 1px solid var(--hairline);
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .legend-head span.t { font-family: var(--serif); font-size: 13px; font-weight: 500; color: var(--ink); }
+        .legend-body { padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; max-height: 220px; overflow-y: auto; }
+        /* Barre de défilement fine standard dans les cadres arrondis qui rognent (légende, bulle d'objet) : la barre native y laissait sa piste se dessiner
+           hors du cadre — bande beige au-dessus de la légende. */
+        .legend, .legend *, .atlas-bulle, .atlas-bulle * { scrollbar-width: thin; scrollbar-color: rgba(120, 110, 95, 0.45) transparent; }
+        /* La légende s'étend en hauteur tant que la carte a la place : la fenêtre moins ce qui occupe le haut (en-tête, rangée de pastilles,
+           barre de sélection) et le bas (tête de la légende, marge). 220 px au moins ; pendant le récit et sur mobile, les ancrages propres restent. */
+        body:not(.mobile-layout):not(.story-presenting) .legend-body {
+            max-height: var(--legende-corps-max, max(220px, calc(100dvh - 250px)));
+        }
+        .legend.collapsed .legend-body { display: none; }
+        .legend-row { display: flex; align-items: center; gap: 10px; }
+        .legend-row .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+        .legend-row .nm { font-size: 12px; color: var(--text); flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+        .legend-row .ct { font-family: var(--mono); font-size: 10.5px; color: var(--muted-light); }
+        .legend-empty { font-size: 12px; color: var(--muted); padding: 4px 0; }
+        .legend-group { display: flex; flex-direction: column; gap: 4px; }
+        .legend-group + .legend-group { padding-top: 6px; border-top: 1px solid var(--hairline); }
+        .legend-row.legend-head-row .legend-layer-name { font-weight: 600; font-size: 11.5px; color: var(--ink); }
+        .legend-row.legend-sub { padding-left: 4px; }
+        .legend-row.legend-sub .swatch { width: 10px; height: 10px; }
+        .legend-row.legend-sub .nm { font-size: 11px; color: var(--muted); }
+        .legend-row .swatch.legend-grad { width: 28px; border-radius: 2px; }
+
+        /* Barre de sélection : centrée, juste SOUS le dock (sa rangée de pastilles, ou son panneau quand un filtre est ouvert). Sur
+           la ligne des pastilles, elle recouvrait « Relevé », « Contexte » et les filtres dès que la carte se rétrécit (fiche
+           ouverte). Rien ne se replie : chaque libellé tient sur une ligne. */
+        .selection-bar {
+            position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+            max-width: calc(100% - 32px);
+            /* Clair, comme la légende, le dock et les cartes de la carte : la barre sombre
+               jurait avec le reste. Que des jetons, pour qu'un thème sombre se règle en un lieu. */
+            background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: 24px;
+            padding: 7px 7px 7px 18px; display: none; align-items: center; gap: 10px;
+            font-size: 12.5px; box-shadow: 0 6px 20px rgba(45, 40, 32, 0.12); z-index: 10;
+        }
+        /* `--sel-top` : le bas du dock, mesuré (`placerBarreSelection`) ; 82 px, la rangée de pastilles, tant qu'il n'est pas lu. */
+        body:not(.mobile-layout):has(.map-controls-dock.has-pills) .selection-bar.open { top: var(--sel-top, 82px); }
+        /* Téléphone : la règle d'avant, la barre se décale sous le dock quand son panneau est ouvert. */
+        body.mobile-layout:has(.map-controls-dock:not(.collapsed)) .selection-bar.open { top: 78px; }
+        .selection-bar > * { white-space: nowrap; flex-shrink: 0; }
+        .selection-bar.open { display: flex; }
+        .selection-bar .sel-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--accent); }
+        .selection-bar .vsep { width: 1px; height: 14px; background: var(--hairline-strong); }
+        .sel-btn {
+            background: var(--surface-muted); border: 1px solid var(--hairline); cursor: pointer;
+            min-width: 26px; height: 26px; border-radius: 13px; color: var(--ink); font: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px;
+        }
+        .sel-btn:hover { background: var(--hairline); }
+        .sel-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .sel-btn.danger { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
+        .sel-btn.danger:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+        .sel-count { font-family: var(--mono); font-size: 11px; opacity: 0.85; }
+        /* La barre de sélection se compacte selon la largeur de la CARTE, pas de la fenêtre : rail, module et fiche la rétrécissent, et la barre
+           (chaque libellé sur une ligne) débordait de sa capsule. Du moins utile au plus utile : « Désélectionner », puis « Tout », puis le
+           point ; le libellé s'abrège par une ellipse plutôt que de pousser les boutons dehors. */
+        .map-frame { container-type: inline-size; container-name: carte; }
+        .selection-bar { overflow: hidden; }
+        .selection-bar #sel-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .selection-bar > .sel-btn, .selection-bar > .sel-count, .selection-bar > .vsep, .selection-bar > .sel-dot { flex-shrink: 0; }
+        @container carte (max-width: 760px) { .selection-bar #sel-clear { display: none; } }
+        @container carte (max-width: 600px) { .selection-bar #sel-all { display: none; } .selection-bar .vsep { display: none; } }
+        @container carte (max-width: 460px) { .selection-bar .sel-dot { display: none; } .selection-bar { padding-left: 12px; } }
+
+        /* Selection box (shift-drag) */
+        .selection-box {
+            position: absolute; border: 2px dashed var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; z-index: 9;
+        }
+        .map-frame.select-mode #map canvas { cursor: crosshair; }
+
+        /* ============================================
+           SHARED UI COMPONENTS
+        ============================================ */
+        .section { display: flex; flex-direction: column; }
+        .section + .section { margin-top: 18px; }
+        .section-title {
+            font-size: 10.5px; font-weight: 600; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+        }
+        /* Un « i » qui explique au survol, au focus et au toucher (la bulle est posée par app_v7.js, en fixed). */
+        .info-i {
+            display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+            width: 15px; height: 15px; margin-left: 6px; border-radius: 50%;
+            border: 1px solid var(--muted); color: var(--muted);
+            font: 600 10px/1 var(--serif, Georgia, serif); text-transform: none; letter-spacing: 0;
+            cursor: help; user-select: none; flex: 0 0 auto;
+        }
+        .info-i:hover, .info-i:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+        #info-bulle {
+            position: fixed; z-index: 100000; display: none; pointer-events: none;
+            background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 10px;
+            font: 400 12px/1.4 var(--sans, system-ui, sans-serif); text-transform: none; letter-spacing: 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25); white-space: pre-line;
+        }
+        .field-meta { margin-top: 6px; font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+
+        .control-variant-row {
+            display: flex; align-items: center; gap: 8px; margin-top: 8px;
+        }
+        /* Une liste de valeurs se lit en entier : le module défile, pas la liste. */
+        #module-body .cats { max-height: none; overflow: visible; }
+        .env-liste .section + .section { margin-top: 4px; }
+        .control-variant-label {
+            font-size: 10.5px; font-weight: 600; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.06em; flex-shrink: 0;
+        }
+        .control-variant-select {
+            flex: 1; min-width: 0; padding: 5px 8px !important; font-size: 11.5px !important;
+        }
+        .control-variant-hint {
+            margin: 6px 0 0; padding: 0;
+            font-size: 11px; line-height: 1.45; color: var(--muted);
+        }
+        .control-variant-matrix {
+            margin-bottom: 10px; border: 1px solid var(--hairline);
+            border-radius: 8px; background: var(--surface-muted); overflow: hidden;
+        }
+        .control-variant-matrix summary {
+            padding: 8px 10px; font-size: 11px; font-weight: 600;
+            color: var(--accent2); cursor: pointer; list-style: none;
+        }
+        .control-variant-matrix summary::-webkit-details-marker { display: none; }
+        .control-variant-matrix summary::before { content: '▸ '; }
+        .control-variant-matrix[open] summary::before { content: '▾ '; }
+        .control-variant-matrix-body {
+            padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px;
+            border-top: 1px solid var(--hairline);
+        }
+        .cvm-group {
+            display: flex; flex-direction: column; gap: 3px;
+            font-size: 10.5px; color: var(--text); line-height: 1.4;
+        }
+        .cvm-group .cvm-k {
+            font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.07em; color: var(--muted); margin-top: 4px;
+        }
+        .cvm-group .cvm-k:first-child { margin-top: 6px; }
+
+        .input {
+            width: 100%; padding: 10px 12px; background: var(--surface);
+            border: 1px solid var(--hairline-strong); border-radius: 8px;
+            color: var(--ink); font-size: 13px; font-family: inherit; transition: var(--t-fast);
+        }
+        .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+        select.input { cursor: pointer; }
+
+        .btn {
+            padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+            cursor: pointer; border: none; display: inline-flex; align-items: center;
+            justify-content: center; gap: 6px; transition: var(--t-fast);
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        /* Thème sombre : l'accent est une couleur CLAIRE (celle qui se lit sur le fond sombre) ; le texte posé dessus prend donc la couleur du fond, pas du blanc. */
+        html[data-mode="sombre"] .btn-primary,
+        html[data-mode="sombre"] .synchro-pastille.etat-alerte, html[data-mode="sombre"] #hote-synchro.etat-alerte,
+        html[data-mode="sombre"] .atlas-bulle .bulle-actions button[data-action="visite"],
+        html[data-mode="sombre"] #insp-body .liste-visite, html[data-mode="sombre"] .rail-badge { color: var(--bg); }
+        .btn-primary:hover { background: #AE3A2C; }
+        .btn-dark { background: var(--ink); color: var(--bg); }
+        .btn-dark:hover { background: #34302A; }
+        .btn-soft { background: var(--surface-muted); color: var(--text); border: 1px solid var(--hairline); }
+        .btn-soft:hover { background: #F1EADB; }
+        .btn-full { width: 100%; }
+
+        /* Segmented tabs (mode selector) */
+        .seg { display: flex; background: var(--surface-muted); padding: 3px; border-radius: 8px; border: 1px solid var(--hairline); }
+        .seg button {
+            flex: 1; padding: 6px 10px; background: transparent; border: 1px solid transparent;
+            border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer;
+        }
+        .seg button.active { background: var(--surface); border-color: var(--hairline-strong); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+
+        /* Method chips */
+        .chips { display: flex; gap: 6px; }
+        .chip {
+            flex: 1; padding: 8px 4px; font-size: 11.5px; background: var(--surface);
+            color: var(--text); border: 1px solid var(--hairline); border-radius: 7px;
+            cursor: pointer; font-weight: 500; text-align: center;
+        }
+        .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+        /* Option cards */
+        .option-cards { display: flex; gap: 8px; flex-wrap: wrap; }
+        .option-cards.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
+        .option-card {
+            flex: 1; min-width: 64px; padding: 12px; background: var(--surface-muted);
+            border: 2px solid transparent; border-radius: 8px; cursor: pointer; text-align: center; transition: var(--t-fast);
+        }
+        .option-card:hover { border-color: var(--hairline-strong); }
+        .option-card.active { border-color: var(--accent); background: var(--accent-soft); }
+        .option-card .oc-icon { font-size: 22px; margin-bottom: 6px; }
+        .option-card .oc-label { font-size: 11px; color: var(--text); }
+
+        /* Toggle */
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; }
+        .toggle-row .tlabel { font-size: 13px; color: var(--text); }
+        /* En-tête d'un contrôle : icône, libellé éditable, type — une ligne. */
+        .toggle-row .ctl-tete { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; margin-right: 10px; }
+        .toggle-row .ctl-tete .input { flex: 1 1 0; min-width: 0; width: 0; padding: 2px 6px; font-size: 12px; font-weight: 600; }
+        .ctl-tete .ctl-type { flex-shrink: 0; font-size: 10.5px; color: var(--muted); }
+        .toggle { width: 40px; height: 22px; background: var(--hairline-strong); border-radius: 11px; position: relative; cursor: pointer; transition: var(--t-fast); flex-shrink: 0; }
+        .toggle.on { background: var(--accent); }
+        .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: var(--t-fast); }
+        .toggle.on::after { transform: translateX(18px); }
+
+        /* Slider rows */
+        .slider-row { margin-bottom: 4px; }
+        .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+        .slider-head .lbl { font-size: 12.5px; color: var(--text); font-weight: 500; }
+        .slider-head .val { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+        .slider-head .val.mixed { color: var(--muted-light); }
+        input[type=range].rng { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--hairline); border-radius: 2px; cursor: pointer; }
+        input[type=range].rng::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 7px; background: white; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.15); cursor: pointer; }
+        input[type=range].rng.acc::-webkit-slider-thumb { border-color: var(--accent); }
+        input[type=range].rng::-moz-range-thumb { width: 14px; height: 14px; border-radius: 7px; background: white; border: 2px solid var(--ink); cursor: pointer; }
+
+        /* Palette */
+        .palette-list { display: flex; flex-direction: column; gap: 6px; }
+        .palette-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 7px; background: transparent; border: 1px solid transparent; cursor: pointer; }
+        .palette-item.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+        .palette-strip { display: flex; height: 16px; border-radius: 3px; overflow: hidden; width: 100px; flex-shrink: 0; }
+        .palette-strip > span { flex: 1; }
+        .palette-item .pname { font-size: 12px; color: var(--text); }
+        .palette-item.active .pname { color: var(--ink); font-weight: 600; }
+
+        /* Categories preview */
+        .cats { background: var(--surface-muted); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px; max-height: 220px; overflow-y: auto; }
+        /* Contrôles : « Tout / Aucun » et le choix « (sans valeur) ». */
+        .ctl-outils { display: flex; gap: 6px; margin-top: 6px; }
+        .ctl-mini {
+            font: inherit; font-size: 11px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+            border: 1px solid var(--hairline); background: var(--surface); color: var(--text);
+        }
+        .ctl-mini:hover { border-color: var(--hairline-strong); }
+        .ctl-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .cat-row-vide .cat-value { color: var(--muted); }
+        .cat-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--hairline); font-size: 11.5px; }
+        .cat-row:last-child { border-bottom: none; }
+        .cat-swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; cursor: pointer; }
+        .cat-icon { font-size: 16px; flex-shrink: 0; }
+        .cat-value { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cat-count { font-family: var(--mono); font-size: 9.5px; color: var(--muted); background: var(--surface); padding: 1px 6px; border-radius: 10px; }
+        .cat-select { width: 96px; padding: 3px 6px; font-size: 10.5px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 4px; color: var(--ink); }
+
+        /* Range / preview info */
+        .range-info { font-size: 10.5px; color: var(--muted); background: var(--surface-muted); padding: 6px 8px; border-radius: 6px; }
+        .range-info strong { color: var(--accent); }
+        .preview-box { background: var(--surface-muted); border: 1px solid var(--hairline); border-radius: 10px; padding: 14px; }
+        .preview-grad { height: 10px; border-radius: 4px; overflow: hidden; display: flex; margin-bottom: 6px; }
+        .preview-grad > span { flex: 1; }
+        .preview-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+        /* Panneau Couches : l'en-tete de liste, la liste des tables, les boutons d'ajout. */
+        .layer-bulk { display: flex; align-items: center; gap: 12px; margin: 0 2px 8px; font-size: 12px; }
+        .layer-bulk-compte { margin-right: auto; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+        .layer-bulk-compte, .btn-lien { white-space: nowrap; }
+        .actions-grille .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+        .btn-lien { background: none; border: none; padding: 2px 0; font: inherit; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline-strong); }
+        .btn-lien:hover { color: var(--ink); }
+        .btn-lien[aria-pressed="true"] { color: var(--ink); font-weight: 600; text-decoration: none; }
+        .btn-lien:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+        .layer-list + .section, .layer-list + .empty { margin-top: 20px; }
+        .table-liste { display: flex; flex-direction: column; }
+        .table-item {
+            display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 6px 10px;
+            background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+            font: inherit; font-size: 12.5px; color: var(--text); text-align: left; transition: var(--t-fast);
+        }
+        .table-item:hover, .table-item:focus-visible { background: var(--surface-muted); outline: none; }
+        .table-item:focus-visible { border-color: var(--accent); }
+        .table-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .table-compte { font-family: var(--mono); font-size: 10px; color: var(--muted-light); }
+        .table-plus { display: inline-flex; color: var(--muted); }
+        .table-item:hover .table-plus { color: var(--accent); }
+        .actions-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .menu-couche-item .posture-nom { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .menu-couche-item.danger { color: var(--accent); }
+        .menu-couche-item { min-height: 40px; }
+        #menu-couche { width: min(250px, calc(100vw - 24px)); }
+        #menu-couche.posture-feuille { width: auto; }
+        /* Lieu : ou la carte s'ouvre, trois choix qui se deplient. */
+        .cadrage-liste { display: flex; flex-direction: column; gap: 8px; }
+        .cadrage-choix { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
+        .cadrage-choix.on { border-color: var(--accent); background: var(--surface-muted); }
+        .cadrage-radio {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 12px 10px 38px;
+            position: relative; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+        }
+        .cadrage-radio::before {
+            content: ''; position: absolute; left: 12px; top: 13px; width: 14px; height: 14px; border-radius: 50%;
+            border: 1.5px solid var(--muted); box-sizing: border-box;
+        }
+        .cadrage-choix.on .cadrage-radio::before { border-color: var(--accent); background: radial-gradient(var(--accent) 45%, transparent 50%); }
+        .cadrage-radio[disabled] { cursor: not-allowed; opacity: 0.55; }
+        .cadrage-radio:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+        .cadrage-nom { font-size: 13px; font-weight: 600; }
+        .cadrage-aide { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+        .cadrage-choix > .input, .cadrage-choix > .btn, .cadrage-outils { margin: 0 12px 12px; width: calc(100% - 24px); }
+        .cadrage-outils { display: flex; flex-direction: column; gap: 10px; }
+        .miniature-vide { margin-bottom: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-muted); border: 1px dashed var(--hairline-strong); font-size: 12px; line-height: 1.4; color: var(--muted); }
+        .miniature-retirer { align-self: flex-start; margin-top: 10px; font-size: 12px; }
+        .miniature-apercu { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 8px; border: 1px solid var(--hairline); margin-bottom: 8px; }
+        .cadrage-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .cadrage-boutons .btn { white-space: nowrap; min-width: 0; padding-left: 6px; padding-right: 6px; gap: 6px; justify-content: center; font-size: 12.5px; }
+        /* Layer list */
+        .layer-list { display: flex; flex-direction: column; gap: 2px; }
+        .layer-item {
+            padding: 8px 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px;
+            cursor: pointer; border: 1px solid transparent; transition: var(--t-fast);
+        }
+        .layer-item:hover { background: var(--surface-muted); }
+        .layer-item.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+        .layer-vis { font-size: 14px; cursor: pointer; color: var(--muted); flex-shrink: 0; line-height: 1; }
+        .layer-vis.on { color: var(--text); }
+        .layer-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+        .layer-info { flex: 1; min-width: 0; }
+        .layer-name { font-size: 12.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .layer-meta { font-size: 10px; color: var(--muted-light); font-family: var(--mono); display: flex; gap: 5px; align-items: center; }
+        .badge3d { background: var(--accent2); color: white; padding: 1px 4px; border-radius: 3px; font-size: 8.5px; }
+        .badge-saved { background: var(--green); color: white; padding: 1px 4px; border-radius: 3px; font-size: 8.5px; }
+        /* Une couche copiee est DANS Grist elle aussi : sa pastille ne pouvait
+           pas dire « Grist » sans laisser croire que l'autre n'y est pas. Elle
+           dit donc ce qu'on peut en faire, et se distingue a l'oeil. */
+        .badge-copie { background: var(--muted); color: white; padding: 1px 4px; border-radius: 3px; font-size: 8.5px; }
+        .layer-del { background: transparent; border: none; cursor: pointer; opacity: 0.3; font-size: 13px; padding: 2px; border-radius: 4px; }
+        .layer-item:hover .layer-del { opacity: 0.7; }
+        .layer-del:hover { opacity: 1; background: color-mix(in srgb, var(--accent) 15%, transparent); }
+        .layer-act { background: transparent; border: none; cursor: pointer; opacity: 0.4; font-size: 13px; padding: 2px; border-radius: 4px; transition: var(--t-fast); flex-shrink: 0; }
+        .layer-item:hover .layer-act { opacity: 0.85; }
+        .layer-act:hover { opacity: 1; background: var(--surface-muted); }
+        /*
+         * Liste étroite (inspecteur ouvert à côté) : mesuré le 01/10/2026, une
+         * ligne de 227 px ne laissait que 32 px au nom (« Ouv… ») — poignée,
+         * trois boutons et marges en prenaient 195 — et le badge « ⛓ table »
+         * débordait sur le bouton voisin. Le compte ne se coupe plus, le badge
+         * se réduit à son pictogramme (le libellé reste en infobulle), et les
+         * actions de ligne ne s'affichent qu'au survol ou sur la ligne choisie.
+         * Au doigt, la poignée garde sa largeur : c'est elle qu'on attrape.
+         */
+        .layer-list { container-type: inline-size; }
+        .layer-meta { white-space: nowrap; overflow: hidden; }
+        .layer-meta > span { flex-shrink: 0; }
+        .layer-del { flex-shrink: 0; }
+        @container (max-width: 300px) {
+            .layer-item { gap: 5px; padding: 8px 6px; }
+            .layer-meta .badge-saved { font-size: 0; padding: 1px 3px; }
+            .layer-meta .badge-saved .ic-ligne { margin-right: 0; }
+            /* Le menu « autres actions » reste visible : c'est lui qu'on cherche. Seul le zoom se retire. */
+            .layer-item:not(.active):not(:hover) .layer-act-zoom { display: none; }
+        }
+        @media (pointer: fine) {
+            @container (max-width: 300px) { .layer-grip { width: 16px; } }
+        }
+
+        /* Empty state */
+        .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+        .empty .ic { font-size: 42px; margin-bottom: 14px; opacity: 0.4; }
+        .empty .t { font-size: 14px; margin-bottom: 6px; }
+        .empty .h { font-size: 12px; color: var(--muted-light); }
+
+        /* Drop zone */
+        .drop {
+            border: 2px dashed var(--hairline-strong); border-radius: 8px; padding: 24px 16px;
+            text-align: center; cursor: pointer; transition: var(--t-fast);
+        }
+        .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+        .drop .ic { font-size: 28px; margin-bottom: 10px; color: var(--muted); }
+        .drop .t { font-size: 12.5px; }
+        .drop .h { font-size: 11px; color: var(--muted-light); margin-top: 4px; }
+
+        /* Location badge */
+        .loc-badge { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface-muted); border: 1px solid var(--hairline); border-radius: 10px; margin-bottom: 8px; }
+        .loc-badge .loc-texte { min-width: 0; flex: 1; }
+        .loc-badge .nm { overflow-wrap: anywhere; }
+        .loc-badge .co { margin-top: 2px; white-space: nowrap; }
+        .loc-badge .ic { color: var(--accent); font-size: 18px; }
+        .loc-badge .nm { font-size: 13px; font-weight: 500; color: var(--ink); }
+        .loc-badge .co { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+        .loc-change { background: transparent; border: none; color: var(--accent); font-size: 12px; cursor: pointer; font-weight: 600; margin-left: auto; }
+
+        /* Search results */
+        .search-results { background: var(--surface); border: 1px solid var(--hairline); border-top: none; border-radius: 0 0 8px 8px; max-height: 220px; overflow-y: auto; display: none; }
+        .search-results.open { display: block; }
+        .sr-item { padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--hairline); }
+        .sr-item:last-child { border-bottom: none; }
+        .sr-item:hover { background: var(--surface-muted); }
+        .sr-title { font-size: 13px; color: var(--ink); }
+        .sr-sub { font-size: 11px; color: var(--muted-light); }
+
+        /* Model grid */
+        .model-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .model-card { padding: 10px; background: var(--surface-muted); border: 2px solid transparent; border-radius: 8px; cursor: pointer; text-align: center; transition: var(--t-fast); }
+        .model-card:hover { border-color: var(--hairline-strong); }
+        .model-card.active { border-color: var(--accent); background: var(--accent-soft); }
+        .model-card .mi { font-size: 24px; margin-bottom: 4px; }
+        .model-card .mn { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Rotation dial */
+        .rot { display: flex; align-items: center; gap: 12px; }
+        .rot-dial { width: 56px; height: 56px; border-radius: 28px; border: 1px solid var(--hairline-strong); background: var(--surface-muted); position: relative; flex-shrink: 0; }
+        .rot-needle { position: absolute; top: 4px; left: 50%; transform-origin: 50% 24px; width: 2px; height: 24px; background: var(--accent); border-radius: 1px; }
+        .rot-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 6px; height: 6px; border-radius: 3px; background: var(--ink); }
+
+        /* Loading */
+        .loading { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 90%, transparent); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 100; }
+        .loading.show { display: flex; }
+        .spinner { width: 38px; height: 38px; border: 3px solid var(--hairline); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-size: 13px; color: var(--muted); }
+
+        /* Toasts */
+        .toasts { position: fixed; bottom: 90px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 3000; }
+        .toast { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--surface); border-radius: 8px; box-shadow: 0 8px 24px rgba(30,20,10,0.14); animation: slideIn 0.25s ease; font-size: 13px; max-width: 320px; }
+        @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast.success { border-left: 4px solid var(--green); }
+        .toast.warning { border-left: 4px solid var(--sun); }
+        .toast.error { border-left: 4px solid var(--accent); }
+        .toast.info { border-left: 4px solid var(--accent2); }
+        .toast .toast-ic { flex: none; }
+        .toast.success .toast-ic { color: var(--green); }
+        .toast.warning .toast-ic { color: var(--sun); }
+        .toast.error .toast-ic { color: var(--accent); }
+        .toast.info .toast-ic { color: var(--accent2); }
+
+        /* Command palette */
+        .cmd-overlay { position: fixed; inset: 0; background: rgba(31,27,20,0.35); display: none; align-items: flex-start; justify-content: center; padding-top: 14vh; z-index: 4000; }
+        .cmd-overlay.open { display: flex; }
+        .cmd-box { width: 560px; max-width: 92vw; background: var(--surface); border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.3); overflow: hidden; }
+        .cmd-input-wrap { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+        .cmd-input { flex: 1; border: none; outline: none; font-family: var(--sans); font-size: 16px; color: var(--ink); background: transparent; }
+        .cmd-list { max-height: 360px; overflow-y: auto; padding: 6px; }
+        .cmd-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--text); }
+        .cmd-item.sel, .cmd-item:hover { background: var(--accent-soft); }
+        .cmd-item .cmd-ic { width: 22px; text-align: center; }
+        .cmd-item .cmd-kind { margin-left: auto; font-size: 10.5px; color: var(--muted-light); font-family: var(--mono); text-transform: uppercase; }
+
+        .hint { font-size: 11px; color: var(--accent2); background: rgba(46,78,84,0.08); border-left: 2px solid var(--accent2); border-radius: 4px; padding: 6px 10px; margin-bottom: 10px; }
+
+        /* small icon helper */
+        svg.ic { display: block; }
+        .dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .dual .input-label, .triple .input-label { font-size: 10px; color: var(--muted); display: block; margin-bottom: 3px; }
+        .triple { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+        .input-label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+
+        .view-mode-badge {
+            display: inline-flex; align-items: center;
+            font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
+            background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent);
+            margin-left: 8px;
+        }
+        .view-mode-badge[hidden] { display: none !important; }
+        /* Pastille Contexte : les étapes que la scène propose en exploitation. */
+        /* Largeur fixe : sans elle, le panneau prenait celle de la consigne sur une seule ligne (jusqu'a toute la carte). Le contexte
+           actif — sa consigne, sa tournée — vient AVANT la liste : avec une dizaine de contextes, la liste cachait l'essentiel. */
+        .dock-slot-data.dock-slot-contexte { width: min(400px, calc(100vw - 160px)); max-width: 100%; }
+        .contexte-courant { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--hairline); }
+        /* La consigne du contexte actif se lit en entier : un défilement de plus dans le panneau, avec la liste dessous, perd le lecteur. */
+        /* La consigne tient sur deux lignes ; un toucher la déplie. Elle prenait quatre lignes sur sept, avant la liste qu'on vient chercher. */
+        .contexte-courant .contexte-consigne { margin-top: 0; padding-top: 0; border-top: 0; max-height: none; overflow: visible; }
+        .contexte-consigne-btn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
+        .contexte-consigne-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+        .contexte-consigne-txt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+        .contexte-consigne.ouvert .contexte-consigne-txt { display: block; overflow: visible; }
+        .contexte-liste { display: flex; flex-direction: column; gap: 3px; max-height: min(44vh, 300px); overflow-y: auto; overscroll-behavior: contain; }
+        .contexte-choix {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+            min-height: 34px; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+            border: 1px solid var(--hairline); background: var(--surface); color: var(--text); font: inherit;
+        }
+        .contexte-choix.on { border-color: var(--accent); background: var(--surface-muted); }
+        .contexte-choix:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .contexte-nom { font-weight: 600; font-size: 13px; }
+        /* Un titre long revient à la ligne dans sa colonne ; la longueur de la tournée reste d'un bloc, alignée sur la PREMIÈRE ligne. */
+        .contexte-choix { justify-content: center; }
+        .contexte-ligne { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+        .contexte-nom { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+        .contexte-tournee-ico { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; white-space: nowrap; font-size: 11.5px; line-height: 1.3; padding-top: 1px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .contexte-choix.on .contexte-tournee-ico { color: var(--accent); }
+        .contexte-aide { font-size: 11.5px; color: var(--muted); }
+        .contexte-consigne { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 12.5px; line-height: 1.45; max-height: 110px; overflow-y: auto; overscroll-behavior: contain; }
+        .contexte-opt { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+        .contexte-releves { margin: 6px 0 0 18px; padding-left: 10px; border-left: 2px solid var(--hairline); }
+        .contexte-tournee-actions { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+        .contexte-tournee { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); }
+        .contexte-tournee summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+        .contexte-tournee summary small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+        .contexte-ouvrages { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+        .contexte-ouvrage { display: flex; align-items: baseline; gap: 8px; text-align: left; background: none; border: 0; padding: 5px 4px; border-radius: 6px;
+            font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer; }
+        .contexte-ouvrage:hover { background: var(--surface-muted); }
+        .contexte-ouvrage:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .contexte-ouvrage .n { font-family: var(--mono); font-size: 10.5px; color: var(--muted-light); min-width: 22px; }
+        .contexte-ouvrage .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .contexte-ouvrage .d { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+        .contexte-releves-titre { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+        /* Choix de posture : Préparer, Exploiter, Lecture. */
+        .posture-menu {
+            position: fixed; z-index: 9000; width: min(320px, calc(100vw - 24px));
+            background: var(--surface); color: var(--text);
+            border: 1px solid var(--hairline-strong); border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(45, 40, 32, 0.22); padding: 6px;
+            display: flex; flex-direction: column; gap: 2px;
+        }
+        .posture-menu.posture-feuille {
+            left: 12px; right: 12px; bottom: 12px; top: auto; width: auto;
+            padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+        }
+        .posture-titre { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.6; padding: 6px 8px 4px; }
+        .posture-choix {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+            text-align: left; width: 100%; min-height: 44px; padding: 8px 10px;
+            border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+        }
+        .posture-choix:hover:not([disabled]), .posture-choix:focus-visible { background: var(--surface-muted); outline: 2px solid var(--accent); outline-offset: -2px; }
+        .posture-choix.on { background: var(--surface-muted); }
+        .posture-choix[disabled] { opacity: 0.55; cursor: not-allowed; }
+        .posture-nom { font-weight: 600; font-size: 14px; }
+        .posture-nom small { font-weight: 700; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+        .posture-aide { font-size: 12px; opacity: 0.75; line-height: 1.35; }
+        /* La marque « Atlas » ouvre le menu principal — dans l'application
+           seulement. Dans le widget, il n'y a rien au-dessus de la scene :
+           la classe n'y est jamais posee, et le bloc reste inerte. */
+        .brand.brand-menu { cursor: pointer; border-radius: 8px; padding: 2px 6px; margin-left: -6px; }
+        .brand.brand-menu:hover, .brand.brand-menu:focus-visible { background: var(--surface-muted); }
+        .brand.brand-menu:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .brand.brand-menu .brand-chevron { color: var(--muted); font-size: 11px; margin-left: 1px; }
+        .brand:not(.brand-menu) .brand-chevron { display: none; }
+        /* Une virgule de trop apres #btn-export agregeait ces trois boutons a la
+           regle de l'avatar : ils heritaient d'un fond gris au lieu d'etre
+           masques, et « Charger », « Enregistrer » et « Exporter » restaient
+           donc offerts en lecture. */
+        body.view-mode .header-actions #btn-annuler,
+        body.view-mode .header-actions #btn-retablir,
+        body.view-mode .header-actions #btn-load,
+        body.view-mode .header-actions #btn-save,
+        body.view-mode .header-actions #btn-export { display: none; }
+
+
+        /* Le badge dit les droits réels : il reste visible en lecture. */
+        .avatar.ro { background: var(--surface-muted); color: var(--ink); }
+
+        /* Poignée de réordonnancement — souris, doigt et stylet.
+           `touch-action:none` est indispensable : sans lui le navigateur
+           interprète le glissement comme un défilement et vole le geste.
+           La cible fait 28px de large pour rester atteignable au doigt. */
+        .layer-grip {
+            flex: 0 0 auto; width: 28px; min-height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: grab; touch-action: none; user-select: none;
+            color: var(--muted); font-size: 15px; line-height: 1;
+        }
+        .layer-grip:active { cursor: grabbing; }
+        .layer-item.dragging { opacity: 0.45; }
+        /* Repère d'insertion : on doit voir où la couche va atterrir. */
+        .layer-drop-line {
+            height: 2px; margin: 1px 6px; border-radius: 2px;
+            background: var(--accent); pointer-events: none;
+        }
+        body.view-mode .dirty-dot,
+        body.view-mode.dirty .dirty-dot { display: none !important; }
+        body.view-mode #map-hud { display: none !important; }
+        body.view-mode .rail-item[data-module="lieu"],
+        body.view-mode .rail-item[data-module="soleil"],
+        body.view-mode .rail-item[data-module="vues"],
+        body.view-mode .rail-item[data-module="controles"],
+        body.view-mode .rail-item[data-module="reglages"],
+        body.view-mode .rail-item[data-module="couches"],
+        body.view-mode .rail-item[data-module="formulaires"] { display: none !important; }
+        body.view-mode .rail-item[data-module="recit"] { display: none !important; }
+        /* Lecture : carte pleine largeur — récit via FAB uniquement */
+        body.view-mode { --rail-w: 0px; }
+        body.view-mode .rail { display: none !important; }
+        body.view-mode .module-panel,
+        body.view-mode .module-panel.open { display: none !important; }
+        body.view-mode #map-controls-dock:not(.has-pills) { display: none !important; }
+        body.view-mode #map-controls-dock.has-pills { display: flex !important; }
+        /* Récit : le dock d'environnement disparaît — soleil, vue, fond sont
+           pilotés par l'étape, les proposer en même temps serait contradictoire.
+           Mais les pastilles de DONNÉES (filtres exposés) restent : une étape
+           peut inviter à filtrer, et un guide interactif n'a pas d'autre moyen.
+
+           Cette distinction tenait jusqu'ici à un accident : la règle de lecture
+           ci-dessus (`.has-pills`, spécificité 1-2-1) l'emportait d'un cheveu sur
+           celle-ci (1-1-1), toutes deux en `!important`. Personne ne l'avait
+           décidé, et un nettoyage des sélecteurs aurait fait disparaître les
+           filtres sans que rien ne le signale. C'est désormais écrit. */
+        body.story-presenting #map-controls-dock:not(.has-pills) { display: none !important; }
+        body.story-presenting #map-controls-dock.has-pills { display: flex !important; }
+        /* Étage du bas de la carte, au-dessus de 720 px.
+
+           Quatre éléments se disputaient le bas, chacun ancré pour son compte.
+           Mesuré dans un widget Grist de 860 px : la bulle du récit, centrée,
+           mordait sur la colonne de la légende ; la légende, remontée de 196 px
+           pour lui céder la place, flottait à mi-carte sur les données ; la
+           bulle recouvrait l'attribution OpenStreetMap, que la licence impose
+           de laisser lisible.
+
+           Le bas devient un étage partagé. Tout en bas, l'attribution sur
+           toute la largeur ; au-dessus, la légende dans sa colonne à gauche et
+           la bulle à sa droite. La localisation rejoint les pastilles du haut.
+
+           Le côte à côte se décide sur la largeur de la CARTE (classe
+           `etage-cote-a-cote`, seuil calculé par `lib/habillage-carte.js`, dont
+           les mesures sont celles-ci). En deçà — rail et panneaux ouverts en
+           édition — la légende s'empile au-dessus de la bulle, à la hauteur
+           mesurée de celle-ci (`--etage-recit`). Sous 720 px, le mode mobile
+           garde ses propres ancrages : aucune règle ici ne s'y applique. */
+        .map-frame {
+            --etage-marge: 24px;
+            --etage-legende: 220px;
+            --etage-gouttiere: 16px;
+            --bande-attrib: 24px;
+            --etage-bas: calc(var(--bande-attrib) + 10px);
+        }
+        #story-present {
+            position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+            z-index: 1000; width: 88%; max-width: 520px; padding: 12px 16px;
+            background: color-mix(in srgb, var(--bg) 96%, transparent); color: var(--ink); border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            font-family: var(--sans);
+        }
+        body:not(.mobile-layout) .legend {
+            bottom: var(--etage-bas); left: var(--etage-marge); width: var(--etage-legende);
+        }
+        body:not(.mobile-layout) #story-present { bottom: var(--etage-bas); }
+        /* Légende au ras du bas : quand la carte est assez large, elle se pose sur la ligne du cartouche d'attribution (à sa gauche) au lieu
+           de s'empiler au-dessus. Les deux partagent la même distance au bord. Pendant le récit, la bulle prend cette ligne : rien ne change. */
+        body.legende-au-ras:not(.story-presenting):not(.mobile-layout) .legend { bottom: 8px; }
+        body.legende-au-ras:not(.story-presenting):not(.mobile-layout) #map .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib { margin: 0 8px 8px 0; }
+        /* Légende repliée (35 px) et cartouche (24 px) : leurs TEXTES se lisent sur la même ligne, c'est-à-dire que leurs centres coïncident —
+           le cartouche monte de la moitié de l'écart. Légende dépliée, c'est le bas des deux qui s'aligne. */
+        body.legende-au-ras:not(.story-presenting):not(.mobile-layout):has(.legend.collapsed) #map .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib { margin-bottom: 13px; }
+        /* Côte à côte : la bulle se centre dans ce que la légende laisse libre.
+           Avec `left`, `right` et des marges automatiques, `max-width` la
+           ramène à 520 px et le reste se répartit de part et d'autre. */
+        body.etage-cote-a-cote #story-present {
+            left: calc(var(--etage-marge) + var(--etage-legende) + var(--etage-gouttiere));
+            right: var(--etage-marge);
+            width: auto; margin-inline: auto; transform: none;
+        }
+        /* Empilé : on remonte la légende plutôt que de la replier — elle nomme
+           ce qu'on regarde — et on borne sa hauteur pour qu'elle ne sorte pas
+           par le haut sur une fenêtre courte. */
+        body.story-presenting:not(.mobile-layout):not(.etage-cote-a-cote) .legend {
+            bottom: var(--etage-recit, 196px);
+        }
+        body.story-presenting:not(.mobile-layout):not(.etage-cote-a-cote) .legend-body {
+            max-height: min(220px, 32vh);
+        }
+        /* L'attribution : l'étage le plus bas, sous tout le reste. Elle garde
+           sa forme MapLibre — dépliée à l'ouverture, repliée en « i » au premier
+           déplacement — mais se pose au ras du bord, et l'étage au-dessus se
+           cale sur sa hauteur réelle (`--bande-attrib`, mesurée : une longue
+           liste de sources passe sur deux lignes). */
+        body:not(.mobile-layout) #map .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib { margin: 0; }
+        /* Le bandeau d'infos carte (édition) est de l'étage : aligné sur le bas
+           de la légende, dans la colonne de droite. Il cède à la légende quand
+           la carte rétrécit — `majBandeauInfos` le réduit à zoom · pitch, puis
+           le retire — et pendant le récit, où la bulle occupe cette place. */
+        body:not(.mobile-layout) .map-hud { bottom: var(--etage-bas); right: var(--etage-marge); }
+        .map-hud.hud-compact #hud-coords,
+        .map-hud.hud-compact #hud-coords + .dot { display: none; }
+        .map-hud.hud-masque,
+        body.story-presenting .map-hud { display: none; }
+        /* Le bouton de localisation de MapLibre : remplacé par la pastille du
+           dock, sur mobile. Le contrôle reste posé — il porte le point bleu et
+           le suivi de position. */
+        #map .maplibregl-ctrl-group:has(> .maplibregl-ctrl-geolocate) { display: none; }
+        body.view-mode .selection-bar,
+        body.view-mode .selection-bar.open { display: none !important; }
+        /*
+         * Le mode exploitation — lecture, mais saisie ouverte sur une couche
+         * dont la scene a publie le formulaire. La fiche et la barre de
+         * parcours reviennent, et elles seules : le rail, les modules et les
+         * outils d'auteur restent masques par les regles ci-dessus.
+         *
+         * La barre porte « ◀ 1/5 ▶ », « Tout » et « ✕ » : c'est exactement le
+         * geste d'une tournee, passer d'un objet au suivant et refermer.
+         */
+        body.view-mode.mode-saisie .inspector.open { display: flex !important; }
+        body.view-mode.mode-saisie .selection-bar.open { display: flex !important; }
+        body.view-mode .inspector { display: none !important; }
+        body.view-mode #mobile-nav { display: none !important; }
+        .legend-row.legend-clickable { cursor: pointer; border-radius: 6px; margin: 0 -4px; padding: 3px 4px; }
+        .legend-row.legend-clickable:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+        .legend-row.legend-clickable.legend-focused {
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            outline: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+        }
+        /* L'indication dit que les lignes de la légende ciblent : vraie dans toutes les postures, tant qu'il y a des lignes. */
+        .legend:has(.legend-clickable) .legend-head .t::after {
+            content: " · clic pour cibler";
+            font-family: var(--sans, inherit); font-style: normal; font-weight: 500;
+            font-size: 10px; color: var(--muted); letter-spacing: 0;
+        }
+        .maplibregl-popup.atlas-view-popup .maplibregl-popup-content {
+            padding: 10px 12px; border-radius: 10px;
+            font-family: inherit; box-shadow: 0 8px 28px rgba(30,20,10,0.16);
+        }
+        .atlas-popup-title {
+            font-size: 13px; font-weight: 700; margin-bottom: 8px;
+            color: var(--ink, #1e140a);
+        }
+        .atlas-popup-row {
+            display: flex; justify-content: space-between; gap: 12px;
+            font-size: 12px; padding: 3px 0; border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        .atlas-popup-row .k { color: var(--muted, #8a7a68); flex-shrink: 0; }
+        .atlas-popup-row .v { text-align: right; word-break: break-word; color: var(--ink, #1e140a); }
+        .atlas-popup-empty { font-size: 12px; color: var(--muted, #8a7a68); }
+        /* Bulle d'objet (onglet Bulle d'une couche) : l'essentiel d'un objet
+           et ses gestes. Les photos défilent au doigt, une par vue. */
+        .maplibregl-popup.atlas-bulle-popup { z-index: 9; }
+        .maplibregl-popup.atlas-bulle-popup .maplibregl-popup-content { padding: 0; overflow: hidden; }
+        .atlas-bulle { width: min(296px, 78vw); font-size: 12px; color: var(--ink, #1e140a); overflow-y: auto; overscroll-behavior: contain; }
+        .atlas-bulle > :not(.bulle-photos) { margin-left: 12px; margin-right: 12px; }
+        .atlas-bulle .bulle-photos {
+            display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+            height: 150px; background: var(--surface-muted, #f1ece2);
+            scrollbar-width: none;
+        }
+        .atlas-bulle .bulle-photos::-webkit-scrollbar { display: none; }
+        .atlas-bulle .bulle-photos-compte {
+            display: block; width: fit-content; margin: -26px 8px 6px auto; position: relative;
+            background: rgba(0,0,0,0.55); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px;
+        }
+        .atlas-bulle .bulle-photos img {
+            flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover;
+            scroll-snap-align: start; cursor: zoom-in;
+        }
+        .atlas-bulle .bulle-titre { font-size: 14px; font-weight: 700; margin-top: 10px; margin-bottom: 6px; }
+        .atlas-bulle .bulle-pastilles { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+        .atlas-bulle .bulle-pastille {
+            border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600;
+            background: var(--surface-muted, #f1ece2); color: var(--ink, #1e140a);
+        }
+        .atlas-bulle .bulle-champs { margin: 0 12px 6px; }
+        .atlas-bulle .bulle-champs > div {
+            display: flex; justify-content: space-between; gap: 12px; padding: 3px 0;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        .atlas-bulle .bulle-champs dt { color: var(--muted, #8a7a68); flex-shrink: 0; }
+        .atlas-bulle .bulle-champs dd { margin: 0; text-align: right; word-break: break-word; }
+        /* Barre de la bulle : fermeture et ◀ ▶ aux couleurs de la bulle, au lieu du « × » par défaut de MapLibre. Sur une photo, des pastilles
+           claires qui se lisent sur n'importe quelle image. */
+        .atlas-bulle { position: relative; }
+        .atlas-bulle > .bulle-barre {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin: 8px 8px 0;
+        }
+        .atlas-bulle.avec-photos > .bulle-barre { position: absolute; top: 8px; left: 8px; right: 8px; margin: 0; z-index: 2; }
+        .atlas-bulle .bulle-btn {
+            display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+            width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+            background: var(--surface-muted, #f1ece2); color: var(--ink, #1e140a);
+            transition: background .12s ease, transform .12s ease;
+        }
+        .atlas-bulle .bulle-btn:hover { background: var(--hairline-strong, #e3dccb); }
+        .atlas-bulle .bulle-btn:active { transform: scale(.94); }
+        .atlas-bulle .bulle-btn:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: 1px; }
+        .atlas-bulle .bulle-suite {
+            display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px;
+            background: var(--surface-muted, #f1ece2);
+        }
+        .atlas-bulle .bulle-suite .bulle-btn { width: 28px; height: 28px; background: transparent; }
+        .atlas-bulle .bulle-suite .bulle-btn:hover { background: var(--hairline-strong, #e3dccb); }
+        .atlas-bulle .bulle-rang { min-width: 44px; text-align: center; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .atlas-bulle.avec-photos .bulle-suite,
+        .atlas-bulle.avec-photos .bulle-fermer { background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.28); }
+        .atlas-bulle.avec-photos .bulle-suite .bulle-btn { background: transparent; }
+        @media (pointer: coarse) {
+            .atlas-bulle .bulle-btn { width: 36px; height: 36px; }
+            .atlas-bulle .bulle-suite .bulle-btn { width: 34px; height: 34px; }
+        }
+        .dock-slot-tournee .dock-slot-head { flex-wrap: wrap; gap: 6px; }
+        .dock-slot-tournee .tournee-actions { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+        .contexte-ouvrage.courant { background: var(--surface-muted); font-weight: 600; }
+        .atlas-bulle .bulle-derniere { color: var(--muted, #8a7a68); margin-bottom: 8px; }
+        .atlas-bulle .bulle-derniere span { font-weight: 600; color: var(--ink, #1e140a); }
+        .atlas-bulle .bulle-derniere em { font-style: normal; }
+        .atlas-bulle .bulle-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; }
+        .atlas-bulle .bulle-actions button {
+            flex: 1 1 auto; min-height: 36px; padding: 6px 10px; border-radius: 8px;
+            border: 1px solid var(--hairline, #e5dccd); background: var(--surface, #fff);
+            font: inherit; font-weight: 600; cursor: pointer; color: var(--ink, #1e140a);
+        }
+        .atlas-bulle .bulle-actions button[data-action="visite"] { background: var(--accent, #C44536); border-color: transparent; color: #fff; }
+        .bulle-visionneuse {
+            position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.88);
+            display: flex; align-items: center; justify-content: center; cursor: zoom-out;
+        }
+        .bulle-visionneuse img { max-width: 96vw; max-height: 92vh; object-fit: contain; }
+        .bulle-choix { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 0; cursor: pointer; }
+        .bulle-choix-liste { max-height: 160px; overflow-y: auto; }
+        #viewer-controls {
+            display: none;
+            position: absolute; left: 12px; top: 12px; z-index: 25;
+            max-width: min(320px, calc(100% - 24px)); max-height: 45%;
+            overflow: hidden;
+            background: var(--surface); border: 1px solid var(--hairline);
+            border-radius: 12px; box-shadow: 0 8px 28px rgba(30,20,10,0.12);
+        }
+        body.view-mode #viewer-controls.has-controls { display: block; }
+        #viewer-controls .vc-toggle {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            width: 100%; border: none; background: none; cursor: pointer;
+            padding: 10px 12px; font-family: inherit; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+        }
+        #viewer-controls .vc-toggle .vc-chevron { transition: transform 0.15s ease; }
+        #viewer-controls:not(.collapsed) .vc-toggle .vc-chevron { transform: rotate(180deg); }
+        #viewer-controls .vc-body {
+            padding: 0 12px 10px; max-height: min(40vh, 320px);
+            overflow: auto; -webkit-overflow-scrolling: touch;
+        }
+        #viewer-controls.collapsed .vc-body { display: none; }
+        #viewer-controls h3 {
+            margin: 0 0 8px; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+        }
+        /* Le récit se lance par la pastille du dock, et par elle seule : le
+           bouton de la barre et le bouton flottant mobile sont retirés
+           (`pastilleRecitRequise`, lib/view-mode.js). */
+
+        /* Feuille des modules supplémentaires — mobile seulement. */
+        #mobile-plus { position: fixed; inset: 0; z-index: 60; }
+        #mobile-plus[hidden] { display: none; }
+        #mobile-plus .mp-fond { position: absolute; inset: 0; background: rgba(31,27,20,.38); }
+        #mobile-plus .mp-feuille {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            background: var(--surface); border-radius: 16px 16px 0 0;
+            padding: 14px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -8px 30px rgba(0,0,0,.18);
+            display: flex; flex-direction: column; gap: 2px;
+        }
+        #mobile-plus .mp-groupe { padding: 14px 18px 4px; font-size: 11px; letter-spacing: .08em;
+            text-transform: uppercase; color: var(--muted); }
+        .mp-titre {
+            font-family: var(--serif); font-size: 15px; color: var(--ink);
+            padding: 2px 8px 10px;
+        }
+        #mobile-plus .mp-feuille button {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 10px; font: inherit; font-size: 15px; color: var(--ink);
+            background: none; border: 0; border-radius: 10px; text-align: left; cursor: pointer;
+        }
+        #mobile-plus .mp-feuille button:active { background: var(--surface-muted); }
+
+        #mobile-nav {
+            display: none;
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+            height: calc(56px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: var(--surface); border-top: 1px solid var(--hairline);
+            box-shadow: 0 -4px 20px rgba(30, 20, 10, 0.08);
+        }
+        #mobile-nav button {
+            flex: 1; border: none; background: none; font-family: inherit;
+            font-size: 11px; font-weight: 600; color: var(--muted);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2px; cursor: pointer; min-height: 48px;
+        }
+        #mobile-nav button.active { color: var(--accent); }
+
+        @media (max-width: 720px) {
+            :root { --rail-w: 0px; --inspector-w: 100%; }
+            body.mobile-layout .rail { display: none; }
+            body.mobile-layout #mobile-nav { display: flex; }
+            body.mobile-layout .app-header .cmdk { display: none; }
+            /* La recherche masquee, plus rien ne pousse les actions a droite :
+               elles se collaient au nom du projet. */
+            body.mobile-layout .header-actions { margin-left: auto; }
+            /* La barre de selection debordait de l'ecran : « 0 objet
+               selectionne », la navigation, « Tout », « Deselectionner » et la
+               croix ne tiennent pas dans 390 px — la croix, qui ferme le mode,
+               sortait du cadre. Elle se compacte : le libelle passe sur deux
+               lignes courtes, « Deselectionner » cede la place a la croix, seule
+               sortie indispensable. */
+            body.mobile-layout .selection-bar {
+                left: 8px; right: 8px; transform: none;
+                max-width: none; padding: 6px 6px 6px 12px; gap: 6px;
+                font-size: 12px; justify-content: space-between;
+            }
+            body.mobile-layout .selection-bar #sel-label { white-space: normal; line-height: 1.15; }
+            body.mobile-layout .selection-bar .vsep { display: none; }
+            body.mobile-layout .selection-bar #sel-clear { display: none; }
+            body.mobile-layout .selection-bar .sel-btn { padding: 6px 9px; }
+            /* Sur 390 px, « Exporter » poussait l'avatar hors de l'ecran : le
+               bouton garde son icone, perd son libelle. Les deux actions de
+               projet passent dans le panneau Couches, ou elles sont a leur
+               place — on ne charge pas la barre d'un telephone. */
+            body.mobile-layout .header-actions .posture-lib { display: none; }
+            body.mobile-layout .header-actions #btn-annuler,
+            body.mobile-layout .header-actions #btn-retablir { display: none; }
+            body.mobile-layout .enreg-lib { display: none; }
+            body.mobile-layout .btn-posture { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+            body.mobile-layout .avatar { display: none; }
+            body.mobile-layout .header-actions #btn-load,
+            body.mobile-layout .header-actions #btn-save { display: none; }
+            body.mobile-layout .synchro-lib { display: none; }
+            body.mobile-layout .synchro-pastille { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: 50%; }
+            body.mobile-layout .brand-project { max-width: 8rem; overflow: hidden;
+                text-overflow: ellipsis; white-space: nowrap; }
+            /* L'attribution de gauche passait SOUS la legende : chacune son etage. */
+            body.mobile-layout .maplibregl-ctrl-bottom-left {
+                bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+            /* Lecture mobile : loupe seule (ouvre la palette) */
+            body.view-mode.mobile-layout .app-header .cmdk {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 40px; min-width: 40px; padding: 0; flex: 0 0 40px;
+                margin-left: auto;
+            }
+            body.view-mode.mobile-layout .app-header .cmdk > span { display: none; }
+            /* Deux feuilles, une seule mecanique : le panneau des modules (a
+               gauche sur un grand ecran) et la fiche d'un objet (a droite).
+               `--feuille-frac` est la part de hauteur visible.
+
+               > **Au repos, la feuille a la hauteur qu'on voit.** Elle faisait
+               > toujours 92 % de l'ecran, simplement translatee vers le bas :
+               > a mi-hauteur, son dernier tiers etait SOUS le bord de l'ecran,
+               > hors de portee du defilement — la fin d'une liste, le bouton
+               > « Enregistrer » d'une fiche. On ne pouvait pas l'atteindre sans
+               > deployer la feuille entiere, et rien ne le disait.
+
+               PENDANT le geste seulement, on revient a la translation
+               (`.feuille-glisse`) : le contenu ne se redispose pas a chaque pixel.
+               Le bord haut est au meme endroit dans les deux regimes, donc le
+               passage de l'un a l'autre ne se voit pas. */
+            body.mobile-layout .module-panel,
+            body.mobile-layout .inspector {
+                position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+                top: auto; max-height: none; width: 100%;
+                border-radius: 16px 16px 0 0;
+                border: 1px solid var(--hairline); border-bottom: none;
+                height: calc(var(--feuille-frac, 0) * 100vh);
+                height: calc(var(--feuille-frac, 0) * 100dvh);
+                transform: none;
+                transition: height .26s cubic-bezier(.22,.61,.36,1);
+                touch-action: none;
+            }
+            body.mobile-layout .module-panel { z-index: 35; box-shadow: 0 -8px 32px rgba(0,0,0,0.18); }
+            body.mobile-layout .inspector { z-index: 36; box-shadow: 0 -8px 32px rgba(0,0,0,0.2); }
+            body.mobile-layout .module-panel.feuille-glisse,
+            body.mobile-layout .inspector.feuille-glisse {
+                height: 92dvh;
+                transform: translateY(calc((0.92 - var(--feuille-frac, 0)) * 100dvh));
+                transition: none;
+            }
+            /* Changer de regime sans animation : c'est ce qui evite un saut a la fin
+               du geste (voir `finirGlissement`). */
+            body.mobile-layout .module-panel.feuille-fige,
+            body.mobile-layout .inspector.feuille-fige { transition: none; }
+            body.mobile-layout .module-panel.feuille-repliee,
+            body.mobile-layout .inspector.feuille-repliee { border-color: transparent; box-shadow: none; }
+            /* Le defilement du contenu, et lui seul, appartient au doigt dans la
+               feuille. `contain` : arrive en butee, il ne fait pas defiler la page. */
+            body.mobile-layout .module-panel #module-body,
+            body.mobile-layout .inspector #insp-body {
+                touch-action: pan-y; overscroll-behavior: contain;
+            }
+            /* Les commandes de ligne — voir, zoomer, rafraichir, supprimer,
+               re-capturer, monter, descendre — tenaient sur 40 px de large, a
+               cote les unes des autres. Au doigt, on visait la corbeille en
+               croyant zoomer. 44 px est le minimum sous lequel une cible
+               devient un pari. */
+            body.mobile-layout .layer-act,
+            body.mobile-layout .layer-del,
+            body.mobile-layout .layer-vis {
+                min-width: 44px; min-height: 44px;
+                display: inline-flex; align-items: center; justify-content: center;
+            }
+            body.mobile-layout .layer-item { gap: 2px; }
+            /* Glisser un GeoJSON n'existe pas sur un telephone : la zone de
+               depot n'y est qu'un grand rectangle qui repousse le reste. */
+            body.mobile-layout .drop { display: none; }
+            /* La poignee dit que ca se tire, et donne une prise au pouce. */
+            body.mobile-layout .feuille-poignee {
+                flex: 0 0 auto; height: 22px; display: flex; align-items: center; justify-content: center;
+                cursor: grab;
+            }
+            body.mobile-layout .feuille-poignee::before {
+                content: ''; width: 38px; height: 4px; border-radius: 2px;
+                background: var(--hairline-strong, #C9C0A8);
+            }
+            body.mobile-layout .inspector.open { display: flex; }
+            /* La fiche porte sa poignee au-dessus de son en-tete, comme la feuille
+               des modules : c'est elle qui dit qu'on peut la tirer. */
+            body.mobile-layout .inspector { flex-direction: column; }
+            body.mobile-layout .map-controls-dock:not(.collapsed) .dock-panel {
+                max-width: min(100vw - 24px, 320px);
+            }
+            /* La rangée de pastilles prend toute la largeur que la carte lui laisse : de 16 px du bord gauche à la boussole (82 px + marge). Elle ne se
+               limite plus à 240 px — sur un grand téléphone ou une tablette en portrait, elle laissait un vide à gauche et rognait ses pastilles.
+               Quand la colonne de boutons de l'hôte est affichée à gauche (application, barre retirée), elle lui laisse 66 px de plus (sa colonne, 54 px, et un espace). */
+            body.mobile-layout .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 98px); }
+            body.mobile-layout.commandes-hote-visibles .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 164px); }
+            body.mobile-layout .map-frame { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+            /* La légende se pose au-dessus de l'attribution, comme la bulle du
+               récit : à 72 px (édition) ou 16 px (lecture), elle en recouvrait le
+               début — « …penMapTiles » —, que la licence impose de laisser lisible.
+               Le bouton flottant du récit occupait ce coin et le masquait. */
+            body.mobile-layout .legend { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px); left: 12px; width: auto; max-width: calc(100% - 24px); }
+            body.mobile-layout .toasts { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; }
+            body.mobile-layout .maplibregl-ctrl-bottom-right { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+            /* Lecture : pas de bottom nav — carte plein écran */
+            body.view-mode.mobile-layout .map-frame { padding-bottom: env(safe-area-inset-bottom, 0px); }
+            body.view-mode.mobile-layout .legend { bottom: calc(12px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px); }
+            /* Récit sur petit écran : la bulle occupe le bas, la légende aussi, et
+               il n'y a pas la place pour les deux côte à côte. La légende part
+               repliée (`enterStoryPresentation`) et se pose sur le haut de la
+               bulle, alignée sur son bord gauche — à la hauteur mesurée de
+               celle-ci (`--etage-recit`). Son en-tête reste tactile : ouverte,
+               elle se déplie vers le haut, bornée pour ne pas couvrir la carte.
+
+               Elle était auparavant collée sous la barre, en haut à gauche, loin
+               de ce qu'elle décrit ; et une règle masquait son contenu quoi qu'il
+               arrive, si bien qu'un toucher sur « Légende » ne rouvrait rien. */
+            body.story-presenting.mobile-layout .legend {
+                top: auto; bottom: var(--etage-recit, 240px); left: 6%;
+            }
+            body.story-presenting.mobile-layout .legend-body { max-height: min(220px, 30vh); }
+            body.view-mode.mobile-layout .toasts { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+            body.view-mode.mobile-layout .maplibregl-ctrl-bottom-right { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+            /* La bulle du récit se pose au-dessus de l'attribution, comme au
+               bureau : ancrée à 24 px, elle recouvrait la mention dépliée à
+               l'ouverture. Les deux hauteurs d'attribution sont celles des
+               deux règles précédentes (barre d'onglets en édition, rien en
+               lecture), plus la marge de 10 px que MapLibre laisse sous elle
+               — gardée ici, d'autres ancrages mobiles s'y alignent. */
+            body.mobile-layout #story-present {
+                bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px);
+            }
+            body.view-mode.mobile-layout #story-present {
+                bottom: calc(12px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px);
+            }
+            body.view-mode.mobile-layout #viewer-controls {
+                left: 8px; right: 8px; top: auto;
+                bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+                max-width: none; max-height: 36vh;
+            }
+            body.view-mode.view-has-story.mobile-layout #viewer-controls {
+                bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+            }
+            body.view-mode.mobile-layout .module-panel,
+            body.view-mode.mobile-layout .inspector {
+                /* En lecture la barre du bas n'existe pas. La fiche restait posee
+                   56 px au-dessus : une bande morte sous le formulaire, dans le cas
+                   meme du releve de terrain. */
+                bottom: env(safe-area-inset-bottom, 0px);
+            }
+            body.view-mode.mobile-layout .rail-item[data-module="lieu"],
+            body.view-mode.mobile-layout .rail-item[data-module="soleil"],
+            body.view-mode.mobile-layout .rail-item[data-module="vues"],
+            body.view-mode.mobile-layout .rail-item[data-module="controles"],
+            body.view-mode.mobile-layout .rail-item[data-module="reglages"],
+            body.view-mode.mobile-layout .rail-item[data-module="couches"],
+            body.view-mode.mobile-layout .rail-item[data-module="formulaires"] { display: none !important; }
+        }
+    </style>
+    <script>window.__ATLAS_VENDOR__ = "./vendor/";</script>
+</head>
+<body>
+    <!-- Mode composant (?bi=1) : la classe est posee AVANT le premier affichage. Sans ce script, l'interface complete d'Atlas se voit dans l'iframe de l'hote
+         pendant que app_v7.js se charge (300 a 900 ms, davantage sur un reseau lent), puis disparait. Meme regle que `biDemande` (lib/bi/liaison.js),
+         gardee par tests/bi-premier-affichage.test.js. -->
+    <script>try { var sp = new URLSearchParams(location.search), biv = sp.get('bi'); if (biv === '1' || biv === 'true') { if (sp.get('profil') !== 'complet') document.body.classList.add('mode-bi'); var vv = sp.get('voile'); if (!(vv === '0' || vv === 'false' || vv === 'non')) { document.body.classList.add('voile-bi'); document.body.setAttribute('aria-busy', 'true'); } } } catch (e) { /* sans classe : comportement d'avant */ }</script>
+    <div id="bi-voile" role="status" aria-live="polite">Chargement de la carte…</div>
+    <div class="app">
+        <!-- HEADER -->
+        <header class="app-header" id="app-header">
+            <div class="brand">
+                <svg class="brand-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path class="brand-logo-corps" d="M4 24 16 6l12 18-12 4z" />
+                    <path class="brand-logo-trait" d="M16 6v22" stroke-width="1.2" />
+                </svg>
+                <span class="brand-name">Atlas</span>
+                <span class="brand-chevron" aria-hidden="true">▾</span>
+                <span class="brand-sep">/</span>
+                <span class="brand-project" id="project-name">Nouveau projet</span>
+                <span class="dirty-dot"></span>
+            </div>
+            <button type="button" class="enreg-etat" id="btn-enreg" hidden aria-haspopup="dialog" data-etat="propre" title="Enregistrement" aria-label="Enregistrement">
+                <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span class="enreg-lib"></span>
+            </button>
+            <button type="button" class="synchro-pastille" id="btn-synchro" hidden aria-haspopup="dialog" title="Synchronisation" aria-label="Synchronisation">
+                <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg><span class="synchro-lib"></span>
+            </button>
+
+            <div class="cmdk" id="cmdk-trigger">
+                <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3"/></svg>
+                <span>Rechercher un objet, une couche, un lieu…</span>
+                <span class="kbd">⌘K</span>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn-ghost" id="btn-annuler" hidden disabled title="Annuler (Ctrl+Z)" aria-label="Annuler">
+                    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                </button>
+                <button class="btn-ghost" id="btn-retablir" hidden disabled title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">
+                    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+                </button>
+                <button class="btn-ghost" id="btn-load" title="Ouvrir un projet ou un GeoJSON" aria-label="Ouvrir un projet ou un GeoJSON">
+                    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H3z"/></svg>
+                </button>
+                <button class="btn-ghost" id="btn-save" title="Télécharger le projet (.json)" aria-label="Télécharger le projet (.json)">
+                    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"/></svg>
+                </button>
+                <button class="btn-ghost" id="btn-export" title="Exporter (GeoJSON, CSV, KML, GPX, image)" aria-label="Exporter" aria-haspopup="menu">
+                    <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 21h14"/></svg>
+                </button>
+                <button type="button" class="btn-posture" id="btn-posture" aria-haspopup="menu" title="Posture" aria-label="Posture">
+                    <span class="posture-ic" aria-hidden="true"></span><span class="posture-lib"></span>
+                </button>
+                <div class="avatar" id="user-badge" title="Droits sur ce document" hidden>–</div>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <div class="main">
+            <!-- LEFT RAIL -->
+            <aside class="rail" id="rail">
+                <button class="rail-item" data-module="lieu">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span>
+                    <span>Lieu</span>
+                </button>
+                <button class="rail-item" data-module="couches">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span class="rail-badge" id="rail-couches-badge" style="display:none">0</span></span>
+                    <span>Couches</span>
+                </button>
+                <button class="rail-item" data-module="soleil">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.07-7.07-1.41 1.41M8.34 15.66l-1.41 1.41M19.07 19.07l-1.41-1.41M8.34 8.34 6.93 6.93M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg></span>
+                    <span>Soleil</span>
+                </button>
+                <button class="rail-item" data-module="vues">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v13H3zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span>
+                    <span>Vues</span>
+                </button>
+                <button class="rail-item" data-module="controles">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>
+                    <span>Contrôles</span>
+                </button>
+                <button class="rail-item" data-module="recit">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M9 7h7M9 11h5"/></svg></span>
+                    <span>Récit</span>
+                </button>
+                <button class="rail-item" data-module="formulaires">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2V4a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/></svg></span>
+                    <span>Formulaires</span>
+                </button>
+                <div class="rail-spacer"></div>
+                <div class="rail-divider"></div>
+                <button class="rail-item" id="rail-settings" data-module="reglages">
+                    <span class="rail-icon-box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                    <span>Réglages</span>
+                </button>
+            </aside>
+
+            <!-- CONTEXTUAL MODULE PANEL (left) -->
+            <section class="module-panel" id="module-panel">
+                <div class="panel-head"><h2 id="module-title">Module</h2></div>
+                <div class="panel-body" id="module-body"></div>
+                <div class="panel-foot" id="module-foot" style="display:none"></div>
+            </section>
+
+            <!-- MAP -->
+            <div class="map-frame" id="map-frame">
+                <div id="map"></div>
+                <div id="viewer-controls" aria-label="Contrôles de lecture"></div>
+
+                <!-- Dans l'application, en lecture, la barre du haut est retiree :
+                     ce qu'elle portait passe ici (voir `appliquerBarre`). -->
+                <div class="commandes-hote" id="commandes-hote">
+                    <button type="button" class="commande-hote" id="hote-menu" title="Menu principal" aria-label="Menu principal">
+                        <svg class="ic ic-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                        <svg class="brand-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path class="brand-logo-corps" d="M4 24 16 6l12 18-12 4z" />
+                            <path class="brand-logo-trait" d="M16 6v22" stroke-width="1.2" />
+                        </svg>
+                    </button>
+                    <button type="button" class="commande-hote" id="hote-recherche" title="Rechercher un objet, une couche, un lieu" aria-label="Rechercher un objet, une couche, un lieu">
+                        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3"/></svg>
+                    </button>
+                    <button type="button" class="commande-hote" id="hote-synchro" hidden aria-haspopup="dialog" title="Synchronisation" aria-label="Synchronisation">
+                        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>
+                    </button>
+                    <button type="button" class="commande-hote" id="hote-edition" title="Changer de posture" aria-label="Changer de posture" aria-haspopup="menu" hidden>
+                        <span class="posture-ic" aria-hidden="true"></span>
+                    </button>
+                </div>
+
+                <div class="compass" id="compass" title="Réorienter au Nord">
+                    <svg width="54" height="54" viewBox="0 0 54 54" id="compass-svg">
+                        <path d="M27 18 L31 29 L27 26.5 L23 29 Z" fill="#C44536" />
+                        <path d="M27 43 L23 29 L27 31.5 L31 29 Z" fill="#7A6F5E" opacity="0.5" />
+                    </svg>
+                    <span class="n-label">N</span>
+                </div>
+
+                <div class="map-hud" id="map-hud">
+                    <span id="hud-coords">—</span><span class="dot">·</span>
+                    <span id="hud-zoom">zoom —</span><span class="dot">·</span>
+                    <span id="hud-pitch">pitch —</span>
+                </div>
+
+                <div class="legend" id="legend">
+                    <div class="legend-head" id="legend-head">
+                        <span class="t">Légende</span>
+                        <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7A6F5E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                    <div class="legend-body" id="legend-body"></div>
+                </div>
+
+                <!-- Dock pastilles — FABs repliées, une capsule ouverte à la fois -->
+                <div class="dock-epingle" id="dock-epingle" aria-label="Contrôles carte épinglés"></div>
+
+                <div class="map-controls-dock collapsed" id="map-controls-dock">
+                    <div class="dock-fabs" id="dock-fabs" aria-label="Contrôles carte"></div>
+                    <div class="dock-panel" id="dock-panel">
+                        <div class="dock-slot-host" id="dock-slot-host"></div>
+                        <button type="button" class="dock-collapse" id="dock-collapse" title="Replier" aria-label="Replier les contrôles">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SELECTION BAR -->
+                <div class="selection-bar" id="selection-bar">
+                    <span class="sel-dot"></span>
+                    <span id="sel-label"><strong>0 objet</strong> sélectionné</span>
+                    <span class="vsep"></span>
+                    <button class="sel-btn" id="sel-prev" aria-label="Objet précédent"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                    <span class="sel-count" id="sel-pos">1 / 1</span>
+                    <button class="sel-btn" id="sel-next" aria-label="Objet suivant"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                    <span class="vsep"></span>
+                    <button class="sel-btn" id="sel-all" style="width:auto">✓ Tout</button>
+                    <button class="sel-btn" id="sel-clear" style="width:auto">Désélectionner</button>
+                    <button class="sel-btn danger" id="sel-exit" aria-label="Quitter la sélection"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text" id="loading-text">Chargement…</div>
+                </div>
+            </div>
+
+            <!-- INSPECTOR (right) -->
+            <aside class="inspector" id="inspector">
+                <div class="insp-main" id="insp-main">
+                    <button type="button" class="insp-close-btn" id="insp-close-btn" title="Fermer le panneau" aria-label="Fermer le panneau">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                    <div class="insp-head" id="insp-head"></div>
+                    <div class="insp-tabs" id="insp-tabs"></div>
+                    <div class="insp-body" id="insp-body"></div>
+                    <div class="insp-foot" id="insp-foot"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <nav id="mobile-nav" aria-label="Navigation mobile">
+        <button type="button" data-mobile-tab="couches" aria-label="Couches">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            Couches
+        </button>
+        <button type="button" data-mobile-tab="controles" aria-label="Contrôles">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            Contrôles
+        </button>
+        <button type="button" data-mobile-tab="recit" aria-label="Récit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>
+            Récit
+        </button>
+        <button type="button" data-mobile-tab="plus" aria-label="Autres réglages">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+            Plus
+        </button>
+    </nav>
+
+    <!-- Les modules que quatre onglets ne peuvent pas porter. Sans cette feuille,
+         Lieu, Soleil, Vues et Réglages sont inatteignables sur téléphone : le rail
+         qui les portait y est masqué. -->
+    <div id="mobile-plus" hidden>
+        <div class="mp-fond"></div>
+        <div class="mp-feuille" role="dialog" aria-label="Autres réglages">
+            <div class="mp-titre">Plus</div>
+            <div class="mp-groupe">Modules</div>
+            <button type="button" data-module-plus="lieu"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Lieu</span></button>
+            <button type="button" data-module-plus="soleil"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg><span>Soleil</span></button>
+            <button type="button" data-module-plus="vues"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><span>Vue &amp; rendu</span></button>
+            <button type="button" data-module-plus="formulaires"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2V4a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 15h4"/></svg><span>Formulaires</span></button>
+            <button type="button" data-module-plus="reglages"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Catalogue 3D</span></button>
+                        <!-- Le projet : ces trois actions vivent dans l'en-tete, qui n'a pas
+                 la place de les montrer sur un telephone. Sans elles, on peut
+                 tout modifier sans jamais rien enregistrer. -->
+            <div class="mp-groupe">Projet</div>
+            <button type="button" data-action-plus="enregistrer"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"/></svg><span>Télécharger le projet</span></button>
+            <button type="button" data-action-plus="charger"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H3z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg><span>Ouvrir un projet</span></button>
+            <button type="button" data-action-plus="exporter"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 21h14"/></svg><span>Exporter…</span></button>
+        </div>
+    </div>
+
+    <!-- Command palette -->
+    <div class="cmd-overlay" id="cmd-overlay">
+        <div class="cmd-box">
+            <div class="cmd-input-wrap">
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A6F5E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3"/></svg>
+                <input class="cmd-input" id="cmd-input" placeholder="Un objet, une couche, un lieu, une action…" />
+                <span class="kbd" style="font-family:var(--mono);font-size:10.5px;color:var(--muted-light)">Esc</span>
+            </div>
+            <div class="cmd-list" id="cmd-list"></div>
+        </div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+    <input type="file" id="file-input" accept=".geojson,.json,.gpx,.kml,.csv,.txt" style="display:none" />
+    <input type="file" id="project-input" accept=".json,.geojson,.gpx,.kml,.csv,.txt" style="display:none" />
+
+    <script type="module" src="./app.js?v=1.46.0"></script>
+</body>
+</html>

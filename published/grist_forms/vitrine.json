@@ -1,0 +1,367 @@
+{
+  "nom": "Form Builder",
+  "pitch": "Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.",
+  "couleur": "#000091",
+  "themeVisiteur": true,
+  "tags": [
+    "Formulaires",
+    "Collecte",
+    "Enquête",
+    "Terrain",
+    "Carte",
+    "Dessin",
+    "Synthèse",
+    "Thème",
+    "Design system"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/grist_forms",
+  "points": [
+    {
+      "titre": "Lié aux colonnes",
+      "texte": "chaque question vise une colonne de votre table : il n'y a pas de base intermédiaire, rien à recopier, rien à exporter."
+    },
+    {
+      "titre": "Un parcours, pas une liste",
+      "texte": "les questions se regroupent en étapes, une étape entière peut être épargnée à qui n'est pas concerné, et l'avancement reste sous les yeux."
+    },
+    {
+      "titre": "Une page d'accueil",
+      "texte": "qui publie, pourquoi, pour combien de temps, ce qu'il advient des réponses : ce qu'on lit pour décider de répondre."
+    },
+    {
+      "titre": "Toutes les formes de saisie",
+      "texte": "listes plafonnées, « Autre : … » dans sa propre colonne, échelles en matrice, classement en grille, pièces jointes et photo prise sur place."
+    },
+    {
+      "titre": "Un lieu sur une carte",
+      "texte": "un point se pose au doigt, un trajet ou un contour se trace sommet par sommet. Fonds IGN, et chaque sommet posé est enregistré."
+    },
+    {
+      "titre": "Une adresse qui existe",
+      "texte": "la personne choisit dans la liste de la Base adresse nationale : l’adresse complète, le code postal, la commune et les coordonnées s’écrivent dans vos colonnes. Un texte libre reste possible si le service ne répond pas."
+    },
+    {
+      "titre": "Un lieu qui se complète",
+      "texte": "on touche la carte : l’adresse, la commune, le bâtiment et l’altitude se remplissent depuis les services publics, et le formulaire dit ce qui part et vers qui. On pose le point en touchant la carte, ou en choisissant une adresse : le résultat est le même."
+    },
+    {
+      "titre": "Un code scanné désigne l’équipement",
+      "texte": "un QR code collé sur un lampadaire ouvre le formulaire avec l’équipement déjà désigné : la personne dit seulement ce qui ne va pas."
+    },
+    {
+      "titre": "Des formats contrôlés",
+      "texte": "IBAN, SIRET, code postal, téléphone : un calcul, jamais un service tiers, refait côté Grist pour un envoi hors de Grist."
+    },
+    {
+      "titre": "Des saisies à leur mesure",
+      "texte": "un curseur, un compteur, une heure, une période, des étiquettes, des pastilles colorées, une valeur de départ : chacune dit ses bornes, et celui qui n’a pas répondu n’écrit rien."
+    },
+    {
+      "titre": "Un canevas qu'on compose",
+      "texte": "entourer un désordre sur une photo, croquer une implantation, signer un constat : le dessin part en pièce jointe, avec son fond."
+    },
+    {
+      "titre": "Illustrer n'importe quelle question",
+      "texte": "une image, une carte à repères, ou une page entière intégrée — une vue publiée, un tableau de bord, un autre widget."
+    },
+    {
+      "titre": "Mise en ligne qui fige",
+      "texte": "la version publiée reste stable pendant que l'édition continue à côté. Le formulaire vit dans le document, avec ses droits."
+    },
+    {
+      "titre": "Une synthèse qui a du sens",
+      "texte": "une table de réponses ne se lit pas seule : une échelle y écrit « 4 », un classement est éclaté en trois colonnes. La synthèse remet ce que la définition sait."
+    },
+    {
+      "titre": "Des places qui se tiennent",
+      "texte": "un maximum par choix ou pour tout le formulaire, une fenêtre d’ouverture, une seule réponse par personne : le formulaire ferme ce qui est plein, la table tranche par ordre d’arrivée. Rien n’est propre à un cas : places, créneaux, portions, salles."
+    },
+    {
+      "titre": "Des réponses qu’on ne montre pas",
+      "texte": "l’étape « Mettre en ligne » propose les règles d’accès : on ajoute sans rien lire, sans rien modifier ni supprimer. Elles ne se posent que sur confirmation, sans toucher à une règle existante."
+    },
+    {
+      "titre": "Aux couleurs du document, ou de Grist",
+      "texte": "un formulaire prend le thème que le document porte ; à défaut, celui de Grist, clair ou sombre, avec la couleur des boutons de l’instance. C’est un choix de la personne qui compose : les formulaires déjà en ligne ne changent pas."
+    },
+    {
+      "titre": "Un design system qui s’applique d’un geste",
+      "texte": "une page saisit l’identité d’une organisation, mesure les contrastes, et applique le thème au document après confirmation : le formulaire, le compositeur et les autres widgets qui lisent ce thème le prennent."
+    }
+  ],
+  "encart": {
+    "titre": "Tout reste dans votre document",
+    "texte": "Aucun service tiers entre la réponse et votre table, aucun compte à créer. Le formulaire publié est une page Grist : vous la partagez comme vous partagez n'importe quelle page, avec les droits que vous choisissez. Les conditions d'affichage servent le confort de lecture — ce sont les droits Grist qui protègent, et eux seuls. Deux exceptions, dites sous le champ : un champ d’adresse envoie les caractères tapés à la Géoplateforme (service de l’État) pour proposer des adresses — à la validation, pas à la frappe, sauf réglage contraire ; un lieu qui se complète envoie la position choisie aux services publics concernés."
+  },
+  "produit": {
+    "accroche": "Composer, mettre en ligne, dépouiller : trois écrans du même outil, sur la même table. Rien ne transite ailleurs, et la synthèse ne demande aucun travail de remise en forme.",
+    "chiffres": [
+      {
+        "valeur": "0",
+        "libelle": "service tiers entre la réponse et votre table"
+      },
+      {
+        "valeur": "0",
+        "libelle": "recopie entre la collecte et le dépouillement"
+      },
+      {
+        "valeur": "29",
+        "libelle": "types de question, du texte libre au tracé sur carte"
+      }
+    ],
+    "titreSequence": "De la question à la synthèse",
+    "sequence": [
+      {
+        "titre": "On compose",
+        "texte": "Les questions se posent par étapes, chacune visant une colonne. L'aperçu, à côté, montre ce que le public verra — en téléphone, puisque c'est là qu'on répondra."
+      },
+      {
+        "titre": "On met en ligne",
+        "texte": "Une page dédiée apparaît dans le document, avec une copie figée du formulaire. La version suivante se prépare pendant que le public répond à celle d'avant."
+      },
+      {
+        "titre": "On répond",
+        "texte": "Une page d'accueil annonce la durée et ce qu'il advient des réponses. Les étapes s'enchaînent, certaines sont épargnées selon le profil, et le chrono ne part qu'au moment où l'on commence vraiment."
+      },
+      {
+        "titre": "On dépouille",
+        "texte": "Ce qui est demandé, ce qui va bien, ce qui est préféré. Les classements en points, les listes en citations, les réponses libres telles quelles — et l'effectif à côté de chaque pourcentage."
+      }
+    ],
+    "titreContextes": "Quatre façons de s’en servir",
+    "contextes": [
+      {
+        "role": "Pour une collectivité",
+        "titre": "Consulter le public",
+        "texte": "Un questionnaire qui s’adapte : une étape entière est épargnée à qui n’est pas concerné, les échelles se regroupent en matrice pour tenir sur un écran, et le classement se pose en grille plutôt qu’en liste à faire glisser.",
+        "pourquoi": "Les réponses arrivent dans la table du document, pas chez un prestataire.",
+        "exemple": "le réaménagement d’une place : usage, perception, priorités, et un endroit à pointer sur la carte.",
+        "utilise": [
+          "Étapes et conditions",
+          "Échelles en matrice",
+          "Classement",
+          "Carte à repères"
+        ],
+        "images": [
+          {
+            "image": "cas-matrice.jpeg",
+            "legende": "Cinq affirmations, une seule échelle annoncée : la matrice tient sur un écran."
+          },
+          {
+            "image": "cas-classement.jpeg",
+            "legende": "La carte situe les propositions, et chaque lettre se retrouve dans la grille. Toucher un repère désigne sa ligne ; le rang choisi s’écrit dans le rond."
+          }
+        ]
+      },
+      {
+        "role": "Pour un agent de terrain",
+        "titre": "Relever sur place",
+        "texte": "Une fiche par équipement, remplie debout devant l’objet : sa nature, son état, sa position touchée sur la carte, et la photo prise à l’instant.",
+        "pourquoi": "Pas d’application à installer : une page, un lien, et la ligne est dans la table.",
+        "exemple": "le mobilier urbain d’un quartier — banc, corbeille, arceau — avec son état et sa position.",
+        "utilise": [
+          "Carte et position",
+          "Photo prise sur place",
+          "Conditions"
+        ],
+        "format": "mobile",
+        "images": [
+          {
+            "image": "cas-terrain.jpeg",
+            "legende": "Le fond photographique de l’IGN, le point au doigt, et la photo dans la foulée."
+          }
+        ]
+      },
+      {
+        "role": "Pour un constat",
+        "titre": "Montrer, et signer",
+        "texte": "Le désordre se montre sur l’image plutôt que de se décrire en mots. La signature se trace dans son cadre, et part en pièce jointe comme le reste.",
+        "pourquoi": "Ce qui arrive dans la base est ce que la personne a vu : le fond fait partie de l’image produite.",
+        "exemple": "un revêtement dégradé, entouré sur le plan du secteur, puis signé.",
+        "utilise": [
+          "Annotation sur fond",
+          "Signature",
+          "Pièces jointes"
+        ],
+        "images": [
+          {
+            "image": "cas-annotation.jpeg",
+            "legende": "On entoure l’endroit concerné ; le trait et son fond partent ensemble."
+          },
+          {
+            "image": "cas-signature.jpeg",
+            "legende": "La signature n’a qu’un geste : on efface et on recommence."
+          }
+        ]
+      },
+      {
+        "role": "Pour qui compose",
+        "titre": "Composer, puis dépouiller",
+        "texte": "Trois colonnes : les étapes à gauche, ce que le public verra au milieu, les réglages de ce qu’on travaille à droite. Et un cinquième écran qui relit les réponses avec la définition qui les a produites.",
+        "pourquoi": "Une table de réponses ne se lit pas seule : une échelle y écrit « 4 », un classement est éclaté en trois colonnes.",
+        "exemple": "ce qui est demandé, ce qui va bien, ce qui est préféré — l’effectif toujours écrit à côté du pourcentage.",
+        "utilise": [
+          "Aperçu en direct",
+          "Mise en ligne figée",
+          "Synthèse"
+        ],
+        "images": [
+          {
+            "image": "cas-compositeur.jpeg",
+            "legende": "À gauche le parcours, au milieu ce que le public lira, à droite les réglages."
+          },
+          {
+            "image": "cas-synthese.jpeg",
+            "legende": "La synthèse sur vingt-cinq réponses : les chiffres de tête, puis ce qui ressort."
+          }
+        ]
+      },
+      {
+        "role": "Pour qui tient l’identité d’un document",
+        "titre": "Une identité, partout dans le document",
+        "texte": "On saisit l’identité sur une page dédiée : le nom, les couleurs, le mode sombre. Chaque choix est mesuré — le texte doit rester lisible — et l’aperçu montre un vrai formulaire habillé en direct. D’un geste confirmé, le thème est appliqué au document ; les formulaires qui le suivent le prennent à leur prochaine ouverture. Sans thème dans le document, un formulaire prend celui de Grist : clair ou sombre, avec la couleur de l’instance.",
+        "pourquoi": "Un formulaire public doit ressembler à l’organisation qui le publie, sans retoucher chaque formulaire un à un.",
+        "exemple": "une collectivité qui change de charte : on applique le nouveau thème au document, les formulaires suivent.",
+        "utilise": [
+          "Page Design system",
+          "Thème du document",
+          "Thème de Grist, clair et sombre",
+          "Apparence d’un formulaire"
+        ],
+        "images": [
+          {
+            "image": "cas-theme-instance.jpeg",
+            "titre": "Sans rien régler",
+            "alt": "Un formulaire de contact dans Grist, titre, filets de champs et bouton « Envoyer » dans le bleu de l’instance, sur fond clair.",
+            "legende": "Dans Grist, sans thème dans le document : le formulaire prend la couleur des boutons de l’instance."
+          },
+          {
+            "image": "cas-theme-sombre.jpeg",
+            "titre": "En sombre",
+            "alt": "Le même formulaire de contact en thème sombre : fond noir, titre et bouton « Envoyer » en violet clair.",
+            "legende": "Quand la personne passe Grist en sombre, le même formulaire suit, sans rechargement."
+          },
+          {
+            "image": "cas-design-system.jpeg",
+            "titre": "On saisit l’identité",
+            "alt": "La page Design system à l’étape Couleurs : les couleurs saisies à gauche, trois pastilles et un contraste de 6 pour 1 mesuré à droite.",
+            "legende": "La page Design system : les couleurs saisies à gauche, les contrastes mesurés à droite. Ici en démonstration, sans document Grist derrière."
+          },
+          {
+            "image": "cas-activation.jpeg",
+            "titre": "On confirme",
+            "alt": "Le panneau « Appliquer ce thème au document » : le nom du thème, la mention qu’il n’y a pas de thème actif, et un bouton « Créer la table et appliquer le thème ».",
+            "legende": "Avant d’écrire quoi que ce soit, la page dit ce qui va changer — et, si la table du thème n’existe pas, demande la permission de la créer."
+          },
+          {
+            "image": "cas-theme-document.jpeg",
+            "titre": "Le document change",
+            "alt": "Le même formulaire de contact une fois le thème appliqué au document : titre et filets en cuivre, bouton « Envoyer » en vert.",
+            "legende": "Une fois un thème appliqué au document, le même formulaire le prend : ici un vert et un cuivre."
+          },
+          {
+            "image": "cas-theme-compositeur.jpeg",
+            "titre": "L’outil aussi",
+            "alt": "Le compositeur de formulaires, onglets, panneau de pages et réglages dans les mêmes tons vert et cuivre.",
+            "legende": "Le compositeur prend le thème lui aussi (ici un fichier de thème essayé en démonstration)."
+          }
+        ],
+        "carrousel": true
+      }
+    ],
+    "apercu": {
+      "url": "https://nic01asfr.github.io/Widgets-Grist/grist_forms/demo/?cas=consultation",
+      "mention": "L’aperçu est la démonstration elle-même : six formulaires à remplir, sans document Grist derrière. Les cartes se chargent vraiment, le dessin produit vraiment une image — seul l’envoi est simulé."
+    },
+    "demonstration": {
+      "titre": "Six formulaires, à remplir pour de vrai",
+      "texte": "Une consultation du public avec ses échelles et son classement sur carte, un relevé de terrain tel qu’il se remplit sur un téléphone, un constat qu’on annote et qu’on signe, une inscription en trois questions, un signalement dont l’adresse officielle désigne la commune, un défaut sur un équipement désigné par le code scanné. Rien n’est enregistré : il n’y a pas de document derrière.",
+      "url": "https://nic01asfr.github.io/Widgets-Grist/grist_forms/demo/",
+      "image": "apercu.jpeg",
+      "alt": "La démonstration : plusieurs cas au choix, et le formulaire à côté",
+      "libelle": "Ouvrir la démonstration",
+      "mention": "Les cartes viennent des fonds IGN, le dessin produit un vrai PNG. Le bouton d’envoi affiche ce qui serait écrit dans la table."
+    }
+  },
+  "journal": [
+    {
+      "version": "v1.8.0",
+      "texte": "Quatre saisies pour le terrain : une photo prise sur place, un enregistrement sonore, une dictée vocale et la lecture d'un code. Dans un document Grist, rien ne change pour qui remplit : un widget Grist n'a accès ni au micro ni à la position, alors chaque saisie s'affiche comme un champ ordinaire (choisir un fichier image ou sonore, une zone de texte, un champ où taper le code), jamais comme une erreur. Aucun service d'intelligence artificielle n'est appelé depuis Grist. Une application qui sait faire mieux le déclare par un contrat, « hote-capacites-0.1 » : le formulaire utilise alors le micro ou la position, la dictée s'ajoute au texte sans jamais l'écraser, et l'avertissement dit à quel service part le son. Le service, l'adresse et la clé restent le choix de la personne et n'entrent jamais dans la définition du formulaire. Un choix peut aussi s'afficher avec un libellé différent de la valeur enregistrée. Une commande de plus pour les agents, « forms_besoins_hote », dit ce qu'un formulaire demande à son application. Les formulaires existants sont lus et rendus exactement comme avant."
+    },
+    {
+      "version": "v1.7.1",
+      "texte": "Les outils proposés aux agents suivent la forme actuelle de WebMCP. La page « Pour un agent » les enregistre par `document.modelContext`, la forme que décrit la documentation de Chrome, et garde l'ancienne forme en repli : un navigateur qui expose l'une ou l'autre reçoit les douze commandes de calcul, rendues en texte, toutes marquées sans conséquence puisqu'aucune n'écrit dans un document. Rien ne change pour qui lit la page ou appelle les commandes à la main."
+    },
+    {
+      "version": "v1.7.0",
+      "texte": "Form Builder se laisse décrire et piloter par un agent. Une page « Pour un agent » dit ce que le widget sait faire, commande par commande, avec son entrée et sa sortie, et ce qu'il ne couvre pas encore. La même description sert un fichier pour les moteurs de recherche et les assistants (llms.txt), un skill prêt à l'emploi, une ligne de commande, un serveur MCP et, sur la page, des outils WebMCP que les navigateurs compatibles proposent aux agents. Douze commandes de calcul, qui n'écrivent jamais dans un document : déduire un formulaire des colonnes d'une table, le vérifier, éprouver un format, calculer le plan de création d'une table ou d'une page, relire des réponses. Aucun navigateur grand public n'expose encore WebMCP : la page reste lisible sans, et ces commandes restent appelables à la main. Les commandes précisent aussi mieux ce qu'elles font : un plan dit qu'il ne lit aucun document, et un formulaire conforme au contrat mais sans liste de choix est signalé avant d'échouer."
+    },
+    {
+      "version": "v1.6.1",
+      "texte": "Une page hors de Grist qui contourne le formulaire ne peut plus faire passer une note hors échelle pour une réponse en règle. Sur une échelle de 1 à 5, un 9, ou l’absence de réponse que Grist écrit alors 0, est maintenant marqué non conforme dans la colonne « Conforme ». Pour un document déjà préparé, il suffit de relancer « Préparer la table » pour mettre à jour la formule."
+    },
+    {
+      "version": "v1.6.0",
+      "texte": "Un formulaire s’habille du thème de Grist, et un document reçoit son thème d’un geste. Dans Grist, un formulaire qui choisit « Celle du document, sinon celle de Grist » prend le thème actif du document ; s’il n’y en a pas, il prend celui de la personne — clair ou sombre, avec la couleur des boutons de l’instance — et le suit quand elle en change, sans recharger. C’est un choix : les formulaires déjà composés ne changent pas, et seuls les formulaires neufs le prennent par défaut. Le compositeur s’habille de la même façon, et l’on peut y essayer un fichier de thème (ThemeDef) le temps d’une session. Une page « Design system » saisit l’identité d’une organisation — nom, couleurs, mode sombre, jusqu’aux formes et aux espacements — vérifie que le texte reste lisible, et montre un vrai formulaire habillé en direct. Un bouton « Appliquer ce thème au document » l’inscrit dans le document : la page dit d’abord ce qui va changer, ne crée la table du thème qu’après une confirmation qui le dit, refuse un thème illisible sans rien écrire, et « Retirer » le désactive sans rien supprimer. Dans le moteur, trois ajouts facultatifs : le groupe répétable (une liste de lignes rangée dans une seule colonne), la question de couleur, et le motif de saisie qui contraint une réponse. Les formulaires déjà publiés ne changent pas : ils ne se mettent à jour qu’à la prochaine remise en ligne."
+    },
+    {
+      "version": "v1.5.3",
+      "texte": "Un formulaire plus clair de bout en bout, relu par un audit d’usage indépendant. À la fin, un écran dit que la réponse est enregistrée, à quelle date et à quelle heure, et propose d’en remplir une autre. Une réponse commencée survit au rechargement de la page, dans l’onglet seulement : rien ne quitte l’appareil, et rien n’est gardé pour les fichiers. Sur la carte, le texte du point (« POINT (…) ») n’est plus montré au public, qui lit « Lieu retenu » ; les coordonnées à la main restent disponibles, repliées. Le compositeur parle à ceux qui composent : les types de saisie portent des noms de métier, une condition se lit comme une phrase (« La question s’affiche si… »), « Mettre en ligne » tient en trois cartes simples, et le canevas suit ce qu’on tape. Reprises de relecture : accessibilité du parcours (étapes, matrices nommées pour un lecteur d’écran, un seul anneau de focus sur une carte de choix), sécurité (injections et déni de service écartés), fiabilité (une condition « non » n’est plus récrite en « et » par l’éditeur, une réponse faite d’espaces ne compte pas comme remplie, une date-heure avec fuseau ne bloque plus l’enregistrement). Les formulaires déjà publiés ne changent pas : ils ne se mettent à jour qu’à la prochaine remise en ligne."
+    },
+    {
+      "version": "v1.5.2",
+      "texte": "La personne qui vient d’envoyer sait où en est sa réponse : le formulaire relit sa propre ligne et dit « retenue », « sur liste d’attente » ou « une réponse existe déjà pour cette personne » (c’est le cas de qui se réinscrit pour changer son choix). Les trois phrases se règlent dans le compositeur ; sans la colonne « Place », rien n’est affiché. Deux réglages ne suivaient pas un changement fait après la première mise en ligne et le suivent désormais : la formule de « Place » est recalculée quand un maximum change (une formule retouchée à la main n’est pas touchée), et un bouton « Mettre à jour les règles » change en place la liste des colonnes lisibles par les participants, sans retirer aucune règle, donc sans jamais laisser le document sans protection. Corrigé : un maximum par choix ajouté après la pose des règles faisait afficher des places restantes fausses à qui n’a pas de compte."
+    },
+    {
+      "version": "v1.5.1",
+      "texte": "Une question peut attendre une réponse précédente : le compositeur propose « est renseigné » et « n’est pas renseigné » pour tous les types de réponse, sans valeur à saisir. C’est ce qui permet de ne montrer le groupe qu’une fois le département choisi ; « différent de (vide) » laissait la question visible tant que rien n’était répondu."
+    },
+    {
+      "version": "v1.5.0",
+      "texte": "Une inscription à des places limitées se compose de bout en bout. Le formulaire annonce les places qui restent, ferme ce qui est plein et le dit ; la table tranche par ordre d’arrivée (« Confirmé », « Liste d’attente ») et une seule réponse par personne est retenue, les suivantes étant marquées « Doublon ». Le maximum se règle dans la question elle-même, avec ses vrais choix, pour des places, des créneaux, des portions ou des salles. Qui répond se pose d’un geste : nom, prénom et courriel, seuls ou en groupe ; un nom se corrige sans jamais se refuser, et « McDonald » n’est pas touché. L’étape « Mettre en ligne » règle qui voit les réponses : les participants ajoutent sans rien lire, sans rien changer ni supprimer ; pour un document partagé avec le public, tout le reste du document est caché d’office. Mesuré sur un document d’essai : un visiteur sans compte ajoute une réponse, ne lit qu’une colonne sans nom ni courriel, et ne peut ni modifier, ni supprimer, ni toucher à la structure. Côté compositeur : un clic sur une question l’ouvre, un redessin ne déplace plus la fenêtre, et la mise en page remplit la hauteur du widget. Corrigé : une question sans colonne ne fait plus refuser toute la ligne, et la colonne « Place » n’est plus recréée à chaque enregistrement."
+    },
+    {
+      "version": "v1.4.0",
+      "texte": "Un formulaire s’habille des couleurs de la page qui l’accueille : l’hôte pose un thème de 26 variables, sans thème rien ne change, et le contraste forcé ou renforcé demandé par la personne passe avant. Il se monte aussi dans une page qui n’est pas un widget Grist, et les conditions suivent désormais une grammaire commune, fermée : un opérateur inconnu est une faute, jamais « vrai ». La réponse peut noter la précision du GPS et le courriel de la personne connue de l’hôte ; le compositeur règle ces colonnes, propose tous les types de réponse et le clavier du téléphone, et aucun texte ne descend sous 14 px. Corrigé : une saisie suivie d’un envoi immédiat laissait le formulaire remplacer la confirmation, alors que la réponse était partie."
+    },
+    {
+      "version": "v1.3.0",
+      "texte": "Un formulaire peut être servi hors de Grist et écrire dans votre document par la clé d’un formulaire natif : l’étape « Mettre en ligne » prépare la table (colonnes de tri « Conforme » et « Motifs », table de traitement privée pour le statut et les notes), puis génère une page autonome. Ce mode ne protège rien — toute personne qui a la page peut envoyer — et ne sait pas envoyer de pièces jointes ; l’étape le dit. Autour de lui : une question peut recevoir sa valeur de l’adresse de la page (un code scanné désigne un équipement), exiger un format (IBAN, SIREN, SIRET, code postal, code INSEE, courriel, téléphone — la même règle en JavaScript et en Python), et un lieu posé sur la carte complète l’adresse, la commune, le bâtiment et l’altitude depuis les services publics. Un sixième cas de la démonstration montre l’ensemble. Côté saisies : des bornes appliquées dans le navigateur (elles ne l’étaient que dans Grist), un curseur qui n’écrit rien tant qu’on n’y a pas touché, un compteur, des étiquettes libres, des pastilles colorées, une heure seule, une fin qui ne peut pas précéder son début, et des valeurs de départ (la date du jour, maintenant, la dernière saisie). Le contrat d’une saisie est gardé par un essai : le schéma déclare tous les widgets et toutes les options que le moteur lit, et une question « Dessin » ou « Signature » se relit enfin comme telle dans le compositeur."
+    },
+    {
+      "version": "v1.2.2",
+      "texte": "Le champ d’adresse se choisit désormais aussi avec un lecteur d’écran et à l’activation d’une option : le choix d’une proposition se prenait au seul appui de la souris, qu’un lecteur d’écran n’émet pas. Il se prend maintenant au clic, une seule fois, et l’appui de la souris garde seulement le focus dans le champ."
+    },
+    {
+      "version": "v1.2.1",
+      "texte": "Un cinquième cas dans la démonstration : le signalement d’un problème sur l’espace public. L’adresse se choisit dans la liste officielle, et son code INSEE et ses coordonnées partent avec la réponse : dans la table, une formule peut alors retrouver la commune et le service compétent, sans que la personne ait un compte ni connaisse la structure. Une note d’étude (docs/ENVOI-EXTERNE.md) rapporte ce qui a été mesuré sur un vrai document Grist pour un formulaire servi hors de Grist : ce que permet la clé d’un formulaire natif, et ce qu’elle interdit."
+    },
+    {
+      "version": "v1.2.0",
+      "texte": "Un champ d’adresse : la personne tape, valide, et choisit dans la liste de la Base adresse nationale. L’adresse complète s’écrit dans la colonne de la question, et le code postal, la commune, le code INSEE et les coordonnées dans des colonnes annexes que vous nommez — seulement pour une adresse réellement choisie. La recherche part à la validation par défaut, et une mention le dit sous le champ. Autres corrections : les conditions des quatre formulaires de démonstration n’agissaient pas (elles étaient écrites dans une forme que le moteur ignorait), et le mode « créer le schéma » crée maintenant les colonnes que le moteur écrit vraiment (rangs d’un classement, précision d’un « Autre », annexes d’une adresse)."
+    },
+    {
+      "version": "v1.1.0",
+      "texte": "Un questionnaire ne commence plus par sa première question : une page d'accueil annonce qui publie, pourquoi et pour combien de temps, et un bandeau reste à l'écran du début à la fin. N'importe quelle question peut porter une illustration — une image, une carte à repères, ou une page entière intégrée. Un lieu se saisit sur une carte : point au doigt, trajet et contour au tracé. Un canevas permet d'annoter une photo, de croquer ou de signer, et part en pièce jointe avec son fond. Quatre saisies qui manquaient aux enquêtes réelles sont là : oui/non en deux mots, « Autre : … » dans sa propre colonne, cases plafonnées, classement en grille. Enfin une synthèse relit les réponses avec la définition qui les a produites — ce qui est demandé, ce qui va bien, ce qui est préféré, l'effectif toujours écrit à côté du pourcentage."
+    },
+    {
+      "version": "v1.0.0",
+      "texte": "Composer un formulaire branché sur les colonnes d'une table, le prévisualiser, le mettre en ligne sur une page du document. Étapes, conditions par champ et par section, chemins selon les réponses, reconnaissance de la personne connectée et réserve de questions par audience."
+    }
+  ],
+  "peau": {
+    "clair": {
+      "papier": "#F6F6F6",
+      "surface": "#FFFFFF",
+      "encre": "#161616",
+      "plume": "#666666",
+      "filet": "#DDDDDD"
+    },
+    "display": "Marianne, \"Segoe UI\", system-ui, sans-serif"
+  },
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/formseeder-generateur-de-formulaire-multi-etapes-a-conditions/1591",
+    "titre": "FormSeeder — le fil d'origine du projet, sous son premier nom",
+    "postId": 3261
+  }
+}

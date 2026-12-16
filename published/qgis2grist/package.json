@@ -1,0 +1,27 @@
+{
+  "name": "qgis2grist",
+  "version": "2.1.0",
+  "description": "Importateur QGIS → Grist : schéma typé, Scene Manifest V0.2, carte MapLibre (v2), pack terrain",
+  "authors": [
+    {
+      "name": "nic01asfr",
+      "url": "https://github.com/nic01asfr"
+    }
+  ],
+  "grist": [
+    {
+      "widgetId": "qgis2grist",
+      "name": "QGIS → Grist Importer",
+      "url": "",
+      "accessLevel": "full",
+      "description": "v1 Leaflet — importez qgis2web / QGZ / QField / GPKG dans Grist (schéma auto)"
+    },
+    {
+      "widgetId": "qgis2grist-v2",
+      "name": "QGIS → Grist Importer v2",
+      "url": "v2/",
+      "accessLevel": "full",
+      "description": "v2 MapLibre + Scene Manifest + contrôles + pack terrain (interop Atlas)"
+    }
+  ]
+}

@@ -1,0 +1,1268 @@
+{
+  "nom": "Atlas",
+  "pitch": "Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.",
+  "couleur": "#3E5DE7",
+  "tags": [
+    "Cartographie",
+    "Édition",
+    "3D",
+    "Terrain",
+    "Récit",
+    "Trajet",
+    "Éclairage",
+    "Relevés"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas",
+  "points": [],
+  "journal": [
+    {
+      "version": "v1.46.0",
+      "texte": "Atlas s’ouvre plus vite : la page n’attend plus les formulaires, l’import et l’export de fichiers ni la 3D tant qu’on n’en a pas besoin (premier affichage de la page autonome de 660 à 204 ms en local). La nuit, l’ombre des bâtiments sur les façades éclairées par les lampadaires peut être activée en option. Pour les applications qui intègrent la carte : un avertissement dit maintenant qu’une couche de tuiles ou de service (xyz, WMS…) reste vide dans la carte nue, et le contrat précise la durée d’un déplacement animé. Le composant carte BI, le contrat 0.8 et le client d’hôte ne changent pas."
+    },
+    {
+      "version": "v1.45.0",
+      "texte": "Atlas démarre sans clignotement et aux couleurs de l’instance Grist DINUM. Plus de logo qui apparaît puis disparaît : sans réglage, ni logo ni nom, le nom du projet seul. Dans un document Grist, le thème du document ou de l’instance est lu avant la scène et les couches, au lieu d’arriver après et de tout recolorer. L’apparence d’origine, sans thème d’hôte, est celle de l’instance (bleu, polices de l’instance) au lieu de la palette crème et terre cuite, qui reste disponible avec ?theme=atlas. Le texte secondaire et les liens de l’écran d’accueil sont plus lisibles. Le composant carte BI et le contrat 0.8 ne changent pas."
+    },
+    {
+      "version": "v1.44.0",
+      "texte": "Pour les applications qui intègrent la carte d’Atlas : elles peuvent maintenant lire une grille d’altitudes du relief affiché, lire les étapes du récit et en jouer une (et savoir quand la personne change d’étape), et obtenir une image de la carte avec les mentions de ses sources, pour une figure papier. Le composant dit aussi plus vite et plus clairement pourquoi la carte ne démarre pas, et attend plus longtemps sur une connexion lente. Rien ne change pour les applications existantes. L’application Android reste une version de test, non signée."
+    },
+    {
+      "version": "v1.43.0",
+      "texte": "Pour les applications qui intègrent la carte d’Atlas : un paquet « carte seule », léger et fonctionnant sous une politique de sécurité de contenu stricte, avec un outil qui vérifie la copie. Les étiquettes de la carte ne dépendent plus d’un serveur extérieur (les polices sont embarquées), et si un texte demande des caractères qu’elles n’ont pas, la carte l’affiche sans étiquettes et le dit, au lieu de faire disparaître les points."
+    },
+    {
+      "version": "v1.42.2",
+      "texte": "Dans l’application Android, les recherches d’adresse et l’import depuis OpenStreetMap étaient refusés (erreur 406) : Atlas se présente mieux au service, et si celui-ci le refuse encore, la requête repart par le moteur web de la page. Une requête refusée parce que le service est surchargé est reprise d’elle-même, avec un message clair."
+    },
+    {
+      "version": "v1.42.1",
+      "texte": "Les flèches précédent et suivant, la croix de fermeture et les boutons de lecture de la barre de sélection et du récit sont de vraies icônes, plus des caractères qui s’affichaient en emoji sur certains appareils."
+    },
+    {
+      "version": "v1.42.0",
+      "texte": "Atlas suit mieux le thème de l’instance Grist qui l’héberge : il reprend son fond, son texte et sa couleur d’action, en clair comme en sombre, et suit le passage de l’un à l’autre sans recharger. Les couleurs forcées et le contraste élevé de la personne passent avant tout thème, et ce qui est posé reste lisible. Pour les applications qui intègrent la carte, le soleil de la scène est réglable (date, heure, ombres portées) et lisible, et l’export 3D en tient compte."
+    },
+    {
+      "version": "v1.41.0",
+      "texte": "La scène 3D exportée peut maintenant avoir du relief : un terrain en grille aux altitudes réelles, la carte drapée dessus, une tranche de maquette, les objets et le bâti posés sur la pente. Le bâti qui débordait est coupé à l’emprise, le fond de carte détaillé s’écrit plus léger (JPEG) et son attribution porte sa licence."
+    },
+    {
+      "version": "v1.40.0",
+      "texte": "La scène 3D exportée peut maintenant avoir un sol : un aplat aux couleurs du thème, une dalle de maquette, ou le fond de carte rendu à plat, pour que le bâti ne flotte plus sur une table. Les luminaires du catalogue sont exportés avec leurs licences."
+    },
+    {
+      "version": "v1.39.1",
+      "texte": "Correctif : l’export de la scène 3D en GLB échouait sur le site publié (un fichier de l’exporteur manquait). Il fonctionne, et un contrôle empêche que cela se reproduise."
+    },
+    {
+      "version": "v1.39.0",
+      "texte": "La scène 3D d’Atlas sort en un seul fichier GLB : les objets, les surfaces extrudées (avec leurs cours) et, au choix, le bâti du fond, posés comme à l’écran, en mètres, avec leurs licences. De quoi les voir en réalité augmentée, les imprimer sous forme de QR ou les ouvrir dans n’importe quel lecteur 3D."
+    },
+    {
+      "version": "v1.38.0",
+      "texte": "Atlas s’ouvre propre : dans Grist, la première image a déjà les couleurs du thème, le fond de carte assorti et la vue où vous l’aviez laissé, sans enchaînement visible ni écran de chargement. Les textes provisoires (nom du projet, légende vide) n’apparaissent qu’avec les données."
+    },
+    {
+      "version": "v1.37.0",
+      "texte": "Atlas prend les couleurs de l’endroit où il s’ouvre : le thème du document, sinon celui de l’instance Grist (couleurs, police, thème sombre), avec un fond de carte assorti. Le logo se réduit à un glyphe neutre qui suit ces couleurs, et l’italique disparaît de l’interface. La carte d’un site qui embarque Atlas ne change pas."
+    },
+    {
+      "version": "v1.36.0",
+      "texte": "Une page qui redessine ou extrude la figure (vue éclatée, aperçu en réalité augmentée) peut lire les géométries d’une couche : surfaces, lignes et points, avec leurs propriétés, leur visuel et leur légende. Une graine de thème du document s’écrit en six chiffres hexadécimaux, #RRGGBB."
+    },
+    {
+      "version": "v1.35.0",
+      "texte": "Une ligne choisie dans Grist amène la carte sur son objet. Les maquettes 3D de pix2hdr, dont les textures sont compressées, s’affichent, y compris quand leur serveur demande un identifiant (saisi dans la page, jamais enregistré). Une page qui garde la carte à plat peut lire la vue, les bâtiments visibles et la position d’un clic, et verrouiller la vue plane."
+    },
+    {
+      "version": "v1.34.0",
+      "texte": "Les objets 3D d’un catalogue peuvent être reconnus par leur nom scientifique (un platane, quelle que soit la graphie), garder l’orientation mesurée d’un panneau au lieu d’être tournés au hasard, et un catalogue plus récent qu’Atlas est refusé avec un message clair."
+    },
+    {
+      "version": "v1.33.0",
+      "texte": "Une couche de la carte peut maintenant être déclarée non cliquable, pour qu’elle ne vole plus le clic aux objets qu’elle recouvre, et les lignes peuvent être tracées en pointillés."
+    },
+    {
+      "version": "v1.32.3",
+      "texte": "Quand Atlas complet est piloté par une page hôte, on ne voit plus défiler l’application de base, la carte par défaut puis la carte voulue : un écran neutre attend la scène de l’hôte, puis la carte apparaît telle qu’elle a été configurée."
+    },
+    {
+      "version": "v1.32.2",
+      "texte": "L’aiguille du nord de la boussole prend la couleur principale du thème et ne touche plus la lettre N ; et une page hôte ne voit plus qu’une seule légende, celle de la carte."
+    },
+    {
+      "version": "v1.32.1",
+      "texte": "Une page « Choisir comment utiliser Atlas » dit les manières de s’en servir, la forme de scène à envoyer, comment suivre ou figer une version, et ce qu’Atlas ne promet pas. Et chaque version a maintenant son paquet web figé, téléchargeable avec ses empreintes."
+    },
+    {
+      "version": "v1.32.0",
+      "texte": "L’interface d’Atlas n’emploie plus d’emoji : des icônes à trait, cohérentes entre elles, qui suivent les couleurs du thème. Et la marque de l’en-tête se règle : le logo seul, ou seulement le nom du projet, par un paramètre de l’adresse."
+    },
+    {
+      "version": "v1.31.0",
+      "texte": "Un document Grist peut maintenant porter son identité visuelle (couleurs, police) dans une table dédiée : Atlas la lit tout seul et s’habille de la même façon dans le widget, dans la carte nue et dans l’application complète, sans jamais modifier le document."
+    },
+    {
+      "version": "v1.30.0",
+      "texte": "La carte nue peut maintenant afficher le relief, le bâti en volume, le ciel et la lumière du soleil à une heure choisie, déclarés dans la description de la scène, sans télécharger l’application complète."
+    },
+    {
+      "version": "v1.29.1",
+      "texte": "L’application complète d’Atlas redémarre : la version 1.29.0 l’avait rendue illisible, le correctif est en ligne. Et quand une page hôte donne ses couleurs à la carte, l’interface de l’application complète les prend aussi, pour qu’on ne voie plus de différence entre la carte nue, le composant et l’application."
+    },
+    {
+      "version": "v1.29.0",
+      "texte": "La carte nue sait élever des surfaces selon une hauteur et écrire le nom des points sous leur marque. Un récit retrouve de nouveau les couches d’une scène, et un démarrage lent n’est plus signalé comme une panne."
+    },
+    {
+      "version": "v1.28.4",
+      "texte": "Les applications qui pilotent la carte peuvent vérifier leur description de scène avant de l’envoyer : une erreur de style, de champ ou de contrôle est dite au lieu de se traduire par une légende vide. L’état initial des filtres se déclare dans la description de la scène."
+    },
+    {
+      "version": "v1.28.3",
+      "texte": "Les repères ne disparaissent plus quand une police du fond de plan est indisponible : les marqueurs sans valeur affichent un tiret simple, qui n’oblige pas la carte à charger une plage de police supplémentaire."
+    },
+    {
+      "version": "v1.28.2",
+      "texte": "La carte ne passe plus hors ligne à tort : une police de caractères du fond qui répond en erreur (constaté sur le plan IGN) la faisait basculer sur le fond uni alors que le réseau était sain. Quand un repli automatique a lieu, la carte dit désormais ce qui l’a déclenché."
+    },
+    {
+      "version": "v1.28.1",
+      "texte": "Un atelier de style pour mettre Atlas aux couleurs de son site : on règle la charte, la carte suit en direct et le code à copier se met à jour. Et l’application « Rennes en direct » dit clairement quand un portail de données atteint son quota du jour, au lieu de prétendre que la connexion est perdue."
+    },
+    {
+      "version": "vitrine",
+      "texte": "Une carte de chaleur dans le temps : un orage simulé traverse la région de Rennes en six heures, la page lance la lecture ou la met en pause et la carte suit. C’est un prototype du composant, sur des données inventées ; la démonstration s’ouvre depuis la page."
+    },
+    {
+      "version": "v1.26.1",
+      "texte": "Une bulle déclarée sur une carte de communes ou de départements s’ouvre enfin quand on en choisit une, comme sur n’importe quelle autre couche."
+    },
+    {
+      "version": "v1.26.0",
+      "texte": "La carte peut maintenant afficher sa propre légende et son curseur de temps, aux couleurs de l’application qui l’embarque, sans que celle-ci écrive le moindre code d’interface. La bulle d’un objet montre aussi son historique : les dernières lignes d’une table liée (par exemple les cotations d’un bâtiment), mises à jour à chaud."
+    },
+    {
+      "version": "v1.25.0",
+      "texte": "Une page de démonstration montre comment une application embarque le canevas d’Atlas : envoyer une scène, recevoir les clics, afficher une maquette 3D. Les maquettes 3D s’affichent avec un éclairage plus juste, un objet surligné se voit aussi sur une surface ou une ligne, et une carte dans un cadre trop petit pour ses marges se cadre quand même."
+    },
+    {
+      "version": "v1.24.0",
+      "texte": "Atlas peut maintenant afficher une maquette 3D de ville servie comme un fond de carte : les dalles proches se chargent d’abord, d’abord en grossier puis en détail, sans jamais laisser de trou. Une application qui embarque Atlas sait maintenant aussi ce que la personne vise et clique sur ses couches. Et une application qui n’affiche que ses propres données peut demander une carte sans fond de plan, donc sans aucun appel à un service tiers."
+    },
+    {
+      "version": "v1.23.0",
+      "texte": "Une application qui embarque Atlas en entier peut maintenant lui envoyer une scène Atlas complète — relief, 3D, éclairage, couches d’objets — et la piloter : l’afficher, masquer une couche, cadrer dessus, la remplacer. Les adresses de données doivent être en https, et la carte seule reste le choix léger."
+    },
+    {
+      "version": "v1.22.0",
+      "texte": "Une application peut maintenant embarquer Atlas en entier — son interface, son relief et sa 3D — tout en le pilotant : elle lui envoie ses données, ses filtres et ses sélections, et reçoit les clics en retour, comme avec la carte seule. La carte seule reste le choix léger ; le mode complet est celui des applications qui veulent le canevas d’Atlas chez elles."
+    },
+    {
+      "version": "v1.21.1",
+      "texte": "Les marqueurs d’état gagnent une légende qui compte chaque état, signalent une couleur illisible au lieu d’afficher un marqueur noir, et le fond uni suit désormais le thème sombre d’une application."
+    },
+    {
+      "version": "v1.21.0",
+      "texte": "La carte intégrée dans une application démarre avec trois fois moins de données à télécharger : elle ne charge plus l’application complète, seulement la carte et son composant. Les adresses existantes continuent de fonctionner sans rien changer chez les applications qui l’embarquent."
+    },
+    {
+      "version": "v1.20.0",
+      "texte": "Une carte intégrée dans une page peut maintenant prendre les couleurs et le style de cette page : l’application hôte n’a rien à configurer d’autre qu’une couleur de marque, et la carte, sa légende et ses bulles s’y accordent, y compris quand la page passe en mode sombre. Les contrastes insuffisants sont signalés plutôt que masqués."
+    },
+    {
+      "version": "v1.19.0",
+      "texte": "Une carte intégrée dans une application peut afficher la bulle d’un objet — titre, quelques champs, boutons d’action — à l’aspect de l’organisation, et renvoyer chaque clic à l’application, qui décide de la suite. Elle sait aussi laisser de la place à un panneau latéral de l’application. Les couleurs par défaut des catégories sont plus lisibles (les quatre premières tiennent le contraste minimal), les icônes manquantes du fond de plan ne remplissent plus la console, et les tests s’exécutent plus vite."
+    },
+    {
+      "version": "v1.18.0",
+      "texte": "Une carte tient en une ligne : on donne un fichier de données géographiques et la carte déduit le reste — le type d’objets, leurs identifiants, une clé, des couleurs par catégorie prises dans la charte graphique de l’application, un filtre — et dit ce qu’elle a décidé. Un manifeste écrit à la main garde toujours la priorité."
+    },
+    {
+      "version": "v1.17.0",
+      "texte": "Une carte Atlas s’intègre dans une page web en une seule balise, sans écrire de code : on indique le fichier de la scène, la charte graphique et le fond de plan, ou on les place directement dans la page, et la carte se monte et se met à jour d’elle-même. Atlas sait aussi se décrire — ses commandes, ses événements, ses limites, des exemples et un guide de dix lignes — pour qu’une personne ou un assistant l’intègre sans lire le code."
+    },
+    {
+      "version": "v1.16.9",
+      "texte": "Une application qui intègre la carte peut plafonner la finesse du dessin sur les écrans à très haute résolution pour qu’elle reste fluide sur téléphone, et la carte prévient quand une seule couche dépasse 50 000 objets, avec le conseil de les regrouper. Le journal du contrat et l’inventaire des dépendances sont publiés pour les équipes qui intègrent ou auditent Atlas."
+    },
+    {
+      "version": "v1.16.8",
+      "texte": "Atlas ne dépend plus d’aucun site externe pour démarrer : la carte, le soleil, la 3D et les polices sont embarquées, ce qui le rend plus rapide, utilisable derrière un pare-feu et sans pistage tiers. Les filtres des contrôles sont près de quarante fois plus rapides sur de grandes couches, et une donnée mal formée passée à la carte est signalée en clair (coordonnées hors plage, entités sans géométrie, identifiants en double) au lieu d’un message technique ou d’une carte vide."
+    },
+    {
+      "version": "v1.16.7",
+      "texte": "La carte intégrée dans une application se charge plus vite (près d’un mégaoctet en moins à télécharger) et, quand elle ne peut pas démarrer, elle dit pourquoi — une dépendance bloquée, un réseau trop lent — au lieu de rester sur un écran de chargement sans fin. L’application qui l’héberge en est aussi prévenue."
+    },
+    {
+      "version": "v1.16.6",
+      "texte": "En mode « modèles 3D seulement », les véhicules rapetissent comme le reste de la carte quand on dézoome, au lieu de sembler grossir ; ils ne sont agrandis que lorsqu’ils deviendraient trop petits pour être vus."
+    },
+    {
+      "version": "v1.16.5",
+      "texte": "Les phares et les feux des véhicules de nuit sont plus discrets : leurs halos gardent la taille du véhicule au lieu de former de grosses taches blanches qui le masquaient, et le faisceau sur la chaussée est plus fin."
+    },
+    {
+      "version": "v1.16.4",
+      "texte": "Le trafic simulé se montre comme on le veut : des points de loin et des voitures en 3D de près, des modèles 3D seulement (sans aucun point, grossis de loin pour rester visibles), ou de simples points. Le choix se change en cours de route. De nuit, les véhicules en 3D allument leurs phares (avec leur faisceau sur la chaussée) et leurs feux rouges, au rythme du soleil de la scène : ils s’allument au coucher et s’éteignent au lever, comme les lampadaires."
+    },
+    {
+      "version": "v1.16.3",
+      "texte": "Le trafic simulé devient fluide et lisible : les véhicules glissent d’un point à l’autre au lieu de sauter cinq fois par seconde, apparaissent et s’effacent en fondu, et de près (à partir de l’échelle de la rue) ce sont de vraies voitures et de vrais bus en 3D, orientés dans le sens de la marche. De loin, de simples points ; plus loin encore, rien — et seuls les véhicules à l’écran sont dessinés. Un réglage permet de garder les points si la machine est modeste."
+    },
+    {
+      "version": "v1.16.2",
+      "texte": "Le trafic simulé ne fige plus la carte sur un grand réseau : le calcul des croisements de trajectoires, qui prenait plusieurs secondes sur un quartier entier, prend une fraction de seconde ; un tronçon dégénéré ne fait plus échouer le moteur à chaque image, et si le moteur échoue, le trafic s’arrête en le disant au lieu de saturer la page. À l’ouverture d’un projet, une erreur de restauration du bâti 3D du fond de carte ne l’interrompt plus."
+    },
+    {
+      "version": "v1.16.1",
+      "texte": "Les routes importées de l’IGN se distinguent par type de voie : routes, routes à accès restreint (allées d’un parc, voies privées), chemins, sentiers, escaliers, pistes cyclables, voies ferrées — une couleur chacun dans la légende, au lieu d’un seul bleu pour tout. Le trafic simulé ne roule plus que sur les routes ouvertes à la circulation : les allées de parc, les sentiers, les escaliers et les pistes cyclables restent vides, et Atlas dit ce qu’il a écarté. Il se règle (couche, densité, routes à accès restreint) et s’anime dans « Vue & rendu »."
+    },
+    {
+      "version": "v1.16.0",
+      "texte": "Les routes importées de l’IGN ou d’OpenStreetMap peuvent s’animer : une entrée de la palette, « Animer le trafic (simulé) », fait rouler des voitures et des poids lourds qui suivent les sens uniques, s’arrêtent dans les files et passent les carrefours et les giratoires. C’est une maquette de trafic, pas une mesure : la densité, les destinations et les feux sont des hypothèses, et Atlas le dit."
+    },
+    {
+      "version": "v1.15.0",
+      "texte": "Un bouton IGN, à côté d’OSM dans le panneau Couches, importe les données de l’IGN de la zone visible : routes (avec leur sens de circulation et leur nombre de voies), bâtiments extrudés par leur hauteur, cours d’eau, plans d’eau, végétation, voies ferrées, repères routiers, équipements, communes et départements. L’import annonce d’abord combien d’objets il va lire, avance page par page, s’annule et se reprend là où il s’était arrêté ; la couche arrive avec sa provenance, sa licence et la mention de source sur la carte. Les routes importées servent tout de suite aux itinéraires qui respectent les sens uniques."
+    },
+    {
+      "version": "v1.14.2",
+      "texte": "Les routes importées d’OpenStreetMap portent leurs sens uniques : un itinéraire tracé dessus ne remonte plus une rue à sens unique, ni un rond-point à contresens (le sens de la BD TOPO de l’IGN passe avant celui d’OpenStreetMap quand les deux existent). Pour les applications qui affichent la carte : la sortie du pointeur est annoncée, « automatique » rend la main à la détection du réseau au lieu de garder un hors ligne forcé, et la mention de source donnée par l’application s’affiche en bas de la carte."
+    },
+    {
+      "version": "v1.14.1",
+      "texte": "Quand une application affiche la carte d’Atlas, la carte n’apparaît plus avec le fond par défaut avant d’être configurée : un écran neutre « Chargement de la carte… » reste en place jusqu’à ce que l’application ait posé sa scène, puis laisse la place à la carte telle qu’elle l’a voulue. L’application peut aussi demander dès l’ouverture un fond et une charte de couleurs (plan, photographie aérienne, contraste élevé), ou se passer de l’écran d’attente."
+    },
+    {
+      "version": "v1.14.0",
+      "texte": "Quand les tronçons portent leur sens de circulation, comme ceux de la BD TOPO de l’IGN ou d’OpenStreetMap, un itinéraire suit le sens des rues : le chemin proposé ne remonte plus une rue à sens unique, et une case « Respecter les sens de circulation », cochée par défaut, laisse décider quand on veut l’ignorer. Sur le terrain, une flèche autour du point bleu montre la direction dans laquelle on avance. Une application web de votre organisation peut aussi afficher la carte d’Atlas dans ses pages — un tableau de bord, un outil de suivi — et la piloter, sans que vos données quittent l’application. La carte reste utilisable quand le fond de plan est en panne."
+    },
+    {
+      "version": "v1.13.2",
+      "texte": "Ouvrir une scène reçue d’ailleurs — un lien, un catalogue partagé — est sans danger : un nom de couche, une étiquette ou une mention de source s’affichent toujours comme du texte et ne peuvent plus agir sur la page ni sur les clés gardées sur l’appareil."
+    },
+    {
+      "version": "v1.13.1",
+      "texte": "Le téléphone, sans barre de navigation. Une vue composée sur un grand écran se rejoue à la taille du petit : l’ouverture recule pour que les entités restent dans le cadre. Choisir un contexte replie le panneau, et l’objet touché avec sa bulle se centre dans ce qui reste visible. Les boutons de la carte sont tous ronds et de même taille, et la rangée de pastilles qui défile se fond avec un flou progressif sur son bord."
+    },
+    {
+      "version": "v1.13.0",
+      "texte": "Une pastille « Tournée » : elle démarre la tournée du contexte par l’objet le plus proche devant soi, affiche son avancement et sa longueur, et propose « Précédent », « Suivant » et « Arrêter ». La bulle d’objet a sa fermeture ronde et des flèches ‹ n / N › vers l’objet voisin, le long de la tournée ou de la liste. En Lecture, et pendant une tournée, un objet s’ouvre par sa bulle. Le panneau Contexte devient compact (consigne repliable, pictogramme et longueur des tournées). La légende se pose sur la ligne de l’attribution et cible aussi en Préparer ; la barre de sélection se compacte selon la largeur de la carte ; « Me localiser » n’apparaît que si la localisation est utilisable."
+    },
+    {
+      "version": "v1.12",
+      "texte": "Le module Formulaires est refondu : un champ ou un formulaire se crée depuis Atlas, un formulaire peut modifier l’objet ou ajouter une ligne, une géométrie se dessine pour chaque ligne ajoutée, la Fiche d’un objet se modifie, et « Date et heure » devient un type de champ. La pastille « Relevé » ne s’affiche plus quand il n’y a rien à relever ; la couche des lignes d’un formulaire naît colorée par son champ à choix ; les objets 3D se sélectionnent au toucher avec une zone de tolérance."
+    },
+    {
+      "version": "v1.11.0",
+      "texte": "Des scènes qui se retrouvent, des relevés qui se font sans réseau, des tournées qui se suivent. Contextes à tournée (ligne posée ou tracée sur un réseau de routes et de sentiers, objets choisis dans l’ordre du parcours, pastilles propres à chaque étape) ; liste des scènes avec rôle, miniature choisie par l’auteur et recherche ; scènes disponibles hors ligne, file d’envoi des relevés saisis sans réseau ; nouvelle scène dans un document Grist neuf ou sur l’appareil seul ; import GPX, KML et CSV ; export GeoJSON, CSV, KML, GPX, image ou projet ; panneau Couches compact, onglets regroupés, Lieu qui ouvre la carte sur les données ; regroupement de points, classes à seuils, contour selon un champ, ajout d’objet en Exploiter, « Moi » comme valeur de départ d’un formulaire ; étapes créées d’un coup le long d’un trajet ; enregistrement automatique de l’apparence avec annuler et rétablir. La page présente désormais Atlas fonction par fonction, avec un exemple qui les relie : l’éclairage public du Palais Longchamp et son effet sur la faune nocturne, sur des positions réelles et des comptages fictifs déclarés. La démonstration des Aygalades laisse la place à la scène de cet exemple."
+    },
+    {
+      "version": "v1.10.2",
+      "texte": "Les contrôles publiés se lisent en entier : un libellé de catégorie long passe à la ligne au lieu d’être coupé, la liste est plus haute, les curseurs d’une plage ne sont plus rognés, et les valeurs suivent l’ordre de la légende."
+    },
+    {
+      "version": "v1.10.1",
+      "texte": "Jouer un contexte ou une étape du récit ne retire plus les pastilles de contrôle que l’auteur a publiées : le filtre est levé, la pastille reste offerte."
+    },
+    {
+      "version": "v1.10.0",
+      "texte": "Des objets réalistes réglés comme une couche : un panneau « Spécifications » pour l’objet et pour la couche, des champs de la table qu’on lie aux réglages, la provenance de chaque valeur affichée, et « figer dans la table » sans jamais écraser une cellule remplie. L’éclairage s’allume selon le statut et le soleil, et la fiche, la légende et la bulle disent pourquoi un luminaire est éteint. Le placement et les réglages d’un objet ne se perdent plus quand la table n’a pas encore sa colonne : Atlas la crée au premier réglage, ou prévient qu’il n’en a pas le droit. Le relevé de terrain prend forme : formulaires natifs de Grist lus, une bulle d’objet composée par l’équipe, une liste pour choisir un objet et une recherche dans ses champs, l’apparence des catégories lue dans les tables de référence, la géométrie lue et écrite en WKT. Trois postures — Préparer, Exploiter, Lecture — sous un plafond fixé par le lien, droits appris table par table ; récit à clé stable, qui s’écrit sans effacer celui d’un autre ; contextes qu’on rejoue sans la séquence ; ouverture de la scène choisie par l’auteur. Les textes du document — étape, nom de couche, résultat de recherche de lieu — ne s’exécutent plus. Les grandes surfaces sont posées à plat sur le relief."
+    },
+    {
+      "version": "v1.9.1",
+      "texte": "Un catalogue d’objets réaliste livré avec Atlas, en commençant par l’éclairage public : dix luminaires reconnus d’après les fiches EclExt (mât avec crosse en six hauteurs de feu, applique, suspendu, projecteur, encastré), sous Licence Ouverte 2.0. Dans l’application, la barre du haut laisse la carte en lecture — menu, recherche et retour à l’édition passent sur la carte — et l’import OpenStreetMap comme la recherche de lieu refonctionnent : Atlas se présente désormais aux services."
+    },
+    {
+      "version": "v1.9.0",
+      "texte": "Dessiner dans la carte : créer une couche vide, puis des points, des lignes et des surfaces — une seule ligne écrite par objet, fiche comprise, et des créations en série. Modifier la forme d’un objet sommet par sommet, avec détection de conflit et retour à l’identique. Le récit peut s’ancrer sur un trajet que la lecture longe. La pastille Soleil couvre les vingt-quatre heures, et la nuit s’éclaire. Sur téléphone et sur tablette, la caméra vise ce que les feuilles laissent voir, et l’objet courant ressort des autres."
+    },
+    {
+      "version": "v1.7.1",
+      "texte": "Les contrôles suivent le type de chaque colonne Grist — dates, nombres, catégories, listes, recherche texte — et « sans valeur » devient un choix ; un formulaire se retire d’une couche et s’y remet. La démo des Aygalades passe sur la photographie aérienne et le relief LiDAR de l’IGN, avec sa canopée relevée dans le même LiDAR."
+    },
+    {
+      "version": "v1.7.0",
+      "texte": "La fiche d’un objet est un formulaire : la ligne de la table, avec ses champs, que la scène peut proposer hors édition pour le terrain. Le bas de la carte se range — légende, récit, attribution, chacun sa place — et `?navbar=false` retire la barre pour l’intégration en cadre."
+    },
+    {
+      "version": "vitrine",
+      "texte": "Contextes avec tournée et relevés choisis par contexte, « Choisir un objet » dans l’ordre de la ligne, enregistrement automatique avec annuler et rétablir. Décrit avant la version qui les livre : ces points ne sont en ligne qu’avec elle."
+    },
+    {
+      "version": "vitrine",
+      "texte": "Fiche alignée sur le runtime actuel : partage document (embed / singlePage), ACL Grist, et ouverture d’une scène publiée sans document (`?scene=`). L’aperçu restera enrichi d’exemples chargeables."
+    },
+    {
+      "version": "v1.2.0",
+      "texte": "Atlas sait où il tourne : dans un document il ne change pas, ouvert seul il explique et propose l’application, sur un téléphone les panneaux deviennent des feuilles qu’on écarte d’un geste. Enregistrer, charger et exporter deviennent accessibles en mobile, où ils manquaient."
+    },
+    {
+      "version": "v1.1.3",
+      "texte": "Placement 3D corrigé — le viewport de la scène ne suivait pas l’ouverture d’un panneau. Droits en lecture respectés à l’édition. Récit enregistré de façon atomique."
+    },
+    {
+      "version": "v1.1.2",
+      "texte": "Sept correctifs, dont le calage des volumes sur le relief : les surfaces extrudées se comptaient depuis le niveau de la mer, pas depuis le sol."
+    },
+    {
+      "version": "v1.1.1",
+      "texte": "Palette et méthode de graduation atteignent la carte ; le réglage du bâti ne masque plus les couches Atlas."
+    }
+  ],
+  "produit": {
+    "parcours": {
+      "eyebrow": "Composant web · Widget Grist · Application Android",
+      "cta": [
+        {
+          "libelle": "Voir un cas de bout en bout",
+          "ancre": "cas"
+        },
+        {
+          "libelle": "Mettre une carte dans mon site",
+          "ancre": "composant"
+        },
+        {
+          "libelle": "Ouvrir le widget",
+          "widget": true
+        }
+      ],
+      "statut": [
+        {
+          "niveau": "En service",
+          "texte": "dans Grist"
+        },
+        {
+          "niveau": "Application Android",
+          "texte": "en test"
+        },
+        {
+          "niveau": "Composant web",
+          "texte": "en développement actif"
+        },
+        {
+          "niveau": "Code libre",
+          "texte": "(MIT)"
+        }
+      ],
+      "comparaison": {
+        "titre": "Une carte web classique, ou Atlas ?",
+        "colonnes": [
+          "Une carte web classique",
+          "Avec Atlas"
+        ],
+        "lignes": [
+          [
+            "Un export à refaire à chaque changement",
+            "Rien à exporter : la carte suit le tableau"
+          ],
+          [
+            "Des droits d’accès à gérer à part",
+            "Les règles d’accès de Grist s’appliquent"
+          ],
+          [
+            "Des données copiées chez un tiers",
+            "Vos données restent chez vous"
+          ],
+          [
+            "Une carte figée",
+            "Couleurs, filtres, récit, relief : à votre main"
+          ]
+        ]
+      },
+      "preuves": [
+        {
+          "valeur": "0",
+          "libelle": "service extérieur contacté au démarrage",
+          "preuve": "avec l’option `base=\"aucune\"` ; sans elle, le fond de carte vient d’OpenFreeMap"
+        },
+        {
+          "valeur": "1",
+          "libelle": "balise à ajouter à votre page",
+          "preuve": "`<atlas-bi>`, le code est plus bas"
+        },
+        {
+          "valeur": "1,4 Mo",
+          "libelle": "pour la carte seule, non compressé",
+          "preuve": "mesure du 16/10/2026, journal de la version 1.21.0"
+        },
+        {
+          "valeur": "MIT",
+          "libelle": "code libre, à héberger chez vous",
+          "preuve": "fichier LICENSE du dépôt"
+        }
+      ],
+      "sections": [
+        {
+          "id": "cas",
+          "court": "Un cas complet",
+          "titre": "Un cas de bout en bout : le Palais Longchamp",
+          "intro": "Un seul document Grist, du parc en 3D jusqu’au relevé sur téléphone. Données ouvertes (IGN, Ville de Marseille, Licence Ouverte 2.0) ; les comptages sont fictifs, et dits tels. Chaque étape est un usage d’Atlas.",
+          "demo": {
+            "image": "cas-nuit.jpg",
+            "alt": "Le Palais Longchamp de nuit, éclairé par ses luminaires",
+            "legende": "La scène est publiée seule : elle s’ouvre ici sans document Grist. Touchez un objet, changez l’heure, lancez le récit.",
+            "demo": {
+              "url": "https://nic01asfr.github.io/Widgets-Grist/atlas/?scene=https%3A%2F%2Fnic01asfr.github.io%2FWidgets-Grist%2Fatlas%2Fdemos%2Fpalais-longchamp%2Fscene.json",
+              "libelle": "Explorer le cas en direct",
+              "titre": "Le Palais Longchamp : scène publiée, comptages fictifs"
+            }
+          },
+          "chapitres": [
+            {
+              "num": "1 · Mettre ses données en valeur",
+              "titre": "Faire parler vos données",
+              "paragraphes": [
+                "Couleurs, tailles et étiquettes viennent de vos colonnes ; la légende se construit seule. Relief, bâtiments, lumière du jour, objets en 3D, volumes, trafic simulé, récit : chaque réglage est enregistré avec le document, et celui qui ouvre la scène retrouve la même carte."
+              ],
+              "pourquoi": "Un tableau de lignes devient quelque chose qu’on comprend d’un regard.",
+              "diapositives": [
+                {
+                  "titre": "Colorer, dimensionner, étiqueter",
+                  "image": "cas-symbolisation.jpg",
+                  "alt": "Réglage de la symbologie d’une couche : mode, champ source, couleurs",
+                  "legende": "L’onglet Couleur : le champ « Classe » renvoie à une table, dont Atlas propose de reprendre les couleurs.",
+                  "texte": "Par catégorie, ou en classes aux seuils choisis ; la taille et l’étiquette suivent un champ. Quand le champ renvoie à une autre table, Atlas reprend ses couleurs et son ordre de gravité au lieu d’inventer une palette.",
+                  "etiquettes": [
+                    "Couleur par catégorie",
+                    "Classes par seuils",
+                    "Table de référence",
+                    "Étiquettes",
+                    "Légende"
+                  ]
+                },
+                {
+                  "titre": "Relief, bâti et lumière du jour",
+                  "image": "cas-jour.jpg",
+                  "alt": "Le parc du Palais Longchamp de jour, en 3D, avec relief, arbres et bâtiments",
+                  "legende": "De jour, sur le fond 3D : relief, bâti et arbres.",
+                  "texte": "Le relief vient du modèle numérique de terrain LiDAR HD de l’IGN, le bâti se met en volume et porte des ombres. Le soleil se règle par la date et l’heure.",
+                  "etiquettes": [
+                    "Relief IGN",
+                    "Bâti en volume",
+                    "Ombres portées",
+                    "Soleil et date"
+                  ]
+                },
+                {
+                  "titre": "Et de nuit, sur la photo aérienne",
+                  "image": "cas-nuit.jpg",
+                  "alt": "Le Palais Longchamp à la tombée de la nuit, sur la photographie aérienne, avec ses luminaires",
+                  "legende": "À la tombée de la nuit, sur l’orthophotographie.",
+                  "texte": "Quatre fonds au choix : plan, fond clair, orthophotographie de l’IGN ou fond 3D. Chaque étape d’un récit retient son fond, son heure et sa date.",
+                  "etiquettes": [
+                    "Fonds de plan",
+                    "Globe ou plan",
+                    "Points de vue"
+                  ]
+                },
+                {
+                  "titre": "Des objets 3D réglés comme une couche",
+                  "image": "cas-pieges-3d.jpg",
+                  "alt": "Des modèles 3D de pièges posés sur le parc, de taille variable, et des luminaires allumés avec leurs halos",
+                  "legende": "Un modèle 3D par piège, dont la taille suit une donnée ; les luminaires allumés laissent leurs halos.",
+                  "texte": "Un point peut devenir un modèle de la bibliothèque, un modèle réaliste du catalogue (luminaires, mobilier) ou un fichier glTF fourni. Le modèle peut dépendre d’un champ ; un luminaire s’allume selon son statut et l’heure du soleil.",
+                  "etiquettes": [
+                    "Bibliothèque 3D",
+                    "Catalogue d’objets",
+                    "Éclairage",
+                    "Fichier glTF"
+                  ]
+                },
+                {
+                  "titre": "Des volumes d’après un chiffre",
+                  "image": "cas-releves.jpg",
+                  "alt": "Des colonnes en 3D posées sur la carte, trois par piège, de hauteur proportionnelle aux comptages",
+                  "legende": "Trois colonnes par piège : juin, juillet, septembre. Comptages fictifs.",
+                  "texte": "Une surface s’élève d’après un champ numérique et se colore d’après un autre. Les totaux, moyennes et mailles se calculent dans Grist, avec des formules : Atlas montre le volume.",
+                  "etiquettes": [
+                    "Extrusion par un champ",
+                    "Palette graduée"
+                  ]
+                },
+                {
+                  "titre": "Une grille d’analyse en relief",
+                  "image": "cas-grille.jpg",
+                  "alt": "Une grille de mailles de 50 mètres, dont la hauteur et la couleur suivent deux mesures",
+                  "legende": "Mailles de 50 m : hauteur selon le flux installé, couleur selon la température moyenne.",
+                  "texte": "La même idée pour une grille : la hauteur dit une mesure, la couleur en dit une autre. Les volumes sont opaques, pour que deux couches ne se traversent pas.",
+                  "etiquettes": [
+                    "Mode à plat ou en volume"
+                  ]
+                },
+                {
+                  "titre": "Du trafic sur vos routes",
+                  "image": "cas-trafic.jpg",
+                  "alt": "Des voitures et des bus en 3D qui roulent sur les rues de l’IGN autour du Palais Longchamp",
+                  "legende": "Des véhicules (blanc : voitures, orange : poids lourds) sur les rues importées de l’IGN ; les allées du parc, à droite, restent vides. Trafic simulé.",
+                  "texte": "Sur des routes importées, « Animer le trafic » fait rouler voitures et poids lourds, qui respectent les sens uniques et cèdent le passage aux giratoires. Les allées et sentiers restent vides. La densité et les destinations sont des hypothèses : Atlas dit que c’est simulé.",
+                  "etiquettes": [
+                    "Trafic simulé",
+                    "Sens uniques",
+                    "Routes IGN ou OSM"
+                  ]
+                },
+                {
+                  "titre": "Un récit, étape par étape",
+                  "image": "cas-recit.jpg",
+                  "alt": "Le panneau du récit, étape par étape, avec le bouton Lecture",
+                  "legende": "Le panneau Récit : chaque étape garde son titre, son texte et les pastilles qu’elle offre.",
+                  "texte": "Chaque étape retient le cadrage, les couches visibles, les filtres, l’heure et le fond de plan ; en lecture, la caméra passe de l’une à l’autre. On peut poser un trajet sur une ligne, ou le tracer sur un réseau de routes et de sentiers.",
+                  "etiquettes": [
+                    "Étapes capturées",
+                    "Trajet",
+                    "Itinéraire sur un réseau",
+                    "Lecture"
+                  ]
+                },
+                {
+                  "titre": "Une étape pour lire les zones d’ombre",
+                  "image": "cas-zone-sombre.jpg",
+                  "alt": "Une étape du récit en plan et de nuit, sans la maquette, qui montre les zones que la lumière n’atteint pas",
+                  "legende": "Une étape en plan, de nuit, sans la maquette : ce que la lumière n’atteint pas.",
+                  "texte": "Le récit de l’exemple compte douze étapes, dont cinq contextes. Celle-ci montre en plan, de nuit, les endroits que l’éclairage ne couvre pas."
+                },
+                {
+                  "titre": "Des contrôles que le lecteur manipule",
+                  "image": "cas-controles.jpg",
+                  "alt": "La pastille « Teinte de la lumière » ouverte, avec cinq valeurs et leur effectif",
+                  "legende": "La pastille « Teinte de la lumière » ouverte : cinq valeurs, avec leur effectif.",
+                  "texte": "Chaque colonne prend le contrôle que son type appelle : cases, curseur, plage de dates, recherche. L’auteur choisit ceux qu’il publie, avec ses mots ; ils apparaissent en pastilles sur la carte.",
+                  "etiquettes": [
+                    "Filtres par colonne",
+                    "Pastilles"
+                  ]
+                }
+              ]
+            },
+            {
+              "num": "2 · L’exploiter grâce à Grist",
+              "titre": "Votre tableau Grist, affiché et modifiable sur la carte",
+              "paragraphes": [
+                "Une table de votre document qui contient des lieux s’affiche sur la carte en un clic, sans export. Cliquez un objet : sa fiche s’ouvre, avec les champs de sa ligne. Corrigez-la, ou redessinez l’objet sur la carte, et la ligne du tableau est mise à jour. Modifiez une ligne dans Grist, et la carte suit.",
+                "Qui a le droit de lire voit la carte, qui a le droit d’écrire peut la modifier : ce sont les règles de Grist, Atlas n’en ajoute pas."
+              ],
+              "pourquoi": "Pas de copie à garder à jour : la carte et le tableau sont la même donnée.",
+              "diapositives": [
+                {
+                  "titre": "Vos tables deviennent des couches",
+                  "image": "cas-couches.jpg",
+                  "alt": "Le panneau des couches : cinq couches, chacune liée à une table du document",
+                  "legende": "Le panneau des couches : cinq couches, chacune liée à une table du document.",
+                  "texte": "Toute table qui porte une géométrie (coordonnées, WKT) est reconnue et proposée comme couche. On peut aussi verser un fichier (GeoJSON, GPX, KML, CSV), importer OpenStreetMap ou créer une couche vide. Une couche n’est pas une copie : modifier la table modifie la carte, et l’inverse.",
+                  "etiquettes": [
+                    "Tables géographiques",
+                    "GeoJSON, GPX, KML, CSV",
+                    "OpenStreetMap",
+                    "QGIS",
+                    "Recherche ⌘K"
+                  ]
+                },
+                {
+                  "titre": "Les routes, bâtiments et eau de l’IGN",
+                  "image": "cas-ign.jpg",
+                  "alt": "Les routes de la BD TOPO autour du Palais Longchamp, colorées par type de voie",
+                  "legende": "Les routes de la BD TOPO autour du Palais Longchamp, par type de voie : rues en bleu, allées du parc à accès restreint en violet, sentiers en vert, escaliers en gris.",
+                  "texte": "Le bouton IGN importe, dans la zone regardée, la BD TOPO et Admin Express. Atlas compte d’abord les objets, refuse une zone trop vaste, importe page par page et laisse annuler puis reprendre. La couche arrive avec un style lisible, sa provenance, sa licence et la mention de source.",
+                  "etiquettes": [
+                    "Import IGN",
+                    "Estimation avant import",
+                    "Provenance et licence"
+                  ]
+                },
+                {
+                  "titre": "L’objet cliqué est la ligne",
+                  "image": "cas-fiche.jpg",
+                  "alt": "La fiche d’un piège à côté de la carte : les champs de la ligne de la table",
+                  "legende": "La fiche d’un objet, à droite ; la sélection reste visible sur la carte.",
+                  "texte": "Cliquer un objet ouvre sa fiche : la ligne de la table, avec ses champs typés, ses listes de choix et ses références. Ce qu’on y écrit va dans le document. Plusieurs objets se sélectionnent ensemble et se parcourent avec ◀ ▶.",
+                  "etiquettes": [
+                    "Fiche d’objet",
+                    "Champs typés",
+                    "Revue ◀ ▶"
+                  ]
+                },
+                {
+                  "titre": "Dessiner une forme",
+                  "image": "cas-dessin-trace.jpg",
+                  "alt": "Une surface en cours de tracé sur la carte, avec son aire et son périmètre en direct",
+                  "legende": "Une surface en cours de tracé : l’aire et le périmètre suivent les sommets posés.",
+                  "texte": "Atlas crée une couche vide (un nom, un type, la table Grist qui la portera), puis on y dessine : chaque sommet s’accroche aux objets voisins, et l’en-tête donne la longueur ou l’aire en direct. Pas de détour par QGIS.",
+                  "etiquettes": [
+                    "Nouvelle couche",
+                    "Accrochage",
+                    "Annuler / rétablir"
+                  ]
+                },
+                {
+                  "titre": "Remplir la fiche, puis envoyer",
+                  "image": "cas-dessin-fiche.jpg",
+                  "alt": "La fiche d’une forme dessinée, prête à être envoyée vers la table",
+                  "legende": "La forme est prête ; la fiche se remplit, et « Envoyer » écrit une ligne.",
+                  "texte": "Un envoi écrit une seule ligne, géométrie et champs ensemble. Une forme existante se reprend sommet par sommet, et chaque geste se défait.",
+                  "etiquettes": [
+                    "Modifier la forme",
+                    "Création en série"
+                  ]
+                },
+                {
+                  "titre": "Une bulle sur l’objet touché",
+                  "image": "cas-bulle.jpg",
+                  "alt": "La bulle du piège P14, avec son titre, son état et quelques champs",
+                  "legende": "La bulle du piège P14. Comptages fictifs.",
+                  "texte": "En consultation, toucher un objet ouvre une bulle que l’équipe compose : titre, photos, état en couleur, quelques champs, dernière visite, gestes utiles. Atlas propose une première version d’après le schéma de la table.",
+                  "etiquettes": [
+                    "Bulle d’objet",
+                    "Libellés de champs"
+                  ]
+                },
+                {
+                  "titre": "Préparer, exploiter, lire",
+                  "image": "cas-postures.jpg",
+                  "alt": "Le choix du mode : Préparer, Exploiter ou Lecture",
+                  "legende": "Le menu des postures.",
+                  "texte": "En Préparer, l’auteur règle couches, formulaires, contrôles et récit. En Exploiter, l’agent relève. En Lecture, on consulte sans rien écrire. Les droits de Grist décident : une posture que le document n’autorise pas n’est pas proposée.",
+                  "etiquettes": [
+                    "Postures",
+                    "Droits de Grist"
+                  ]
+                }
+              ]
+            },
+            {
+              "num": "3 · La publier, la partager",
+              "titre": "Un lien, une page, une scène",
+              "paragraphes": [
+                "Dans Grist, on partage le document : la carte suit, avec les droits du document. Pour une page, l’intégration prend deux formes : `?embed=true`, une page minimale en lecture seule, ou `?style=singlePage`, où les droits de la personne connectée s’appliquent. Une scène peut aussi se publier seule et s’ouvrir par son adresse (`?scene=`), sans document Grist.",
+                "Ce que la carte montre se récupère : GeoJSON, CSV, KML, GPX, image de la carte, ou projet Atlas qui rouvre couches et réglages."
+              ],
+              "pourquoi": "Retirer l’accès au document ou la scène publiée suffit : rien n’a été recopié ailleurs.",
+              "figure": {
+                "image": "cas-export.jpg",
+                "alt": "Le menu d’export : GeoJSON, CSV, KML, GPX, image, projet Atlas",
+                "legende": "Le menu d’export : on peut tout reprendre, sans verrou."
+              }
+            },
+            {
+              "num": "4 · Sur le terrain",
+              "titre": "Relever sur place, même sans réseau",
+              "paragraphes": [
+                "L’agent touche un objet ou prend « le plus proche de moi », remplit le formulaire, et la ligne arrive dans la table. Une tournée liste les objets à visiter, dans l’ordre, avec son tracé. L’application Android prépare la scène la veille et renvoie les saisies au retour du réseau."
+              ],
+              "pourquoi": "Pas d’outil de collecte à côté, ni d’export à réimporter.",
+              "liens": [
+                {
+                  "libelle": "Télécharger l’application Android (version de test)",
+                  "url": "https://github.com/nic01asFr/Widgets-Grist/releases/latest/download/atlas.apk"
+                }
+              ],
+              "diapositives": [
+                {
+                  "titre": "Le formulaire de relevé",
+                  "image": "cas-releve-mobile.jpg",
+                  "alt": "Le formulaire de relevé de nuit sur un téléphone, ouvert sur le piège P14",
+                  "legende": "Le formulaire de relevé, ouvert sur le piège P14.",
+                  "texte": "L’agent choisit un objet dans une liste, prend « le plus proche de moi » ou le touche : le formulaire proposé par l’équipe s’ouvre dessus, champs obligatoires signalés, valeurs de départ (date du jour, personne connectée). Un envoi écrit la ligne dans la table. Cela marche dans le navigateur d’un téléphone comme dans l’application.",
+                  "etiquettes": [
+                    "Formulaires de Grist",
+                    "Le plus proche de moi",
+                    "Valeurs de départ"
+                  ]
+                },
+                {
+                  "titre": "Une tournée sur le téléphone",
+                  "image": "cas-tournee.jpg",
+                  "alt": "Le contexte « Luminaires à remplacer » sur téléphone : la ligne de la tournée et la pastille qui la démarre",
+                  "legende": "Sur téléphone, le contexte « Luminaires à remplacer » : la ligne de la tournée de 1,8 km, et la pastille qui la démarre.",
+                  "texte": "Un contexte règle la carte pour un travail précis : couches, filtres, heure, relevés proposés. Il peut porter une tournée, tracée sur un réseau dont elle respecte les sens de circulation.",
+                  "etiquettes": [
+                    "Contextes",
+                    "Tournée",
+                    "Sens de circulation"
+                  ]
+                },
+                {
+                  "titre": "Un ouvrage après l’autre",
+                  "image": "cas-tournee-bulle.jpg",
+                  "alt": "La fiche d’un luminaire d’une tournée sur un téléphone, avec les flèches vers l’ouvrage suivant",
+                  "legende": "Après « Démarrer la tournée » : le premier des 24 ouvrages, avec ses flèches ‹ 1 / 24 › vers le suivant.",
+                  "texte": "La pastille Tournée démarre par l’objet le plus proche, compte l’avancement et passe au suivant ; la bulle de chaque objet offre ses flèches vers le voisin.",
+                  "etiquettes": [
+                    "Choisir un objet",
+                    "Itinéraire"
+                  ]
+                },
+                {
+                  "titre": "L’application Android : le menu",
+                  "image": "cas-app-menu.jpg",
+                  "alt": "Le menu de l’application Android : posture, synchronisation, disponibilité hors ligne, scènes récentes",
+                  "legende": "Le menu : posture, synchronisation, disponibilité hors ligne (scène prête, 485 Ko, 11 tables), scènes récentes, nouvelle scène.",
+                  "texte": "Pour travailler sans réseau, on prépare la scène : tables, formulaires et photos sont gardés sur l’appareil. Les relevés saisis hors réseau attendent dans une file et partent au retour du réseau. L’application est en version de test.",
+                  "etiquettes": [
+                    "Hors ligne",
+                    "File d’envoi",
+                    "Scène sur l’appareil"
+                  ]
+                },
+                {
+                  "titre": "Choisir son contexte",
+                  "image": "cas-app-contexte.jpg",
+                  "alt": "Le choix d’un contexte sur le téléphone",
+                  "legende": "Le choix d’un contexte, sur le téléphone.",
+                  "texte": "L’auteur prépare un contexte en capturant une étape du récit : ce qu’il voit dans son dock est ce que l’agent retrouve.",
+                  "etiquettes": [
+                    "Pastilles par étape"
+                  ]
+                },
+                {
+                  "titre": "La liste des scènes",
+                  "image": "cas-liste-scenes.jpg",
+                  "alt": "La liste des projets de l’application, avec la miniature de chaque scène",
+                  "legende": "La liste des projets, avec la miniature de la scène.",
+                  "texte": "L’application ouvre les scènes depuis un compte (instance et clé réglées une fois), avec leur rôle, leur date et une miniature choisie par l’auteur.",
+                  "etiquettes": [
+                    "Liste des scènes",
+                    "Miniature"
+                  ]
+                }
+              ],
+              "detail": {
+                "titre": "Selon l’appareil",
+                "tableau": {
+                  "colonnes": [
+                    "Appareil",
+                    "Saisie",
+                    "Hors ligne"
+                  ],
+                  "lignes": [
+                    [
+                      "Navigateur d’un téléphone",
+                      "Oui",
+                      "Non"
+                    ],
+                    [
+                      "Application Android (version de test, non signée ; elle peut être en retard sur le widget)",
+                      "Oui",
+                      "Oui"
+                    ],
+                    [
+                      "iPhone",
+                      "Navigateur : non testé",
+                      "Pas d’application"
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "composant",
+          "court": "Dans votre site",
+          "titre": "Atlas dans votre site, à vos couleurs",
+          "intro": "Les mêmes cartes, hors de Grist : une balise dans votre page ou votre application. Vous les personnalisez, puis vous les intégrez.",
+          "fluxTitre": "Trois flux, qui peuvent venir d’ailleurs",
+          "fluxTexte": "Une carte se compose de trois choses indépendantes. Chacune se donne en bloc dans la page, ou par l’adresse d’un fichier que votre page lit : ce fichier peut être hébergé sur votre site ou ailleurs, à condition d’en autoriser la lecture depuis votre page.",
+          "flux": [
+            {
+              "titre": "Un style",
+              "texte": "La charte : quatre couleurs, une famille de caractères. Atlas en déduit palettes, légende, bulles et fond de plan, puis mesure la lisibilité.",
+              "vientDe": [
+                "un fichier JSON à votre adresse",
+                "un bloc dans la page",
+                "la page elle-même (`charte=\"herite\"`)"
+              ]
+            },
+            {
+              "titre": "Une scène",
+              "texte": "Le manifeste : quelles couches, quelle caméra, quels filtres, quelle légende.",
+              "vientDe": [
+                "un fichier JSON à votre adresse",
+                "un bloc dans la page",
+                "avec le profil complet, une scène Atlas que votre page envoie par `setScene`"
+              ]
+            },
+            {
+              "titre": "Des données",
+              "texte": "Des objets géographiques (GeoJSON), fournis par votre page. Dans l’application, on importe aussi GPX, KML et CSV.",
+              "vientDe": [
+                "un fichier GeoJSON hébergé sur un site",
+                "ce que votre page a déjà (une table Grist qu’elle lit, une API)",
+                "un flux ouvert relu en continu, comme « Rennes en direct »"
+              ]
+            }
+          ],
+          "chapitres": [
+            {
+              "num": "5 · La personnaliser et l’intégrer",
+              "titre": "À vos couleurs, dans votre page, en une balise",
+              "paragraphes": [
+                "Vous donnez la couleur de votre marque, celle du texte et celle du fond. Atlas choisit la famille de caractères la plus proche parmi celles du système, sans rien télécharger, et vous dit ce qui ne passe pas, par exemple un jaune trop pâle sur fond blanc. L’atelier montre le résultat et écrit le code au fur et à mesure : vous le collez dans votre page.",
+                "Rien ne s’affiche tant que votre page n’a pas déclaré son adresse : une carte inconnue reste muette. Avec l’option `base=\"aucune\"`, aucun service extérieur n’est contacté au démarrage."
+              ],
+              "pourquoi": "Vos visiteurs ne voient pas une carte étrangère collée dans la page, et vous ne montez aucun serveur de cartes.",
+              "liens": [
+                {
+                  "libelle": "Le guide d’intégration complet",
+                  "url": "integrer/"
+                }
+              ],
+              "figure": {
+                "image": "cas-atelier.jpg",
+                "alt": "L’atelier de style : réglages à gauche, carte et aperçu de site au centre, code à copier en bas",
+                "legende": "L’atelier, avec cinq chartes fictives de départ. Il s’ouvre sur place.",
+                "demo": {
+                  "url": "../../atlas/demos/hote-atelier/index.html",
+                  "libelle": "Essayer l’atelier",
+                  "titre": "L’atelier de style : données fictives"
+                }
+              },
+              "code": {
+                "titre": "HTML : à coller dans votre page",
+                "langage": "html",
+                "source": "<!-- 1. Le composant Atlas (une ligne) -->\n<script type=\"module\" src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js\"></script>\n\n<!-- 2. La carte : style, scène et données par adresse -->\n<atlas-bi src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/index.html\"\n          charte=\"/carte/charte.json\"\n          manifeste=\"/carte/scene.json\"\n          donnees=\"/carte/sites.geojson\"\n          fond=\"plan\" style=\"display:block; height:480px\"></atlas-bi>"
+              }
+            },
+            {
+              "num": "Sans rien héberger",
+              "titre": "Une application complète depuis une simple page GitHub",
+              "inverse": true,
+              "paragraphes": [
+                "Atlas est servi par GitHub Pages : votre page n’a qu’une balise à ajouter, sans serveur ni base de données. Celle de droite lit la circulation et les bus de Rennes en direct, et ne stocke rien.",
+                "Pour exploiter vos propres données, vous passez par Grist : saisie, formulaires et droits s’y règlent, et la même carte s’y ouvre aussi."
+              ],
+              "pourquoi": "Une application qui marche le jour même, sans infrastructure.",
+              "liens": [],
+              "figure": {
+                "image": "cas-direct.jpg",
+                "alt": "Rennes en direct : tableau de bord et carte de la circulation",
+                "legende": "Données ouvertes de Rennes Métropole et du réseau STAR (ODbL), relues toutes les 30 à 60 secondes. L’image est une capture du 17 octobre au soir.",
+                "demo": {
+                  "url": "../../atlas/demos/hote-direct/index.html",
+                  "libelle": "Voir Rennes en direct",
+                  "titre": "Rennes en direct : données ouvertes, lues à l’instant"
+                }
+              },
+              "detail": {
+                "titre": "À savoir pour une page publique",
+                "blocs": [
+                  {
+                    "titre": "Ce qui est public",
+                    "texte": "Tout ce qui se trouve dans une page publique est public : n’y mettez aucun secret."
+                  },
+                  {
+                    "titre": "D’où viennent les données",
+                    "texte": "Votre page doit pouvoir les lire depuis un navigateur : un portail de données ouvertes, un fichier hébergé qui en autorise la lecture, ou un document Grist partagé en lecture."
+                  }
+                ]
+              }
+            },
+            {
+              "num": "Dans le temps",
+              "titre": "Voir un phénomène se déplacer",
+              "paragraphes": [
+                "Une carte de chaleur et une horloge : on regarde un événement s’étendre et se déplacer heure après heure. La démonstration simule un orage qui traverse la région de Rennes en six heures ; la page pose le temps, lance la lecture ou la met en pause, et la carte suit.",
+                "C’est un prototype : la composition existe dans le composant (carte de chaleur et dimension de temps), mais elle n’a pas la maturité du reste. Les données sont inventées pour la démonstration."
+              ],
+              "pourquoi": "Un phénomène qui bouge se comprend mieux qu’une suite de cartes figées.",
+              "figure": {
+                "image": "cas-chaleur.jpg",
+                "alt": "Une tache bleue foncée, la cellule orageuse, au-dessus de Rennes à 16 h 15, avec l’horloge et le curseur de l’heure à gauche",
+                "legende": "Un orage simulé à 16 h 15, à son plus fort : environ 42 mm/h. Données inventées pour la démonstration.",
+                "demo": {
+                  "url": "../../atlas/demos/hote-chaleur/index.html",
+                  "libelle": "Voir l’orage",
+                  "titre": "Un orage qui traverse la métropole : données simulées, prototype"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "savoirTitre": "À savoir avant d’adopter",
+      "savoirIntro": "Ce qu’il faut connaître, dit simplement.",
+      "savoir": [
+        {
+          "titre": "Licences",
+          "liste": [
+            "Code d’Atlas : publié sous licence MIT. Les contenus tiers (données, images, modèles 3D) gardent leur licence : voir la liste des crédits du dépôt.",
+            "Données de l’IGN : Licence Ouverte 2.0, avec mention de la source. OpenStreetMap : ODbL.",
+            "Catalogue d’objets 3D livré avec Atlas : Licence Ouverte 2.0."
+          ]
+        },
+        {
+          "titre": "Accessibilité",
+          "paragraphes": [
+            "Dans le composant : navigation au clavier sur la carte (touches n et p pour passer d’un élément à l’autre, Entrée pour sélectionner), phrases annoncées aux lecteurs d’écran, préférence de contraste élevé prise en compte. Pas d’audit formel ni de test sur appareil réel à ce jour : nous préférons le dire.",
+            "Cette page de présentation, son guide d’intégration et la démonstration de la carte de chaleur obtiennent 100 à l’audit automatique Lighthouse pour l’accessibilité (mesuré le 18 octobre 2026) ; les autres démonstrations n’ont pas été mesurées. Un audit automatique ne remplace pas un audit complet par des personnes."
+          ]
+        },
+        {
+          "titre": "Services extérieurs contactés",
+          "paragraphes": [
+            "Par défaut, le fond de carte vient d’OpenFreeMap et d’OpenStreetMap. Avec `base=\"aucune\"`, aucun service n’est contacté au démarrage. Les données de l’IGN ne sont contactées que si vous les importez."
+          ]
+        },
+        {
+          "titre": "Limites",
+          "liste": [
+            "Carte à plat par défaut en intégration ; au-delà de 100 000 objets par couche, agréger avant d’envoyer.",
+            "Pas de rafraîchissement automatique : votre page renvoie ses données.",
+            "Par adresse, le composant lit des fichiers JSON (style, scène) et du GeoJSON ; GPX, KML et CSV s’importent dans l’application, pas encore par adresse dans le composant.",
+            "Le serveur qui héberge vos fichiers doit en autoriser la lecture depuis votre page (CORS).",
+            "Le composant n’utilise que des polices du système : une police propre à votre site n’est pas chargée dans la carte.",
+            "Pas de tuiles vectorielles ni de PMTiles."
+          ]
+        },
+        {
+          "titre": "Maturité par partie",
+          "liste": [
+            "Dans Grist : en service.",
+            "Composant web : en développement actif, contrat de version 0.3.",
+            "Application Android : version de test."
+          ]
+        }
+      ],
+      "journalRecent": 5
+    },
+    "annexes": [
+      {
+        "id": "integrer",
+        "titre": "Mettre une carte Atlas dans votre page",
+        "chapeau": "Trois étapes, sans serveur de cartes à monter. Ce guide dit l’essentiel ; le contrat complet (commandes, événements, limites mesurées) est dans la documentation du dépôt.",
+        "blocs": [
+          {
+            "titre": "Étape 1 : charger le composant",
+            "paragraphes": [
+              "Une ligne dans votre page. L’adresse publique suit toujours la dernière version ; pour une version figée, copiez le dossier d’Atlas chez vous et visez-le."
+            ],
+            "code": {
+              "titre": "HTML",
+              "langage": "html",
+              "source": "<script type=\"module\" src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js\"></script>"
+            }
+          },
+          {
+            "titre": "Étape 2 : poser la carte",
+            "paragraphes": [
+              "La balise `<atlas-bi>` reçoit l’adresse d’Atlas, et ce qui décrit votre carte : une charte (couleurs, caractères), des données, éventuellement un manifeste. Chaque morceau s’écrit en bloc dans la page, ou par l’adresse d’un fichier JSON que votre page lit.",
+              "Sans manifeste, le composant déduit les couches, les identifiants, la clé métier et les couleurs de vos données, et dit ce qu’il a décidé (événement `atlas-bi-configure`)."
+            ],
+            "code": {
+              "titre": "HTML",
+              "langage": "html",
+              "source": "<atlas-bi src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/index.html\" fond=\"plan\" style=\"display:block; height:480px\">\n  <script type=\"application/json\" data-atlas=\"charte\">\n    { \"version\": \"atlas-charte/0.1\",\n      \"graines\": { \"principal\": \"#b4452c\", \"secondaire\": \"#3d6670\", \"fond\": \"#faf6ee\", \"encre\": \"#2b2118\" },\n      \"texte\": { \"famille\": \"serif\" } }\n  </script>\n  <script type=\"application/json\" data-atlas=\"donnees\">\n    { \"sites\": [ { \"type\": \"Feature\", \"id\": 1, \"properties\": { \"nom\": \"Mairie\", \"categorie\": \"Culture\" },\n                   \"geometry\": { \"type\": \"Point\", \"coordinates\": [-1.678, 48.113] } } ] }\n  </script>\n</atlas-bi>"
+            }
+          },
+          {
+            "titre": "Étape 3 : servir la page",
+            "paragraphes": [
+              "Votre page doit être servie en http ou https, depuis n’importe quel site statique, GitHub Pages compris. Un fichier ouvert directement depuis le disque (`file://`) n’est pas accepté : Atlas ne répond qu’à une page dont l’origine est déclarée.",
+              "L’élément déclare lui-même l’origine de votre page à Atlas (attribut `hote` pour la changer). Une page qui ne s’est pas déclarée ne reçoit rien : une carte inconnue reste muette."
+            ]
+          },
+          {
+            "titre": "Les attributs de la balise",
+            "tableauTitre": "Attributs de <atlas-bi>",
+            "tableau": {
+              "colonnes": [
+                "Attribut",
+                "Ce qu’il fait"
+              ],
+              "lignes": [
+                [
+                  "`src`",
+                  "L’adresse d’Atlas (obligatoire)."
+                ],
+                [
+                  "`donnees`, `manifeste`, `charte`",
+                  "L’adresse d’un fichier JSON que votre page lit (http ou https, 16 Mo au plus), ou un bloc `<script type=\"application/json\" data-atlas=\"…\">` : l’un ou l’autre, jamais les deux."
+                ],
+                [
+                  "`charte=\"herite\"`",
+                  "La carte prend les couleurs et la famille de caractères de votre page."
+                ],
+                [
+                  "`fond`",
+                  "`atlas`, `voile`, `uni`, `plan`, `plan-ign` ou `photo`."
+                ],
+                [
+                  "`base=\"aucune\"`",
+                  "Aucun fond de carte ni service extérieur au démarrage (avec `fond=\"uni\"`). Sans cet attribut, le fond vient d’OpenFreeMap."
+                ],
+                [
+                  "`cadrage=\"aucun\"`",
+                  "Garde la caméra par défaut au lieu de cadrer la carte sur vos données."
+                ],
+                [
+                  "`profil=\"complet\"`",
+                  "L’application entière (rail, panneaux, 3D) au lieu de la carte seule."
+                ],
+                [
+                  "`evenements-api`",
+                  "Fait remonter aussi l’effet de vos propres commandes."
+                ],
+                [
+                  "`ratio-max`",
+                  "Plafonne la finesse de dessin sur un écran à fort ratio de pixels (de 1 à 4)."
+                ]
+              ]
+            }
+          },
+          {
+            "titre": "Piloter la carte",
+            "paragraphes": [
+              "Chaque commande est une promesse : elle se résout par l’accusé de la carte, ou se rejette avec une erreur. `batch` envoie jusqu’à 100 ordres en un aller-retour. Les gestes de la personne reviennent comme des événements : `atlas-bi-select`, `atlas-bi-hover`, `atlas-bi-filter`, `atlas-bi-camera`, `atlas-bi-time`, `atlas-bi-erreur`.",
+              "C’est votre page qui détient l’état (filtres, sélection, temps) : la carte l’applique, le dessine et vous le dit."
+            ],
+            "code": {
+              "titre": "JavaScript",
+              "langage": "js",
+              "source": "const carte = document.querySelector('atlas-bi');\nawait carte.setScene(manifeste, donnees);              // les commandes attendent la connexion\ncarte.addEventListener('atlas-bi-select', (e) => ouvrirFiche(e.detail.charge.key));\nawait carte.setFilter('f-type', ['a', 'b']);           // l'hôte détient les filtres"
+            },
+            "tableauTitre": "Les commandes du socle",
+            "tableau": {
+              "colonnes": [
+                "Commande",
+                "Ce qu’elle fait"
+              ],
+              "lignes": [
+                [
+                  "`setScene`",
+                  "Pose les couches, la légende, les contrôles ; `fusion: true` ne remplace que les couches listées."
+                ],
+                [
+                  "`setFilter`, `setLayerVisibility`",
+                  "Applique l’état complet d’un contrôle ; montre ou masque une couche."
+                ],
+                [
+                  "`select`, `highlight`",
+                  "Sélectionne un objet par son identifiant ; entoure plusieurs objets."
+                ],
+                [
+                  "`flyTo`, `fitTo`",
+                  "Déplace la caméra ; cadre sur une couche ou des objets."
+                ],
+                [
+                  "`setTheme`, `setFond`, `getTheme`",
+                  "Applique une charte, change le fond de carte, relit le thème mesuré."
+                ],
+                [
+                  "`getLegend`, `getRows`",
+                  "Lit la légende ou les lignes affichées."
+                ],
+                [
+                  "`setTime`, `play`, `pause`",
+                  "Pilote la dimension de temps (une carte de chaleur qui avance, par exemple)."
+                ]
+              ]
+            }
+          },
+          {
+            "titre": "Ce qu’il faut savoir",
+            "liste": [
+              "Au-delà de 100 000 objets par couche, agrégez avant d’envoyer (hexagones, grille ou unités administratives).",
+              "Le composant n’utilise que des polices du système : une police propre à votre site est ramenée à la famille la plus proche.",
+              "La carte ne se rafraîchit pas seule : votre page renvoie ses données quand elles changent.",
+              "Les fichiers que votre page lit doivent en autoriser la lecture (CORS) s’ils sont hébergés ailleurs.",
+              "Ce qui n’est pas un contrat : l’adresse publique suit la dernière version. Les hôtes qui veulent une version figée copient le dossier."
+            ]
+          },
+          {
+            "titre": "Aller plus loin",
+            "liens": [
+              {
+                "libelle": "Essayer l’atelier de style",
+                "url": "../../../atlas/demos/hote-atelier/index.html",
+                "bouton": true
+              },
+              {
+                "libelle": "Voir une application alimentée en direct",
+                "url": "../../../atlas/demos/hote-direct/index.html",
+                "bouton": true
+              },
+              {
+                "libelle": "Le guide complet du développeur",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/EXPLOITATION-EXTERNE-BI.md"
+              },
+              {
+                "libelle": "Le contrat de la carte (commandes et événements)",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/CONTRAT-CARTE-BI.md"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "choisir",
+        "titre": "Choisir comment utiliser Atlas",
+        "chapeau": "Quatre manières de s’en servir, deux formes de scène, une version à suivre ou à figer : ce qu’il faut savoir avant de s’engager, et ce qu’Atlas ne promet pas.",
+        "blocs": [
+          {
+            "titre": "Quatre manières d’utiliser Atlas",
+            "paragraphes": [
+              "Elles partagent le même moteur et la même charte. Elles ne pèsent pas pareil et ne donnent pas les mêmes droits."
+            ],
+            "tableauTitre": "Les manières d’utiliser Atlas",
+            "tableau": {
+              "colonnes": [
+                "Manière",
+                "Pour qui",
+                "Ce qu’on y trouve",
+                "À savoir"
+              ],
+              "lignes": [
+                [
+                  "La carte nue (`<atlas-bi>`)",
+                  "Une application qui garde ses données et son état",
+                  "Couches, filtres, légende, bulles, temps ; relief, bâti en volume et soleil déclarés ; environ 1,4 Mo",
+                  "C’est l’hôte qui détient l’état ; Atlas n’écrit rien"
+                ],
+                [
+                  "Le profil complet (même balise, `profil=\"complet\"`)",
+                  "Une page qui veut aussi la 3D, l’éclairage ou le récit",
+                  "L’application entière derrière le même pont de commandes ; environ 5 Mo",
+                  "Deux formes de scène, qui ne se combinent pas (voir plus bas)"
+                ],
+                [
+                  "Le widget Grist ou la page autonome",
+                  "Les équipes qui travaillent dans Grist",
+                  "Consulter, relever sur le terrain, éditer les couches, présenter un récit ; le thème du document",
+                  "Les règles d’accès de Grist s’appliquent ; l’interface se règle par l’adresse (`?mode=view`, `?marque=icone`)"
+                ],
+                [
+                  "L’appel direct (`attacher(carte)`)",
+                  "Un hôte qui garde sa propre carte MapLibre",
+                  "Les mêmes commandes, sans iframe",
+                  "Pas encore éprouvé en production : à figer et à essayer"
+                ],
+                [
+                  "L’application Android",
+                  "Le terrain",
+                  "Les scènes d’un document, la saisie, la prise de photo",
+                  "Version de test : à essayer avant de s’y engager"
+                ]
+              ]
+            }
+          },
+          {
+            "titre": "Quelle forme de scène envoyer",
+            "paragraphes": [
+              "Le composant accepte deux formes de scène. Le manifeste de la carte (sans `version`) est monté par le moteur léger : tout se pilote et se vérifie, filtres, légende, comptes, sélection. La scène Atlas (avec `version`, le Scene Manifest 0.2.x) est montée par l’application : relief, 3D, éclairage, récit, objets du catalogue ; mais seules la visibilité et le cadrage se pilotent de l’extérieur.",
+              "La règle : pour des données qu’on pilote depuis son application, envoyer le manifeste de la carte, dans les deux profils (le bloc `environnement` donne le relief, le bâti en volume, le ciel et la lumière du soleil). Pour montrer une maquette riche, la scène Atlas. Les deux ne se combinent pas : une scène remplace la précédente, quelle que soit sa forme.",
+              "Avant d’envoyer un manifeste, `validerManifeste` (un module sans dépendance) dit les écarts que le composant laisserait passer en silence : un champ qui n’existe pas, un style mal écrit, un identifiant en double."
+            ]
+          },
+          {
+            "titre": "Suivre la dernière version, ou figer la sienne",
+            "paragraphes": [
+              "L’adresse publique suit toujours la dernière version : pratique pour essayer, risqué pour une application en production. Deux protections : le contrat de la carte (0.3) est additif, et une évolution qui changerait le sens d’une commande donnerait un 0.4, annoncé aux hôtes avant publication ; le client des hôtes, un seul fichier, se fige par son empreinte SHA-384.",
+              "Pour ne dépendre de personne, prenez le paquet web figé : à chaque version, une archive d’environ 9 Mo (MapLibre, three.js et les polices y sont : aucun CDN) est déposée dans les publications du dépôt, avec l’empreinte de chaque fichier. Servez-la depuis votre domaine ; l’hôte déclare son origine par `hote=`."
+            ],
+            "liens": [
+              {
+                "libelle": "Les paquets web figés",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/releases?q=atlas-web",
+                "bouton": true
+              }
+            ]
+          },
+          {
+            "titre": "Une identité visuelle commune",
+            "paragraphes": [
+              "Une charte (accent, fond, encre, police) se donne par `setTheme`, ou se lit dans la page (`charte=\"herite\"`). Un document Grist peut porter la sienne dans une table `Theme_document` : le widget Atlas la lit seul, un hôte la lit puis la passe au composant. La carte nue, le profil complet et l’application prennent alors la même identité.",
+              "L’interface de l’application n’a qu’une palette claire : un thème sombre n’y est pas suivi, et c’est dit. `?marque=icone` ou `?marque=aucune` règle la marque de l’en-tête."
+            ]
+          },
+          {
+            "titre": "Ce qu’Atlas ne promet pas",
+            "liste": [
+              "Aucun accord de service. Un seul mainteneur, une adresse sur GitHub Pages. Pour la production, figer le paquet.",
+              "Des services tiers. Le fond de carte (OpenFreeMap) voit l’adresse IP de la personne et l’emprise affichée ; l’IGN fournit les contours, le plan et la photographie ; le relief mondial vient d’AWS ; le widget charge l’API de Grist. Avec `base=\"aucune\"`, la carte ne contacte personne.",
+              "Pas de hors ligne réseau coupé éprouvé dans le navigateur : la carte se replie sur un fond uni.",
+              "Une édition limitée : l’hôte peut déplacer un point ; les polygones et les lignes ne se modifient pas depuis l’extérieur.",
+              "Des volumes mesurés, pas garantis : au-delà de 100 000 entités par couche, agréger ; un client a monté 256 000 polygones avec des filtres sous 130 ms.",
+              "Pas d’ombres portées dans la carte nue : la lumière du soleil nuance les faces des volumes, c’est tout.",
+              "Pas de déclaration d’accessibilité formelle : la navigation au clavier et l’annonce vocale existent, l’audit reste à faire."
+            ]
+          },
+          {
+            "titre": "Licences et mentions",
+            "paragraphes": [
+              "Le code d’Atlas est sous licence MIT ; le catalogue d’objets 3D livré, sous Licence Ouverte 2.0. Les données et les fonds ont leurs licences et leurs mentions, affichées sur la carte. Le guide d’exploitation (§6) dit, service par service, la licence, la cadence et les pièges."
+            ],
+            "liens": [
+              {
+                "libelle": "Le guide d’exploitation",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/EXPLOITATION-EXTERNE-BI.md"
+              },
+              {
+                "libelle": "Mettre une carte dans votre page",
+                "url": "../integrer/",
+                "bouton": true
+              },
+              {
+                "libelle": "Poser une question sur le forum",
+                "url": "https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205",
+    "titre": "Le fil d’Atlas sur le forum Grist francophone — questions, retours et annonces de version",
+    "postId": 9082,
+    "titreSujet": "Atlas - un widget carte pour Grist : lignes, polygones, 3D, édition et partage en lecture",
+    "ancien": {
+      "url": "https://forum.grist.libre.sh/t/widget-grist-mapbox/2426",
+      "postId": 5054,
+      "aFaire": "Poster une réponse dans ce fil pour renvoyer vers le nouveau sujet."
+    }
+  },
+  "statut": {
+    "niveau": "En service",
+    "texte": "Version 1.46.0 : objets réalistes réglables à trois niveaux, éclairage qui s’allume selon le statut et le soleil, relevés de terrain avec droits par table et postures, formulaires créés depuis Atlas, contextes à tournée avec leur pastille et une bulle qui passe d’un objet au suivant, dessin et modification des géométries, scènes qui se retrouvent et se préparent hors ligne, import et export de fichiers, import des données de l’IGN, trafic simulé sur les routes, récit avec trajet optionnel, scènes externes et couches distantes, itinéraires qui respectent les sens uniques, un composant de carte pour les applications externes, qui lit maintenant les altitudes, joue le récit et fournit une image de la carte. L’application Android reste une version de test, non signée."
+  },
+  "constat": "Grist embarque un widget de carte : il place des marqueurs à partir de colonnes de latitude et de longitude. C’est utile, et cela s’arrête là — pas de lignes, pas de polygones, pas de symbolisation par la donnée, pas de relief.\n\nAlors on sort les données vers un PDF ou une plateforme cartographique, et la carte se fige le jour de l’export pendant que la donnée continue de vivre. Atlas essaie l’inverse : lire les tables là où elles sont — et, quand on publie une scène, la montrer aussi hors document.",
+  "usages": [
+    {
+      "titre": "Risques et prévention",
+      "texte": "une étude d’aléa, ses enjeux et ses visites de terrain dans le même document, partagée en lecture aux partenaires."
+    },
+    {
+      "titre": "Inventaire et patrimoine",
+      "texte": "un objet inspecté est une ligne éditable avec sa géométrie ; la carte et la table sont la même chose vue de deux côtés."
+    },
+    {
+      "titre": "Aménagement",
+      "texte": "montrer un projet en volume sur le relief réel, avec l’ombre portée à l’heure et à la date voulues."
+    },
+    {
+      "titre": "Éclairage public",
+      "texte": "un inventaire de luminaires qui s’allument à l’heure choisie, chacun avec sa puissance, sa hauteur de feu et son statut, et la raison de son état affichée."
+    }
+  ],
+  "peau": {
+    "clair": {
+      "papier": "#F6F8F9",
+      "surface": "#FFFFFF",
+      "encre": "#222631",
+      "plume": "#6C7077",
+      "filet": "#D8DBDD"
+    },
+    "sombre": {
+      "papier": "#0F1626",
+      "surface": "#18223A",
+      "encre": "#DDE3EF",
+      "plume": "#8A97AB",
+      "filet": "#283145"
+    },
+    "accentSombre": "#7B8CFF",
+    "display": "Marianne, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+  }
+}

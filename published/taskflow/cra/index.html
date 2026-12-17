@@ -72,6 +72,42 @@ tfoot td.left { text-align: left; color: var(--text-muted); font-weight: 600; }
 .fbadge.valide { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
 .fbadge.rejete { background: color-mix(in srgb, var(--over) 20%, transparent); color: var(--over); }
 .tcell .btn { padding: 5px 10px; font-size: .74rem; }
+.mode-note { color: var(--text-muted); font-size: .76rem; margin: 10px 2px 0; max-width: 80ch; line-height: 1.5; }
+/* Saisies avec heure de debut et de fin (16/12/2026) */
+.zl { max-width: 1100px; }
+.zday { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); margin-bottom: 10px; overflow: hidden; }
+.zday.we { background: var(--surface-2); }
+.zdh { display: flex; align-items: center; gap: 14px; padding: 10px 14px; min-height: 52px; }
+.zday.has .zdh { border-bottom: 1px solid var(--border); }
+.zdh .dl { font-weight: 600; min-width: 92px; white-space: nowrap; }
+.zday.today .zdh .dl { color: var(--ba-signal, var(--primary)); }
+.zdh .mut { color: var(--text-muted); font-size: .8rem; }
+.ztl { flex: 1; position: relative; height: 16px; border: 1px solid var(--border); cursor: copy; margin: 10px 6px 0; min-width: 160px; }
+.ztl:hover { border-color: var(--text); }
+.ztl i { position: absolute; top: -1px; bottom: -1px; width: 1px; background: var(--border); }
+.ztl i em { position: absolute; top: -15px; left: -6px; font: 9.5px var(--ba-mono, ui-monospace, monospace); font-style: normal; color: var(--text-muted); }
+.zb { position: absolute; top: 2px; bottom: 2px; cursor: pointer; background: var(--text-muted); }
+.zb.ov { outline: 2px solid var(--ba-signal, var(--over)); }
+.ztot { font-family: var(--ba-mono, ui-monospace, monospace); min-width: 64px; text-align: right; font-size: .85rem; }
+.zplus { color: var(--ba-signal, var(--primary)); background: none; border: 0; font: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+.zplus:hover { text-decoration: underline; }
+.zr { display: grid; grid-template-columns: minmax(0,1.6fr) 92px 92px 80px minmax(0,1fr) 28px; align-items: end; gap: 0 14px; padding: 8px 14px 8px 18px; border-bottom: 1px solid var(--border); position: relative; }
+.zr:last-child { border-bottom: 0; }
+.zr::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--text-muted)); }
+.zr.hl { background: var(--surface-2); }
+.zf { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.zf > span { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.zf select, .zf input { font: inherit; font-size: .85rem; outline: 0; border: 0; border-bottom: 1px solid var(--border); padding: 4px 0; width: 100%; background: none; color: inherit; }
+.zf input:focus, .zf select:focus { border-bottom-color: var(--text); }
+.zf.t input, .zd b, .zd input { font-family: var(--ba-mono, ui-monospace, monospace); }
+.zd b { font-weight: 400; font-size: .85rem; padding: 4px 0; display: block; }
+.zd.bad b { color: var(--ba-signal, var(--over)); font-family: inherit; font-size: .75rem; }
+.zx { color: var(--text-muted); background: none; border: 0; cursor: pointer; font-size: .9rem; padding: 4px; }
+.zx:hover { color: var(--ba-signal, var(--over)); }
+.zw { grid-column: 1 / -1; font-size: .74rem; color: var(--ba-signal, var(--over)); padding-top: 3px; }
+td.day .rv { display: block; height: 38px; line-height: 38px; text-align: center; }
+td.day.filled .rv { background: var(--cell-fill); font-weight: 600; }
+@media (max-width: 760px) { .zr { grid-template-columns: 1fr 1fr 1fr; row-gap: 6px; } .zr .zf.k, .zr .zf.n { grid-column: 1 / -1; } .zx { position: absolute; right: 8px; top: 6px; } .ztl { display: none; } }
 .modal-ov { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
 .modal-ov.open { display: flex; }
 .modal { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; width: min(560px,92vw); max-height: 88vh; overflow: auto; padding: 22px 24px; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
@@ -434,6 +470,96 @@ textarea { line-height: 1.45; }
 /* 17. Focus clavier visible sur ce qui s'ouvre : carte, ligne, barre. */
 .task-card:focus-visible, .task-row:focus-visible, .gantt-bar:focus-visible, .gantt-milestone:focus-visible,
 .event-bar:focus-visible, .week-event-bar:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* 18. Style « Büro-App » (16/12/2026, demande de Peter) : blanc, lignes noires, angles droits, pas d'ombre,
+       Inter en graisse fine, chiffres en mono. L'orange signal est reserve a « aujourd'hui », au retard et au survol.
+       Les couleurs passent par les jetons --kit-* (meme crochet que ThemeDef) : un theme Grist actif reste prioritaire,
+       car il pose ses --kit-* en style en ligne sur <html>. Maquette de reference : mockups/taskflow-bueroapp.html. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 300 600; font-display: swap;
+    src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap;
+    src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTOlOV.woff2) format('woff2'); }
+:root {
+    --ba-ink: #111; --ba-line: #dcdcdc; --ba-muted: #7a7a7a; --ba-hover: #f5f5f5; --ba-signal: #e8410c;
+    --ba-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --kit-accent: #111; --kit-accent-survol: #e8410c; --kit-accent-fond: #f0f0f0;
+    --kit-fond: #fff; --kit-surface: #fff; --kit-surface-2: #f5f5f5;
+    --kit-texte: #111; --kit-texte-2: #7a7a7a; --kit-bord: #dcdcdc;
+    --kit-ok: #0b8a5f; --kit-ok-fond: #e6f3ee; --kit-attention: #f29a00; --kit-attention-fond: #fdf3e0;
+    --kit-alerte: #d0103a; --kit-alerte-fond: #fbe7eb; --kit-info: #2457d6; --kit-info-fond: #e9eefb;
+    --ctl-r: 0px; --seg-r: 0px;
+    --weekend-bg: #f7f4f2;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --ba-ink: #ececec; --ba-line: #333; --ba-muted: #9a9a9a; --ba-hover: #1f1f1f;
+        --kit-accent: #ececec; --kit-accent-fond: #262626;
+        --kit-fond: #141414; --kit-surface: #141414; --kit-surface-2: #1f1f1f;
+        --kit-texte: #ececec; --kit-texte-2: #9a9a9a; --kit-bord: #333;
+        --kit-ok-fond: #10261e; --kit-attention-fond: #2a2110; --kit-alerte-fond: #2a1016; --kit-info-fond: #121b30;
+        --weekend-bg: #1b1918;
+    }
+}
+:root[data-theme="dark"] {
+    --ba-ink: #ececec; --ba-line: #333; --ba-muted: #9a9a9a; --ba-hover: #1f1f1f;
+    --kit-accent: #ececec; --kit-accent-fond: #262626;
+    --kit-fond: #141414; --kit-surface: #141414; --kit-surface-2: #1f1f1f;
+    --kit-texte: #ececec; --kit-texte-2: #9a9a9a; --kit-bord: #333;
+    --weekend-bg: #1b1918;
+}
+body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+/* Angles droits, pas d'ombre (comme la Büro-App 1.2+). Les pastilles d'avatar deviennent des carres. */
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
+/* Barre du haut : ligne noire dessous, titre fin et grand, boutons a filet noir, bouton principal noir. */
+.header { border-bottom: 1px solid var(--ba-ink); background: var(--kit-fond); }
+.header h1, .hz-title-text { font-weight: 300; letter-spacing: -0.02em; font-size: 1.6rem; }
+.header .hz-title svg { display: none; }
+.header .btn, .header .filter-btn, .header .icon-btn, .header .btn-nav, .header .btn-icon, .header select, .search-box input { border-color: var(--ba-ink); }
+.header .btn:hover, .header .filter-btn:hover, .header .icon-btn:hover, .header .btn-nav:hover { color: var(--ba-signal); background: var(--ba-hover); }
+.btn.primary, .btn-primary, .header .btn.primary { background: var(--ba-ink); border-color: var(--ba-ink); color: var(--kit-fond); }
+.btn.primary:hover, .btn-primary:hover, .header .btn.primary:hover { background: var(--ba-signal); border-color: var(--ba-signal); color: #fff; }
+/* Controle segmente : onglets texte, l'actif souligne en noir (comme les registres de la Büro-App). */
+.tf-seg { background: transparent; padding: 0; gap: 18px; }
+.header .tf-seg .btn { padding: 0 2px; height: var(--ctl-h); border-bottom: 3px solid transparent; font-weight: 400; }
+.header .tf-seg .btn:hover { background: transparent; color: var(--ba-signal); }
+.header .tf-seg .btn.active { background: transparent; color: var(--ba-ink); border-bottom-color: var(--ba-ink); }
+.current-period { font-weight: 400; }
+/* Etiquettes : petites capitales espacees ; chiffres : mono. */
+.tf-field-label, .fm-group-label, .filter-section-label, .panel-section-title { color: var(--ba-muted); font-weight: 500; letter-spacing: 0.08em; }
+.panel-count, .last-update { font-family: var(--ba-mono); }
+/* Fiche de tache : filet noir a gauche au lieu de l'ombre. */
+.panel { border-left: 1px solid var(--ba-ink); }
+.panel-header { border-bottom: 1px solid var(--ba-ink); }
+.panel-header .panel-title-edit { font-weight: 400; }
+.tf-modal { border: 1px solid var(--ba-ink); }
+.tf-tray { border-top-color: var(--ba-ink); border-bottom: 1px solid var(--ba-ink); }
+.tf-panel .filter-option:has(input:checked), .tf-panel .filter-check.active, .header .tf-panel .filter-btn.active,
+.header [data-tray-toggle].is-open, .tf-search-toggle.has-filter { background: var(--ba-ink); border-color: var(--ba-ink); color: var(--kit-fond); }
+.task-card:focus-visible, .task-row:focus-visible, .gantt-bar:focus-visible, .gantt-milestone:focus-visible,
+.event-bar:focus-visible, .week-event-bar:focus-visible { outline-color: var(--ba-signal); }
+.demo-badge { background: var(--ba-signal); color: #fff; }
+/* Aujourd'hui en orange signal, week-ends en gris chaud discret (plus de rouge), barres en aplat. */
+.day-cell.today, .month-day.today .day-number, .week-header-cell.today .week-header-date, .mini-day.today, .mini-day.exp.today { background: var(--ba-signal); color: #fff; }
+.grid-cell.today { background: color-mix(in srgb, var(--ba-signal) 6%, transparent); }
+.today-line { background: var(--ba-signal); }
+.today-line::before { color: var(--ba-signal); }
+.day-cell.weekend, .month-header-cell.weekend { color: var(--ba-muted); }
+.gantt-bar.p1, .event-bar.p1, .week-event-bar.p1 { background: var(--danger); }
+.gantt-bar.p2, .event-bar.p2, .week-event-bar.p2 { background: var(--warning); }
+.gantt-bar.p3, .event-bar.p3, .week-event-bar.p3 { background: var(--info); }
+.gantt-bar.p4, .event-bar.p4, .week-event-bar.p4 { background: #8c8c8c; }
+.panel-section-header { background: transparent; }
+/* Les variables des widgets sont rebranchees sur les jetons ci-dessus (le Calendrier redefinissait
+   des valeurs en dur apres son :root, qui ignoraient --kit-*). */
+:root {
+    --primary: var(--kit-accent); --primary-dark: var(--kit-accent-survol); --primary-light: var(--kit-accent-fond);
+    --success: var(--kit-ok); --success-light: var(--kit-ok-fond); --warning: var(--kit-attention); --warning-light: var(--kit-attention-fond);
+    --danger: var(--kit-alerte); --danger-light: var(--kit-alerte-fond); --info: var(--kit-info); --info-light: var(--kit-info-fond);
+    --bg: var(--kit-fond); --card-bg: var(--kit-surface); --surface: var(--kit-surface); --surface-2: var(--kit-surface-2);
+    --text: var(--kit-texte); --text-muted: var(--kit-texte-2); --text-light: var(--ba-muted);
+    --border: var(--kit-bord); --border-dark: var(--ba-ink); --p-50: var(--kit-accent-fond); --p-100: var(--kit-accent-fond);
+}
+.header h1, .hz-title-text { color: var(--ba-ink); }
 /* </taskflow-ui> */
 </style>
 </head>
@@ -444,12 +570,1070 @@ textarea { line-height: 1.45; }
 
 <div class="legend">
   <span id="lgUnit"></span>
-  <span style="margin-left:auto">Saisie du realise par jour - validation par le chef (annuaire) - export Excel</span>
+  <span style="margin-left:auto">Saisie du realise avec heure de debut et de fin - export Excel</span>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 // <taskflow-core> -- GENERE par scripts/build-taskflow.js, NE PAS EDITER ICI
+/* ============================================================================
+ * taskflow-i18n.js — Traduction de l'interface TaskFlow (Übersetzung der Oberfläche)
+ * ----------------------------------------------------------------------------
+ * SOURCE UNIQUE, inlinee AVANT taskflow-core.js dans chaque widget par
+ * scripts/build-taskflow.js (meme bloc <taskflow-core>). Ne pas editer la copie
+ * inlinee : editer CE fichier puis lancer `npm run build:taskflow`.
+ *
+ * Principe : le code des widgets reste ecrit en francais (texte source). Ce module
+ * traduit ce qui est AFFICHE, sans toucher aux donnees ni aux identifiants Grist :
+ *   - noeuds texte et attributs visibles (title, placeholder, aria-label, alt,
+ *     data-tip) du document, au chargement puis a chaque changement du DOM
+ *     (MutationObserver) ;
+ *   - alert / confirm / prompt ;
+ *   - noms de mois et de jours : TF_I18N.months / days / locale, appeles par les
+ *     widgets la ou ils formatent une date (recherche `TF_I18N.` dans les .html).
+ *
+ * Langue : allemand par defaut ; francais reactivable.
+ *   - URL `?lang=fr` ou `?lang=de` (prioritaire, non memorise) ;
+ *   - sinon localStorage `taskflow_lang` (partage par tous les widgets de la page) ;
+ *   - sinon 'de'.
+ * En francais, rien n'est traduit : comportement d'origine strictement identique.
+ *
+ * Dictionnaire : cle = texte francais tel qu'affiche (espaces normalises,
+ * apostrophe typographique ramenee a '), valeur = allemand. Une cle contenant
+ * {0}, {1}… est un MOTIF : chaque {n} capture un morceau variable, reutilisable
+ * (dans n'importe quel ordre, ou pas du tout) dans la traduction.
+ * Un texte inconnu reste tel quel (jamais d'erreur).
+ * ========================================================================== */
+const TF_I18N = (function () {
+    'use strict';
+
+    const STORAGE_KEY = 'taskflow_lang';
+    const LANGS = { de: 'Deutsch', fr: 'Français' };
+    const DEFAULT_LANG = 'de';
+
+    function detectLang() {
+        try {
+            const p = new URLSearchParams(location.search).get('lang');
+            if (p && LANGS[p]) return p;
+        } catch (e) { /* hors navigateur */ }
+        try {
+            const s = localStorage.getItem(STORAGE_KEY);
+            if (s && LANGS[s]) return s;
+        } catch (e) { /* stockage bloque */ }
+        return DEFAULT_LANG;
+    }
+    let lang = (typeof location !== 'undefined') ? detectLang() : DEFAULT_LANG;
+
+    /* ----- Calendrier --------------------------------------------------------- */
+    const CAL = {
+        fr: {
+            locale: 'fr-FR',
+            monthsLong: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+            monthsShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+            monthsAbbr: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+            daysLong: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+            daysShort: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
+        },
+        de: {
+            locale: 'de-DE',
+            monthsLong: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+            monthsShort: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'],
+            monthsAbbr: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+            daysLong: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+            daysShort: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
+        }
+    };
+    const cal = () => CAL[lang] || CAL.fr;
+    function locale() { return cal().locale; }
+    // form : 'long' (Janvier) | 'short' (janv.) | 'abbr' (Jan)
+    function months(form) { return (form === 'short' ? cal().monthsShort : form === 'abbr' ? cal().monthsAbbr : cal().monthsLong).slice(); }
+    // form : 'long' (Dimanche) | 'short' (Dim). Index 0 = dimanche (comme Date.getDay()).
+    function days(form) { return (form === 'long' ? cal().daysLong : cal().daysShort).slice(); }
+    /* ----- Moteur de traduction ---------------------------------------------- */
+    const norm = (s) => String(s).replace(/[  \s]+/g, ' ').replace(/[’ʼ]/g, "'").trim();
+    let exact = null;      // Map cle normalisee -> traduction
+    let patterns = null;   // [{ re, out, need }]
+    const cache = new Map();
+
+    function compile() {
+        exact = new Map();
+        patterns = [];
+        const dict = DICT[lang] || {};
+        for (const k of Object.keys(dict)) {
+            const key = norm(k);
+            if (!/\{\d+\}/.test(key)) { exact.set(key, dict[k]); continue; }
+            const parts = key.split(/(\{\d+\})/);
+            let src = '^', need = '', letters = 0;
+            const order = [];
+            for (const p of parts) {
+                const m = /^\{(\d+)\}$/.exec(p);
+                if (m) { src += '(.*?)'; order.push(+m[1]); }
+                else { src += p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); if (p.length > need.length) need = p; letters += (p.match(/\p{L}/gu) || []).length; }
+            }
+            if (letters < 3 || need.trim().length < 2) continue; // motif trop vague
+            patterns.push({ re: new RegExp(src + '$'), out: dict[k], order: order, need: need });
+        }
+        // Motifs les plus precis d'abord
+        patterns.sort((a, b) => b.need.length - a.need.length);
+        cache.clear();
+    }
+
+    function lookup(core) {
+        const hit = exact.get(core);
+        if (hit !== undefined) return hit;
+        // Meme texte avec une majuscule initiale differente
+        const lc = core.charAt(0).toLowerCase() + core.slice(1);
+        const uc = core.charAt(0).toUpperCase() + core.slice(1);
+        if (lc !== core && exact.has(lc)) { const v = exact.get(lc); return v.charAt(0).toUpperCase() + v.slice(1); }
+        if (uc !== core && exact.has(uc)) { const v = exact.get(uc); return core.charAt(0) === lc.charAt(0) && /^[A-ZÄÖÜ]/.test(v) && !/^[A-ZÄÖÜ][a-zäöüß]+[A-Z]/.test(v) ? v : v; }
+        return undefined;
+    }
+    function viaPattern(core, depth) {
+        depth = depth || 0;
+        for (const p of patterns) {
+            if (core.indexOf(p.need) < 0) continue;
+            const m = p.re.exec(core);
+            if (!m) continue;
+            const vals = {};
+            p.order.forEach((n, i) => {
+                const v = m[i + 1];
+                const t = v && /\p{L}/u.test(v) ? inner(norm(v), depth + 1) : undefined;
+                vals[n] = t !== undefined ? t : v;
+            });
+            return p.out.replace(/\{(\d+)\}/g, (x, n) => (vals[n] !== undefined ? vals[n] : ''));
+        }
+        return undefined;
+    }
+
+    // Traduction d'un morceau (capture d'un motif) : exact, puis motif (2 niveaux au plus), puis affixes.
+    function inner(core, depth) {
+        let r = lookup(core);
+        if (r === undefined && depth < 2) r = viaPattern(core, depth);
+        if (r === undefined) {
+            const m = /^([^\p{L}]*)([\s\S]*?\p{L})([^\p{L}]*)$/u.exec(core);
+            if (m && (m[1] || m[3])) { const c = lookup(m[2]); if (c !== undefined) r = m[1] + c + m[3]; }
+        }
+        return r;
+    }
+    // Traduit une chaine affichee. Retourne la chaine d'origine si rien n'est connu.
+    function t(text) {
+        if (lang === 'fr' || text == null) return text;
+        const s = String(text);
+        if (!/\p{L}/u.test(s)) return s;
+        if (cache.has(s)) return cache.get(s);
+        if (!exact) compile();
+        const lead = /^\s*/.exec(s)[0], trail = /\s*$/.exec(s)[0];
+        const core = norm(s);
+        let r = lookup(core);
+        if (r === undefined) r = viaPattern(core);
+        if (r === undefined) {
+            // Affixes non alphabetiques (puces, nombres, ponctuation, emoji) : « (3) Tâches : » -> traduit le coeur
+            const m = /^([^\p{L}]*)([\s\S]*?\p{L})([^\p{L}]*)$/u.exec(core);
+            if (m && (m[1] || m[3])) {
+                let c = lookup(m[2]);
+                if (c === undefined) c = viaPattern(m[2]);
+                if (c !== undefined) r = m[1] + c + m[3];
+            }
+        }
+        const out = r === undefined ? s : lead + r + trail;
+        if (cache.size > 8000) cache.clear();
+        cache.set(s, out);
+        return out;
+    }
+    // Remplace {0}, {1}… dans une chaine deja traduite : TF_I18N.fmt(t('…{0}…'), x)
+    function fmt(s) { const a = arguments; return String(s).replace(/\{(\d+)\}/g, (x, n) => (a[+n + 1] !== undefined ? a[+n + 1] : x)); }
+
+    /* ----- Traduction du DOM -------------------------------------------------- */
+    const ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-tip'];
+    // TEXTAREA n'est pas ecarte : son placeholder se traduit, son contenu (saisie) jamais (voir doText).
+    const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, NOSCRIPT: 1 };
+    const SKIP_SEL = 'script,style,textarea,code,pre,[contenteditable],[translate="no"],.notranslate';
+    function skipEl(el) {
+        return !!SKIP_TAGS[el.tagName] || el.hasAttribute('contenteditable') || el.getAttribute('translate') === 'no' ||
+            (el.classList && el.classList.contains('notranslate'));
+    }
+    function doText(n) {
+        const v = n.data;
+        if (!v || !/\p{L}/u.test(v)) return;
+        const p = n.parentElement;
+        if (p && p.closest(SKIP_SEL)) return;
+        const r = t(v);
+        if (r !== v) n.data = r;
+    }
+    function doAttrs(el) {
+        for (let i = 0; i < ATTRS.length; i++) {
+            const a = ATTRS[i];
+            const v = el.getAttribute(a);
+            if (!v) continue;
+            const r = t(v);
+            if (r !== v) el.setAttribute(a, r);
+        }
+        if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit') && el.value) {
+            const r = t(el.value);
+            if (r !== el.value) el.value = r;
+        }
+    }
+    function translateTree(root) {
+        if (!root || lang === 'fr') return;
+        if (root.nodeType === 3) { doText(root); return; }
+        if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+        if (root.nodeType === 1) { if (skipEl(root) || (root.parentElement && root.parentElement.closest(SKIP_SEL))) return; doAttrs(root); }
+        const w = document.createTreeWalker(root, 5 /* SHOW_ELEMENT | SHOW_TEXT */, {
+            acceptNode: (n) => (n.nodeType === 1 && skipEl(n) ? 2 /* REJECT */ : 1 /* ACCEPT */)
+        });
+        let n;
+        while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+    }
+    let observer = null;
+    function start() {
+        if (lang === 'fr' || typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+        if (observer) return;
+        try { document.documentElement.setAttribute('lang', lang); } catch (e) { /* rien */ }
+        translateTree(document.documentElement);
+        observer = new MutationObserver((muts) => {
+            for (const m of muts) {
+                if (m.type === 'childList') m.addedNodes.forEach(translateTree);
+                else if (m.type === 'characterData') doText(m.target);
+                else if (m.type === 'attributes' && m.target.nodeType === 1 && !m.target.closest(SKIP_SEL)) {
+                    const v = m.target.getAttribute(m.attributeName);
+                    if (v) { const r = t(v); if (r !== v) m.target.setAttribute(m.attributeName, r); }
+                }
+            }
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+        // Boites natives
+        ['alert', 'confirm'].forEach((fn) => {
+            const orig = window[fn];
+            if (typeof orig !== 'function' || orig.__tfI18n) return;
+            const w = function (msg) { return orig.call(window, t(msg)); };
+            w.__tfI18n = true;
+            window[fn] = w;
+        });
+        if (typeof window.prompt === 'function' && !window.prompt.__tfI18n) {
+            const op = window.prompt;
+            const wp = function (msg, def) { return op.call(window, t(msg), def); };
+            wp.__tfI18n = true;
+            window.prompt = wp;
+        }
+    }
+
+    /* ----- Choix de la langue ------------------------------------------------- */
+    function getLang() { return lang; }
+    function setLang(l) {
+        if (!LANGS[l]) return;
+        try { localStorage.setItem(STORAGE_KEY, l); } catch (e) { /* rien */ }
+        if (l === lang) return;
+        // Retirer ?lang= de l'URL pour que le choix memorise s'applique.
+        try {
+            const u = new URL(location.href);
+            if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.replace(u.toString()); return; }
+        } catch (e) { /* rien */ }
+        location.reload();
+    }
+    // Champ du menu Affichage (format de TF.ui.displayMenu : { label, html }).
+    // translate="no" : le nom de chaque langue s'ecrit dans sa propre langue.
+    function langField() {
+        const opts = Object.keys(LANGS).map(k => '<option value="' + k + '"' + (k === lang ? ' selected' : '') + '>' + LANGS[k] + '</option>').join('');
+        return { label: 'Langue', html: '<select id="langSelect" translate="no" onchange="TF_I18N.setLang(this.value)" title="Langue / Sprache">' + opts + '</select>' };
+    }
+
+    /* ======================================================================
+     * DICTIONNAIRE FR -> DE
+     * ====================================================================== */
+    const DICT = { de: {
+        // __DICT_DE_BEGIN__ (cle = francais affiche, valeur = allemand)
+        "— Aucun filtre —": "— Kein Filter —",
+        "— Tâche racine —": "— Oberste Ebene —",
+        ", le": ", die",
+        ": chacun n'edite que": ": Jede Person bearbeitet nur",
+        ": l'": ": die",
+        ": modifiables par les": ": bearbeitbar durch die",
+        ". Chacun garde la main sur ce qui le concerne ; lecture seule ailleurs.": ". Jede Person behält die Kontrolle über ihre eigenen Daten; sonst nur Lesezugriff.",
+        ". Que faire ?": ". Was tun?",
+        "· {0}% de la capacité": "· {0} % der Kapazität",
+        "· = aucune charge": "· = keine Auslastung",
+        "· = complet / en surcharge": "· = voll / überlastet",
+        "· allocation éditable": "· Zuteilung bearbeitbar",
+        "· capacité": "· Kapazität",
+        "· capacité {0}h ({1}%)": "· Kapazität {0} h ({1} %)",
+        "· feuilles uniquement": "· nur Blattaufgaben",
+        "» (marge = notion globale) — vue Prévu rétablie": "“ (Reserve = globale Größe) — Ansicht „Geplant“ wiederhergestellt",
+        "» de": "“ von",
+        "» doit être une couleur #RRGGBB.": "“ muss eine Farbe im Format #RRGGBB sein.",
+        "(% de la capacité sur la durée)": "(% der Kapazität über die Dauer)",
+        "(= prévu) pour les tâches clôturées sans temps": "(= geplant) für abgeschlossene Aufgaben ohne erfasste Zeit",
+        "(chaine_chefs) et": "(chaine_chefs) und",
+        "(Feuille de temps)": "(Stundenzettel)",
+        "(Feuille de temps) — heures placées dans leur période réelle": "(Stundenzettel) — Stunden im tatsächlichen Zeitraum verbucht",
+        "(heures)": "(Stunden)",
+        "(modifiée)": "(geändert)",
+        "{0} · {1} h cette {2}": "{0} · {1} h in dieser {2}",
+        "{0} actives / {1} total": "{0} aktiv / {1} gesamt",
+        "{0} adresses proposées. Flèches haut et bas pour parcourir, Entrée pour choisir.": "{0} Adressvorschläge. Mit Pfeil hoch/runter blättern, mit Enter auswählen.",
+        "{0} filtre(s) retiré(s) : élément supprimé": "{0} Filter entfernt: Element gelöscht",
+        "{0} h alloué{1}": "{0} h zugeteilt",
+        "{0} j d'avance": "{0} T Vorsprung",
+        "{0} les dates de {1}{2} j": "{0} die Termine um {1}{2} T",
+        "{0} sous-tâches": "{0} Unteraufgaben",
+        "{0} sur {1}": "{0} von {1}",
+        "{0} tâche(s) initialisée(s).": "{0} Aufgabe(n) initialisiert.",
+        "{0} tâche(s) sans charge mais avec estimation + assignés. Répartir l'estimation ÷ nb assignés ?": "{0} Aufgabe(n) ohne Aufwand, aber mit Schätzung und Zuständigen. Schätzung ÷ Anzahl Zuständige verteilen?",
+        "{0} tâches supprimées": "{0} Aufgaben gelöscht",
+        "{0}j retard": "{0} T Verzug",
+        "{0}Marge cette {1} : {2}.": "{0}Reserve in dieser {1}: {2}.",
+        "{1}% de la capacité": "{1} % der Kapazität",
+        "{13} · {14} h — cliquer pour l'aperçu": "{13} · {14} h — klicken für Vorschau",
+        "{2}/{3} terminées": "{2}/{3} erledigt",
+        "{2}% consommé": "{2} % verbraucht",
+        "{3} h allouée{4}": "{3} h zugeteilt",
+        "{6} · {7} tâche{8}": "{6} · {7} Aufgabe(n)",
+        "% capacité": "% Kapazität",
+        "% complété": "% erledigt",
+        "% consommé": "% verbraucht",
+        "% de la capacité": "% der Kapazität",
+        "→ Bloque :": "→ Blockiert:",
+        "↔ Ajuster dates": "↔ Termine anpassen",
+        "↳ Feuilles uniquement": "↳ Nur Blattaufgaben",
+        "+ Ajouter": "+ Hinzufügen",
+        "+ Ajouter une tache...": "+ Aufgabe hinzufügen …",
+        "+ Nouvelle tâche": "+ Neue Aufgabe",
+        "+ Sous-tâche": "+ Unteraufgabe",
+        "+{0} j de retard": "+{0} T Verzug",
+        "> 85% capacité": "> 85 % Kapazität",
+        "◀ Réduire": "◀ Einklappen",
+        "○ Aucune charge —": "○ Keine Auslastung —",
+        "● Proche de la limite —": "● Nahe am Limit —",
+        "● Proche de la limite — {0}% · marge {1} h": "● Nahe am Limit — {0} % · Reserve {1} h",
+        "⚙ Modifier le dashboard": "⚙ Dashboard bearbeiten",
+        "⚠ {0} cellule{1} en surcharge": "⚠ {0} Zelle(n) überlastet",
+        "⚠ {0} tâche{1} chargée{2} sans dates — non planifiée{3}": "⚠ {0} Aufgabe(n) mit Aufwand, aber ohne Termine — nicht eingeplant",
+        "⚠ {0} tâche{1} chargée{2} sans dates — non planifiée{3}.": "⚠ {0} Aufgabe(n) mit Aufwand, aber ohne Termine — nicht eingeplant.",
+        "✓ aucune surcharge sur la fenêtre": "✓ keine Überlastung im Zeitfenster",
+        "✓ Charge maîtrisée —": "✓ Auslastung im Rahmen —",
+        "✓ Charge maîtrisée — {0}% · marge {1} h": "✓ Auslastung im Rahmen — {0} % · Reserve {1} h",
+        "✓ Clôturée le": "✓ Abgeschlossen am",
+        "✓ Clôturée le {1}{2}": "✓ Abgeschlossen am {1}{2}",
+        "✕ Terminer": "✕ Fertig",
+        "1 adresse proposée. Flèche bas puis Entrée pour la choisir.": "1 Adressvorschlag. Pfeil runter und Enter zum Auswählen.",
+        "2 Sem": "2 Wo.",
+        "3 Mois": "3 Monate",
+        "5 Jours": "5 Tage",
+        "6 Mois": "6 Monate",
+        "À faire": "Zu erledigen",
+        "à temps": "pünktlich",
+        "A valider": "Freizugeben",
+        "À venir 14j": "Nächste 14 T",
+        "Abandonner": "Verwerfen",
+        "Abandonner la création ?": "Erstellung verwerfen?",
+        "Action": "Aktion",
+        "Actions": "Aktionen",
+        "Activer l'annuaire (creer la table Entites)": "Verzeichnis aktivieren (Tabelle Entites anlegen)",
+        "Activer la feuille de temps": "Stundenzettel aktivieren",
+        "Activer les portefeuilles": "Portfolios aktivieren",
+        "Actives": "Aktiv",
+        "Actives (non terminées)": "Aktiv (nicht erledigt)",
+        "Actualiser": "Aktualisieren",
+        "Adresse choisie :": "Gewählte Adresse:",
+        "Adresses proposées": "Adressvorschläge",
+        "adresses proposées. Flèches haut et bas pour parcourir, Entrée pour choisir.": "Adressvorschläge. Mit Pfeil hoch/runter blättern, mit Enter auswählen.",
+        "Affichage": "Darstellung",
+        "Agenda": "Kalender",
+        "agent": "Mitarbeitenden",
+        "Agent": "Mitarbeitende/r",
+        "Ajouter": "Hinzufügen",
+        "Ajouter un participant": "Teilnehmende hinzufügen",
+        "Ajouter un tag": "Tag hinzufügen",
+        "Ajouter un tag...": "Tag hinzufügen …",
+        "Ajouter...": "Hinzufügen …",
+        "Ajuster ▸": "Anpassen ▸",
+        "Ajuster la vue aux tâches": "Ansicht an Aufgaben anpassen",
+        "Ajustez heures, dates ou assignation.": "Passen Sie Stunden, Termine oder Zuweisung an.",
+        "Aligner les dates du parent sur min/max des descendants": "Termine der übergeordneten Aufgabe an Min./Max. der Unteraufgaben ausrichten",
+        "Allouer en": "Zuteilen in",
+        "An": "Jahr",
+        "Analyse besoins": "Bedarfsanalyse",
+        "Analyste": "Analyst/in",
+        "Année": "Jahr",
+        "annuaire actif": "Verzeichnis aktiv",
+        "Annuler": "Abbrechen",
+        "août": "Aug.",
+        "Août": "August",
+        "API backend": "Backend-API",
+        "API v2": "API v2",
+        "App Mobile": "Mobile App",
+        "Application :": "Anwendung:",
+        "Application TaskFlow — manifest principal": "TaskFlow-Anwendung — Hauptmanifest",
+        "Application...": "Wird angewendet …",
+        "Applique les droits de toute la suite (qui peut modifier quoi),": "Wendet die Rechte der gesamten Suite an (wer was ändern darf),",
+        "Appliquer": "Anwenden",
+        "Artefact #{0} non trouvé": "Artefakt #{0} nicht gefunden",
+        "Artefacts": "Artefakte",
+        "assigné": "zugewiesen",
+        "Assigné": "Zuständig",
+        "Assigner un membre": "Mitglied zuweisen",
+        "assignes": "Zuständigen",
+        "Assignés": "Zuständige",
+        "au-dessus de la capacité ({1} h)": "über der Kapazität ({1} h)",
+        "Aucun artefact assigné à la route": "Kein Artefakt der Route zugeordnet",
+        "Aucun artefact assigné à la route {0}": "Kein Artefakt der Route {0} zugeordnet",
+        "Aucun descendant avec dates": "Keine Unteraufgabe mit Terminen",
+        "Aucun événement — cliquez un jour pour en créer un": "Keine Termine — klicken Sie auf einen Tag, um einen anzulegen",
+        "Aucun événement ne correspond aux filtres": "Kein Termin entspricht den Filtern",
+        "Aucun membre": "Kein Mitglied",
+        "Aucun membre actif": "Kein aktives Mitglied",
+        "Aucun membre dans la table Team": "Keine Mitglieder in der Tabelle Team",
+        "Aucun membre Team": "Keine Team-Mitglieder",
+        "Aucun moyen d'interroger le réseau.": "Keine Netzwerkabfrage möglich.",
+        "Aucun projet": "Kein Projekt",
+        "Aucun projet actif": "Kein aktives Projekt",
+        "Aucun projet n'est rattaché à un portefeuille — tout apparaît sous « Sans portefeuille ». Affectez vos projets dans la table": "Kein Projekt ist einem Portfolio zugeordnet — alles erscheint unter „Ohne Portfolio“. Ordnen Sie Ihre Projekte in der Tabelle zu:",
+        "Aucun résultat": "Keine Ergebnisse",
+        "aucun texte lisible sur l'action": "kein lesbarer Text auf der Aktion",
+        "aucun texte lisible sur l'action {0}": "kein lesbarer Text auf der Aktion {0}",
+        "Aucune": "Keine",
+        "Aucune adresse proposée : elle sera enregistrée telle que vous l'avez saisie.": "Kein Adressvorschlag: Die Adresse wird so gespeichert, wie Sie sie eingegeben haben.",
+        "Aucune application trouvée dans la table Artefacts": "Keine Anwendung in der Tabelle Artefacts gefunden",
+        "Aucune autre table dans ce document": "Keine weitere Tabelle in diesem Dokument",
+        "Aucune charge datée à planifier": "Kein terminierter Aufwand zu planen",
+        "Aucune dépendance — liez des tâches amont via le panneau d'une tâche.": "Keine Abhängigkeiten — verknüpfen Sie Vorgänger über das Aufgabenfenster.",
+        "Aucune donnée": "Keine Daten",
+        "Aucune échéance proche": "Keine anstehenden Fälligkeiten",
+        "Aucune entite d'organisation.": "Keine Organisationseinheit.",
+        "Aucune feuille de ton equipe pour l'instant.": "Noch keine Stundenzettel deines Teams.",
+        "Aucune indisponibilité.": "Keine Abwesenheiten.",
+        "aucune marge dans l'équipe": "keine Reserve im Team",
+        "Aucune sous-tâche. Décomposez cette tâche en étapes planifiables.": "Keine Unteraufgaben. Zerlegen Sie diese Aufgabe in planbare Schritte.",
+        "Aucune table de tâches dans ce document": "Keine Aufgabentabelle in diesem Dokument",
+        "Aucune tâche": "Keine Aufgaben",
+        "Aucune tâche {0} sur cette période.": "Keine Aufgaben {0} in diesem Zeitraum.",
+        "Aucune tâche à initialiser (estimation + assignés requis, charge vide).": "Keine Aufgabe zu initialisieren (Schätzung + Zuständige nötig, Aufwand leer).",
+        "Aucune tâche à planifier": "Keine Aufgaben zu planen",
+        "Aucune tâche datée sur cette fenêtre.": "Keine terminierte Aufgabe in diesem Zeitfenster.",
+        "Aucune tâche n'a de dates": "Keine Aufgabe hat Termine",
+        "Aucune tâche ne correspond": "Keine passende Aufgabe",
+        "Aucune tâche ne correspond aux filtres ou à la recherche.": "Keine Aufgabe entspricht den Filtern oder der Suche.",
+        "Aucune tâche planifiée ne correspond à la recherche.": "Keine geplante Aufgabe entspricht der Suche.",
+        "Aucune tâche planifiée ne passe les filtres actifs : retirez-en un ci-dessus.": "Keine geplante Aufgabe passt zu den aktiven Filtern: Entfernen Sie oben einen Filter.",
+        "Aucune tâche sur cette période": "Keine Aufgaben in diesem Zeitraum",
+        "Aucune tache. Ajoute-en une ci-dessous.": "Keine Aufgaben. Füge unten eine hinzu.",
+        "aucune valeur conforme pour «": "kein gültiger Wert für „",
+        "aucune valeur conforme pour « {0} »": "kein gültiger Wert für „{0}“",
+        "Aucune valeur conforme pour une variable : thème refusé :": "Kein gültiger Wert für eine Variable: Design abgelehnt:",
+        "Aucune valeur conforme pour une variable : thème refusé : {0}": "Kein gültiger Wert für eine Variable: Design abgelehnt: {0}",
+        "Aucune vue": "Keine Ansicht",
+        "Auj.": "Heute",
+        "Aujourd'hui": "Heute",
+        "avec sa sous-tâche": "mit ihrer Unteraufgabe",
+        "avec ses": "mit ihren",
+        "avec ses {0} sous-tâches": "mit ihren {0} Unteraufgaben",
+        "Avril": "April",
+        "Barres": "Balken",
+        "Basse": "Niedrig",
+        "Bloque :": "Blockiert:",
+        "Cahier des charges": "Lastenheft",
+        "Calendrier": "Kalender",
+        "Cap./sem": "Kap./Wo.",
+        "Capacite": "Kapazität",
+        "Capacité & disponibilités": "Kapazität & Verfügbarkeit",
+        "Capacité & indisponibilités": "Kapazität & Abwesenheiten",
+        "capacité disponible (plus vert = plus de marge)": "verfügbare Kapazität (grüner = mehr Reserve)",
+        "Capacité équipe": "Teamkapazität",
+        "Capacité hebdomadaire": "Wochenkapazität",
+        "capacité réduite": "reduzierte Kapazität",
+        "Capacité/sem": "Kapazität/Woche",
+        "caractères pour chercher.": "Zeichen ein, um zu suchen.",
+        "Ce qui a été saisi sera perdu.": "Die Eingaben gehen verloren.",
+        "Ce qui sera pose (apercu exact)": "Was gesetzt wird (genaue Vorschau)",
+        "Cette tâche a": "Diese Aufgabe hat",
+        "Cette tâche a {0}. Que faire ?": "Diese Aufgabe hat {0}. Was tun?",
+        "Changer la couleur du membre": "Farbe des Mitglieds ändern",
+        "Changer la couleur du projet": "Farbe des Projekts ändern",
+        "Charge": "Aufwand",
+        "Charge (h)": "Aufwand (h)",
+        "Charge agregee par unite, periode courante — detail temporel par personne dans le widget Plan": "Aufwand je Einheit, aktueller Zeitraum — zeitliche Details pro Person im Widget Plan",
+        "Charge équipe": "Teamauslastung",
+        "charge OK": "Auslastung OK",
+        "charge OK (< 85%)": "Auslastung OK (< 85 %)",
+        "Charge par personne": "Aufwand pro Person",
+        "chargée": "mit Aufwand",
+        "Chargement": "Wird geladen",
+        "Chargement des artefacts...": "Artefakte werden geladen …",
+        "Chargement:": "Wird geladen:",
+        "Chargement...": "Wird geladen …",
+        "Chargement…": "Wird geladen …",
+        "Checklist": "Checkliste",
+        "Chef": "Vorgesetzte/r",
+        "chef : {0}": "Leitung: {0}",
+        "chef de projet": "Projektleitung",
+        "Chef de projet": "Projektleiter",
+        "Cheffe de projet": "Projektleiterin",
+        "chefs": "Vorgesetzten",
+        "chefs au-dessus": "Vorgesetzten darüber",
+        "Code postal": "Postleitzahl",
+        "Commune": "Gemeinde",
+        "Composants actifs": "Aktive Komponenten",
+        "Compter uniquement les feuilles (éviter le double-compte parent + enfants)": "Nur Blattaufgaben zählen (Doppelzählung von Eltern + Kindern vermeiden)",
+        "Configurer": "Konfigurieren",
+        "Configurer les droits (annuaire)": "Rechte konfigurieren (Verzeichnis)",
+        "Configurer les droits selon l'annuaire": "Rechte gemäß Verzeichnis konfigurieren",
+        "Confirmer": "Bestätigen",
+        "Confirmer le déplacement": "Verschieben bestätigen",
+        "Connecte": "Angemeldet",
+        "Connexion à Grist...": "Verbindung zu Grist …",
+        "Consolidé (avec sous-tâches)": "Konsolidiert (mit Unteraufgaben)",
+        "Correction bugs": "Fehlerbehebung",
+        "Couleur": "Farbe",
+        "Couleur des barres": "Farbe der Balken",
+        "Couleur des cartes": "Farbe der Karten",
+        "Couleur des événements": "Farbe der Termine",
+        "Couleur invalide :": "Ungültige Farbe:",
+        "Couleur invalide : {0}": "Ungültige Farbe: {0}",
+        "Création impossible (droits ?)": "Anlegen nicht möglich (Rechte?)",
+        "Créé le": "Erstellt am",
+        "Créée": "Angelegt",
+        "Créer": "Anlegen",
+        "Créer la tâche": "Aufgabe anlegen",
+        "Créez la première tâche, puis déplacez-la d'une colonne à l'autre.": "Legen Sie die erste Aufgabe an und ziehen Sie sie dann von Spalte zu Spalte.",
+        "Créez une première tâche avec des dates pour la voir apparaître sur la timeline.": "Legen Sie eine erste Aufgabe mit Terminen an, damit sie auf der Zeitachse erscheint.",
+        "Critères d'acceptation": "Abnahmekriterien",
+        "Critères d'acceptation...": "Abnahmekriterien …",
+        "Critique": "Kritisch",
+        "Cycle détecté — choix impossible": "Zyklus erkannt — Auswahl nicht möglich",
+        "Dans": "In",
+        "Dans {0}j": "In {0} T",
+        "Dashboard IA": "KI-Dashboard",
+        "Data engineer": "Data Engineer",
+        "Date": "Datum",
+        "daté": "terminiert",
+        "Dates": "Termine",
+        "Dates mises à jour": "Termine aktualisiert",
+        "Dates mises à jour (+{0} tâche{1} liée{2})": "Termine aktualisiert (+{0} verknüpfte Aufgabe(n))",
+        "Dates mises à jour (+{0} tâches liées)": "Termine aktualisiert (+{0} verknüpfte Aufgaben)",
+        "Début": "Beginn",
+        "déc.": "Dez.",
+        "Décaler": "Verschieben",
+        "Décembre": "Dezember",
+        "demi-journees": "Halbtage",
+        "demi-journees ({0} h/jour)": "Halbtage ({0} h/Tag)",
+        "Demo": "Demo",
+        "Démo": "Demo",
+        "Démo v1": "Demo v1",
+        "Dépendances": "Abhängigkeiten",
+        "Dépendances...": "Abhängigkeiten …",
+        "Déplier": "Ausklappen",
+        "dérivés de l'annuaire": "aus dem Verzeichnis abgeleitet",
+        "Dès le": "Ab",
+        "Dès le {0}": "Ab {0}",
+        "Description": "Beschreibung",
+        "Design UI": "UI-Design",
+        "Détacher": "Lösen",
+        "Détail": "Detail",
+        "Détail des 3 périmètres": "Details der 3 Bereiche",
+        "Détails": "Details",
+        "Dev Backend": "Backend-Entwicklung",
+        "Développement frontend": "Frontend-Entwicklung",
+        "Developpeur": "Entwickler",
+        "Développeur": "Entwickler",
+        "Dimanche": "Sonntag",
+        "direction": "Direktion",
+        "Direction Technique": "Technische Leitung",
+        "Directrice": "Direktorin",
+        "Dispo": "Verfügbar",
+        "Dispo équipe": "Teamverfügbarkeit",
+        "Dispo indisponible en groupement «": "„Verfügbar“ ist nicht möglich bei Gruppierung „",
+        "Dispo indisponible en groupement « {0} » (marge = notion globale) — vue Prévu rétablie": "„Verfügbar“ ist bei Gruppierung „{0}“ nicht möglich (Reserve = globale Größe) — Ansicht „Geplant“ wiederhergestellt",
+        "Disponibilité pendant la période (0 = absent, 50 = mi-temps)": "Verfügbarkeit im Zeitraum (0 = abwesend, 50 = halbtags)",
+        "Disponibilites": "Verfügbarkeiten",
+        "Document en lecture seule": "Dokument schreibgeschützt",
+        "Documentation": "Dokumentation",
+        "Donut": "Ring",
+        "Droits": "Rechte",
+        "Droits ACTIFS :": "AKTIVE Rechte:",
+        "Droits poses :": "Gesetzte Rechte:",
+        "du {0} au {1}": "vom {0} bis {1}",
+        "Échéance": "Fälligkeit",
+        "Échéance décalée pour conserver la durée.": "Fälligkeit verschoben, um die Dauer beizubehalten.",
+        "Échéances": "Fälligkeiten",
+        "Ecriture refusee :": "Schreiben abgelehnt:",
+        "Effacer la recherche": "Suche löschen",
+        "Effacer les filtres": "Filter zurücksetzen",
+        "Effectif": "Personalbestand",
+        "Elle cree la table": "Sie legt die Tabelle an",
+        "Elle cree les tables": "Sie legt die Tabellen an",
+        "elle sera enregistrée telle quelle.": "sie wird unverändert gespeichert.",
+        "Email": "E-Mail",
+        "emails": "E-Mails",
+        "En cours": "In Bearbeitung",
+        "en retard": "überfällig",
+        "En retard": "Überfällig",
+        "En revue": "In Prüfung",
+        "en surcharge": "überlastet",
+        "Enregistré": "Gespeichert",
+        "Enregistrer": "Speichern",
+        "Enregistrer les filtres, le tri, la couleur et le niveau actuels sous ce nom": "Aktuelle Filter, Sortierung, Farbe und Ebene unter diesem Namen speichern",
+        "Entite": "Einheit",
+        "Entites": "Einheiten",
+        "equipe": "Team",
+        "Équipe": "Team",
+        "Equipe Data": "Data-Team",
+        "Equipe Web": "Web-Team",
+        "Erreur": "Fehler",
+        "Erreur :": "Fehler:",
+        "Erreur activation :": "Fehler bei der Aktivierung:",
+        "Erreur ajout": "Fehler beim Hinzufügen",
+        "Erreur ajustement": "Fehler beim Anpassen",
+        "Erreur couleur membre": "Fehler bei der Mitgliedsfarbe",
+        "Erreur couleur projet": "Fehler bei der Projektfarbe",
+        "Erreur création": "Fehler beim Anlegen",
+        "Erreur de création": "Fehler beim Anlegen",
+        "Erreur de mise à jour": "Fehler beim Aktualisieren",
+        "Erreur de rattachement": "Fehler beim Verknüpfen",
+        "Erreur de sauvegarde": "Fehler beim Speichern",
+        "Erreur de suppression": "Fehler beim Löschen",
+        "Erreur déplacement": "Fehler beim Verschieben",
+        "Erreur export PNG": "Fehler beim PNG-Export",
+        "Erreur mise à jour couleur": "Fehler beim Aktualisieren der Farbe",
+        "Erreur sauvegarde": "Fehler beim Speichern",
+        "Erreur suppression": "Fehler beim Löschen",
+        "estimé": "geschätzt",
+        "Estimé": "Geschätzt",
+        "Estimer": "Schätzen",
+        "Estimer la charge des tâches sans charge à partir de leur estimation ÷ nb assignés": "Aufwand von Aufgaben ohne Aufwand aus Schätzung ÷ Anzahl Zuständige ableiten",
+        "et décaler": "und verschieben",
+        "et les": "und die",
+        "Étaler la charge sur les jours ouvrés (lun-ven) seulement": "Aufwand nur auf Werktage (Mo–Fr) verteilen",
+        "Etat indeterminable :": "Status nicht bestimmbar:",
+        "Export": "Export",
+        "Export CSV généré.": "CSV-Export erstellt.",
+        "Export Excel (CSV)": "Excel-Export (CSV)",
+        "Export PNG réussi": "PNG-Export erfolgreich",
+        "Exporter": "Exportieren",
+        "Exporter le plan en CSV (COPIL)": "Plan als CSV exportieren (Lenkungsausschuss)",
+        "Fermer": "Schließen",
+        "Fermer sans créer": "Schließen ohne Anlegen",
+        "Fermer sans créer la tâche ?": "Schließen, ohne die Aufgabe anzulegen?",
+        "Feuille de temps": "Stundenzettel",
+        "Feuille rejetee": "Stundenzettel abgelehnt",
+        "Feuille validee": "Stundenzettel freigegeben",
+        "Feuilles": "Stundenzettel",
+        "Feuilles de temps": "Stundenzettel",
+        "feuilles-de-temps.csv": "stundenzettel.csv",
+        "Février": "Februar",
+        "Filtre composant": "Komponentenfilter",
+        "filtre(s) retiré(s) : élément supprimé": "Filter entfernt: Element gelöscht",
+        "Filtres": "Filter",
+        "Filtres actifs": "Aktive Filter",
+        "Formation équipe": "Teamschulung",
+        "Glissez une tâche ici": "Aufgabe hierher ziehen",
+        "Granularité": "Granularität",
+        "Grouper": "Gruppieren",
+        "Grouper par": "Gruppieren nach",
+        "h — cliquer pour l'aperçu": "h — klicken für Vorschau",
+        "h alloué": "h zugeteilt",
+        "h au-dessus de la capacité (": "h über der Kapazität (",
+        "h cette": "h in dieser",
+        "h disponibles": "h verfügbar",
+        "h planifiées": "h geplant",
+        "h réalisées": "h geleistet",
+        "Haute": "Hoch",
+        "Héritée du mode «": "Übernommen aus Modus „",
+        "Héritée du mode « {0} »": "Übernommen aus Modus „{0}“",
+        "heures": "Stunden",
+        "Heures": "Stunden",
+        "Hotfix critique": "Kritischer Hotfix",
+        "Identifiant BAN": "BAN-Kennung",
+        "Il y a {0}j": "Vor {0} T",
+        "Image PNG": "PNG-Bild",
+        "Impossible de t'identifier dans la table Team.": "Du konntest in der Tabelle Team nicht zugeordnet werden.",
+        "Imprimer / PDF": "Drucken / PDF",
+        "Inclure terminé": "Erledigte einbeziehen",
+        "Indispo": "Abwesend",
+        "Indisponibilités (congés, fériés, temps partiel)": "Abwesenheiten (Urlaub, Feiertage, Teilzeit)",
+        "Indisponible : le filtre « Niveau » prime sur ce reglage": "Nicht verfügbar: Der Filter „Ebene“ hat Vorrang vor dieser Einstellung",
+        "Init. charges": "Aufwand init.",
+        "Initialisation de TaskFlow...": "TaskFlow wird initialisiert …",
+        "Initialiser la charge": "Aufwand initialisieren",
+        "Initialiser la charge des tâches sans charge depuis estimationH ÷ nb assignés": "Aufwand von Aufgaben ohne Aufwand aus estimationH ÷ Anzahl Zuständige initialisieren",
+        "j": "T",
+        "j d'avance": "T Vorsprung",
+        "j de retard": "T Verzug",
+        "Jalon": "Meilenstein",
+        "Janvier": "Januar",
+        "Jeudi": "Donnerstag",
+        "jours": "Tage",
+        "jours ({0} h/jour)": "Tage ({0} h/Tag)",
+        "Jours ouvrés": "Werktage",
+        "Juillet": "Juli",
+        "Juin": "Juni",
+        "Jusqu'au": "Bis",
+        "Jusqu'au {0}": "Bis {0}",
+        "L'échéance ne peut pas précéder le début : elle est alignée sur le début.": "Die Fälligkeit darf nicht vor dem Beginn liegen: Sie wird auf den Beginn gesetzt.",
+        "La date de début ne peut pas dépasser la date de fin": "Das Startdatum darf nicht nach dem Enddatum liegen",
+        "La feuille de temps n'est pas encore activee sur ce document.": "Der Stundenzettel ist in diesem Dokument noch nicht aktiviert.",
+        "La fin doit être après le début.": "Das Ende muss nach dem Beginn liegen.",
+        "La graine «": "Der Ausgangswert „",
+        "La graine « {0} » doit être une couleur #RRGGBB.": "Der Ausgangswert „{0}“ muss eine Farbe im Format #RRGGBB sein.",
+        "La graine « principal » est obligatoire.": "Der Ausgangswert „principal“ ist erforderlich.",
+        "La recherche d'adresse ne répond pas : saisissez l'adresse en entier,": "Die Adresssuche antwortet nicht: Geben Sie die vollständige Adresse ein,",
+        "La recherche d'adresse ne répond pas : saisissez l'adresse en entier, elle sera enregistrée telle quelle.": "Die Adresssuche antwortet nicht: Geben Sie die vollständige Adresse ein, sie wird unverändert gespeichert.",
+        "La supprimer seule (les sous-tâches deviennent des tâches)": "Nur diese löschen (Unteraufgaben werden zu eigenständigen Aufgaben)",
+        "Langue": "Sprache",
+        "Latitude": "Breitengrad",
+        "Le drag manuel est limité à la même fratrie": "Manuelles Ziehen ist auf Aufgaben derselben Ebene beschränkt",
+        "Le mode vaut « clair » ou « sombre ».": "Der Modus ist „clair“ (hell) oder „sombre“ (dunkel).",
+        "Le titre est requis": "Der Titel ist erforderlich",
+        "Lecture seule — vos droits ne permettent pas la modification": "Schreibgeschützt — Ihre Rechte erlauben keine Änderungen",
+        "Lecture seule : modification non autorisee": "Schreibgeschützt: Änderung nicht erlaubt",
+        "les dates de": "die Termine um",
+        "Les droits du temps ne sont posés que si la Feuille de temps est activée.": "Rechte für Zeiterfassung werden nur gesetzt, wenn der Stundenzettel aktiviert ist.",
+        "les siennes": "die eigenen",
+        "Les tâches de la liste sont planifiées à d'autres dates.": "Die Aufgaben der Liste sind zu anderen Terminen geplant.",
+        "Libellé": "Bezeichnung",
+        "Libellé (ex. Congés)": "Bezeichnung (z. B. Urlaub)",
+        "liée": "verknüpft",
+        "Lier un objet": "Objekt verknüpfen",
+        "Lieu": "Ort",
+        "Ligne": "Zeile",
+        "Limite": "Limit",
+        "Liste": "Liste",
+        "Livraison": "Auslieferung",
+        "Livraison MVP": "MVP-Auslieferung",
+        "Longitude": "Längengrad",
+        "Lundi": "Montag",
+        "Ma semaine": "Meine Woche",
+        "Mairie de Marseille, 13001 Marseille": "Rathaus Marseille, 13001 Marseille",
+        "Manuel": "Manuell",
+        "Maquettes UI/UX": "UI/UX-Entwürfe",
+        "Mardi": "Dienstag",
+        "Marge cette": "Reserve in dieser",
+        "Marquer comme terminée": "Als erledigt markieren",
+        "Mars": "März",
+        "Membre": "Mitglied",
+        "Mercredi": "Mittwoch",
+        "Métrique": "Kennzahl",
+        "Mi-temps": "Halbtags",
+        "Migration DB": "DB-Migration",
+        "Mis à jour:": "Aktualisiert:",
+        "Mis à jour: {0} · feuilles uniquement": "Aktualisiert: {0} · nur Blattaufgaben",
+        "Mis à jour: {0}{1}": "Aktualisiert: {0}{1}",
+        "Mobilité": "Mobilität",
+        "Mode": "Modus",
+        "Mode demo sans donnees.": "Demomodus ohne Daten.",
+        "Modèle de données": "Datenmodell",
+        "Modification refusee par vos droits": "Änderung durch Ihre Rechte abgelehnt",
+        "Modifier": "Bearbeiten",
+        "Mois": "Monat",
+        "Moyenne": "Mittel",
+        "Navigation entre les tâches": "Navigation zwischen Aufgaben",
+        "Niveau": "Ebene",
+        "Niveau affiché — Tous = arbre ; Actions = tâches sans sous-tâche (feuilles) ; Synthèses = tâches qui regroupent des sous-tâches (parents)": "Angezeigte Ebene — Alle = Baum; Aktionen = Aufgaben ohne Unteraufgaben (Blätter); Sammelaufgaben = Aufgaben, die Unteraufgaben bündeln (Eltern)",
+        "Nom": "Name",
+        "Nom de la vue": "Name der Ansicht",
+        "Nom du jalon...": "Name des Meilensteins …",
+        "Non": "Nein",
+        "non trouvé": "nicht gefunden",
+        "Nouvelle entite": "Neue Einheit",
+        "Nouvelle personne": "Neue Person",
+        "Nouvelle tâche": "Neue Aufgabe",
+        "Novembre": "November",
+        "Objets liés": "Verknüpfte Objekte",
+        "Octobre": "Oktober",
+        "Options d'affichage": "Darstellungsoptionen",
+        "Ordre du jour": "Tagesordnung",
+        "Organigramme": "Organigramm",
+        "organisation": "Organisation",
+        "Oui": "Ja",
+        "Ouvrez d'abord le Kanban ou le Gantt sur ce document : ils créent les tables TaskFlow. Le Dashboard s'alimentera ensuite tout seul.": "Öffnen Sie zuerst das Kanban oder das Gantt in diesem Dokument: Sie legen die TaskFlow-Tabellen an. Das Dashboard füllt sich danach von selbst.",
+        "Ouvrir la tâche parent": "Übergeordnete Aufgabe öffnen",
+        "Par priorité": "Nach Priorität",
+        "Par statut": "Nach Status",
+        "Parent": "Übergeordnet",
+        "Parent :": "Übergeordnet:",
+        "Participants": "Teilnehmende",
+        "Passé": "Erfasst",
+        "Perf frontend": "Frontend-Performance",
+        "période": "Zeitraum",
+        "Période": "Zeitraum",
+        "Periode courante": "Aktueller Zeitraum",
+        "Période précédente": "Vorheriger Zeitraum",
+        "Période suivante": "Nächster Zeitraum",
+        "Périodes": "Zeiträume",
+        "Personne": "Person",
+        "Personnes": "Personen",
+        "pic {0}": "Spitze {0}",
+        "Pilotage / coordination": "Steuerung / Koordination",
+        "Plan - TaskFlow": "Plan - TaskFlow",
+        "Plan de charge": "Auslastungsplan",
+        "plan-de-charge-{0}.csv": "auslastungsplan-{0}.csv",
+        "planifiée": "eingeplant",
+        "Pluri": "Mehrj.",
+        "Pluriannuel": "Mehrjährig",
+        "Plus d'actions": "Weitere Aktionen",
+        "Points à traiter": "Zu besprechende Punkte",
+        "Portail & services": "Portal & Dienste",
+        "Porte d'interface en échec : thème refusé (": "Kontrastprüfung fehlgeschlagen: Design abgelehnt (",
+        "Porte d'interface en échec : thème refusé ({0}, {1}, {2} pour un seuil de {3})": "Kontrastprüfung fehlgeschlagen: Design abgelehnt ({0}, {1}, {2} bei einem Schwellenwert von {3})",
+        "porte(s) en échec après correction :": "Prüfung(en) nach Korrektur fehlgeschlagen:",
+        "porte(s) en échec après correction : {0}": "Prüfung(en) nach Korrektur fehlgeschlagen: {0}",
+        "Portefeuille": "Portfolio",
+        "Portefeuilles": "Portfolios",
+        "Portefeuilles activés. Affectez les projets dans la table « Projects » (colonne Portefeuille).": "Portfolios aktiviert. Ordnen Sie die Projekte in der Tabelle „Projects“ zu (Spalte Portefeuille).",
+        "Pour proposer des adresses, les caractères saisis sont envoyés à la Géoplateforme,": "Für Adressvorschläge werden die eingegebenen Zeichen an die Géoplateforme gesendet,",
+        "Pour proposer des adresses, les caractères saisis sont envoyés à la Géoplateforme, service de l'État.": "Für Adressvorschläge werden die eingegebenen Zeichen an die Géoplateforme, einen Dienst des französischen Staates, gesendet.",
+        "pour un seuil de": "bei einem Schwellenwert von",
+        "Préparation export...": "Export wird vorbereitet …",
+        "Prérequis": "Voraussetzungen",
+        "Prerequis :": "Voraussetzungen:",
+        "Preset": "Vorauswahl",
+        "Prévu": "Geplant",
+        "priorité": "Priorität",
+        "Priorité": "Priorität",
+        "Priorités": "Prioritäten",
+        "Progression": "Fortschritt",
+        "Projet": "Projekt",
+        "Projet / imputation": "Projekt / Kontierung",
+        "Projet/Imputation": "Projekt/Kontierung",
+        "Projets": "Projekte",
+        "proprietaire": "Dokumenteigentümer",
+        "Proto mobile v1": "Mobiler Prototyp v1",
+        "Rattachements": "Verknüpfungen",
+        "Rattacher cette tâche à une ligne d'une autre table nécessite la table « Rattachements », créée automatiquement (sans impact sur l'existant). La créer maintenant ?": "Um diese Aufgabe mit einer Zeile einer anderen Tabelle zu verknüpfen, wird die Tabelle „Rattachements“ benötigt (wird automatisch angelegt, ohne Auswirkung auf Bestehendes). Jetzt anlegen?",
+        "Réaffecter «": "Neu zuweisen: „",
+        "Réaffecter « {0} » de {1} à {2}": "„{0}“ von {1} an {2} neu zuweisen",
+        "Réaffecter à un membre (sa marge est indiquée)": "Einem Mitglied neu zuweisen (Reserve wird angezeigt)",
+        "Realise": "Ist",
+        "réalisé": "geleistet",
+        "Réalisé": "Ist",
+        "réalisé = temps passé saisi ·": "Ist = erfasste Zeit ·",
+        "réalisée": "geleistet",
+        "Recherche en cours…": "Suche läuft …",
+        "Rechercher": "Suchen",
+        "Rechercher...": "Suchen …",
+        "Refonte Portail": "Portal-Relaunch",
+        "Refuse :": "Abgelehnt:",
+        "Regrouper la charge par portefeuille nécessite la table « Portefeuilles » et la colonne « Projects.portefeuille ». Les créer maintenant ? (rétro-compatible, sans impact sur l'existant)": "Die Gruppierung des Aufwands nach Portfolio benötigt die Tabelle „Portefeuilles“ und die Spalte „Projects.portefeuille“. Jetzt anlegen? (abwärtskompatibel, ohne Auswirkung auf Bestehendes)",
+        "Réinitialiser": "Zurücksetzen",
+        "REJETEE - a corriger et resoumettre": "ABGELEHNT – korrigieren und erneut einreichen",
+        "Rejeter": "Ablehnen",
+        "Renseigne les deux dates.": "Gib beide Daten an.",
+        "Renseignez la charge par personne + des dates sur les tâches.": "Erfassen Sie den Aufwand pro Person und Termine an den Aufgaben.",
+        "Renseignez un début et une échéance pour les voir sur la timeline.": "Geben Sie Beginn und Fälligkeit an, damit sie auf der Zeitachse erscheinen.",
+        "Replier": "Einklappen",
+        "Réponse": "Antwort",
+        "Réponse {0}": "Antwort {0}",
+        "Réseau indisponible.": "Netzwerk nicht verfügbar.",
+        "Reserve au proprietaire du document.": "Nur für Dokumenteigentümer.",
+        "Résorber : réduire les heures, replanifier les dates, ou réaffecter (⇄).": "Abbauen: Stunden reduzieren, Termine verschieben oder neu zuweisen (⇄).",
+        "Responsable": "Verantwortlich",
+        "Responsable exploitation": "Betriebsleiter/in",
+        "Ressource": "Ressource",
+        "Reste": "Rest",
+        "Retirer": "Entfernen",
+        "Retirer les droits": "Rechte entfernen",
+        "Retour": "Zurück",
+        "Retrait...": "Wird entfernt …",
+        "Réunion": "Besprechung",
+        "Réunion client": "Kundentermin",
+        "Réversible": "Umkehrbar",
+        "Revue de code": "Code-Review",
+        "Role": "Rolle",
+        "Rôle": "Rolle",
+        "Routes API": "API-Routen",
+        "Saisi via la Feuille de temps": "Über den Stundenzettel erfasst",
+        "Saisie du realise par jour - export Excel": "Tägliche Zeiterfassung – Excel-Export",
+        "Saisie du realise avec heure de debut et de fin - export Excel": "Zeiterfassung mit Von- und Bis-Zeit – Excel-Export",
+        "Saisies": "Einträge",
+        "+ Nouveau projet": "+ Neues Projekt",
+        "Nouveau projet": "Neues Projekt",
+        "Supprimer dans Grist": "Löschen in Grist",
+        "La suppression se fait dans Grist (table Projects), car des taches et des LV sont rattaches au projet.": "Löschen geht in Grist (Tabelle Projects), weil Aufgaben und LVs am Projekt hängen.",
+        "en cours": "laufend",
+        "termines": "abgeschlossen",
+        "termine": "abgeschlossen",
+        "Aucun projet en cours.": "Kein laufendes Projekt.",
+        "Aucun projet termine.": "Kein abgeschlossenes Projekt.",
+        "Choisir un projet a gauche, ou en creer un.": "Links ein Projekt wählen oder ein neues anlegen.",
+        "Numero de projet": "Projektnummer",
+        "Nom du projet": "Projektname",
+        "Maitre d'ouvrage": "Bauherr",
+        "Rue": "Straße",
+        "Ville": "Ort",
+        "Debut": "Beginn",
+        "Fin": "Ende",
+        "{0} ouvertes · {1} taches": "{0} offen · {1} Aufgaben",
+        "Les modifications sont ecrites tout de suite dans la table « Projects ». TaskFlow et l'AVA lisent la meme table.": "Änderungen werden sofort in die Tabelle „Projects“ geschrieben. TaskFlow und die AVA lesen dieselbe Tabelle.",
+        "La table Projects n'existe pas encore. Ouvrir d'abord le Kanban ou le Gantt pour installer TaskFlow.": "Die Tabelle Projects gibt es noch nicht. Zuerst Kanban oder Gantt öffnen, um TaskFlow einzurichten.",
+        "Violet": "Violett", "Vert": "Grün", "Petrole": "Petrol", "Ocre": "Ocker", "Bleu": "Blau", "Carmin": "Karmin", "Terre": "Umbra",
+        "+ Saisie": "+ Eintrag",
+        "De": "von",
+        "A": "bis",
+        "Duree": "Dauer",
+        "Note": "Notiz",
+        "optionnel": "optional",
+        "Week-end": "Wochenende",
+        "Heure a verifier": "Zeit prüfen",
+        "Passe minuit": "Geht über Mitternacht",
+        "Chevauche une autre saisie": "Überschneidet sich mit einem anderen Eintrag",
+        "Supprimer la saisie": "Eintrag löschen",
+        "Cliquer dans la frise cree une saisie a cette heure": "Ein Klick in die Zeitleiste legt einen Eintrag zu dieser Uhrzeit an",
+        "Aucune tache disponible": "Keine Aufgabe verfügbar",
+        "Vue de lecture : somme des saisies par tache et par jour. Pour saisir ou corriger, passer sur « Saisies ».": "Nur zum Ansehen: Summe der Einträge je Aufgabe und Tag. Eingeben und ändern geht unter „Einträge“.",
+        "Une saisie = un jour, une tache, de… a… (ex. 10:00-11:30). Saisie rapide : 10 → 10:00, 915 → 09:15. « + Saisie » commence la ou la derniere saisie du jour s'arrete. Fin avant debut = passage de minuit. La somme par tache alimente « temps passe ».": "Ein Eintrag ist ein Tag, eine Aufgabe, von … bis … (z. B. 10:00–11:30). Kurz tippen: 10 → 10:00, 915 → 09:15. „+ Eintrag“ beginnt dort, wo der letzte Eintrag des Tages endet. Liegt „bis“ vor „von“, geht der Eintrag über Mitternacht. Die Summe je Aufgabe landet in „Ist-Stunden“.",
+        "Saisie du realise par jour - validation par le chef (annuaire) - export Excel": "Tägliche Zeiterfassung – Freigabe durch Vorgesetzte (Verzeichnis) – Excel-Export",
+        "Saisies de temps": "Zeiterfassungen",
+        "Saisissez au moins": "Geben Sie mindestens",
+        "Saisissez au moins {0} caractères pour chercher.": "Geben Sie mindestens {0} Zeichen ein, um zu suchen.",
+        "Samedi": "Samstag",
+        "Sans dates": "Ohne Termine",
+        "sans dates — non planifiée": "ohne Termine — nicht eingeplant",
+        "Sans portefeuille": "Ohne Portfolio",
+        "Sans projet": "Ohne Projekt",
+        "Sans titre": "Ohne Titel",
+        "Schema initialisé (": "Schema initialisiert (",
+        "Schema initialisé ({0} tables, {1} colonnes)": "Schema initialisiert ({0} Tabellen, {1} Spalten)",
+        "Schema OK": "Schema OK",
+        "Schéma:": "Schema:",
+        "Schéma: {0}": "Schema: {0}",
+        "Sem": "Wo",
+        "Sem.": "Wo.",
+        "semaine": "Woche",
+        "Semaine": "Woche",
+        "Semaine {0}": "Woche {0}",
+        "Semaine du": "Woche vom",
+        "Semaine du {0} au {1}": "Woche vom {0} bis {1}",
+        "Semaine soumise pour validation": "Woche zur Freigabe eingereicht",
+        "Semaine validee": "Woche freigegeben",
+        "Semaines": "Wochen",
+        "Semestre": "Halbjahr",
+        "Septembre": "September",
+        "service": "Abteilung",
+        "service de l'État.": "einen Dienst des französischen Staates.",
+        "Service Etudes": "Abteilung Planung",
+        "Service Exploitation": "Abteilung Betrieb",
+        "soumet, son ou ses": "reichen ein, ihre",
+        "Soumettre la semaine": "Woche einreichen",
+        "Soumettre la semaine{0}": "Woche einreichen{0}",
+        "SOUMISE - en attente de validation": "EINGEREICHT – wartet auf Freigabe",
+        "Soumission retiree": "Einreichung zurückgezogen",
+        "Source inconnue :": "Unbekannte Quelle:",
+        "sous-tâches": "Unteraufgaben",
+        "Sous-tâches": "Unteraufgaben",
+        "Sous-tâches (checklist)": "Unteraufgaben (Checkliste)",
+        "Sous-tâches (hiérarchie)": "Unteraufgaben (Hierarchie)",
+        "Sous-tâches structurelles": "Strukturelle Unteraufgaben",
+        "Specs à cadrer": "Spezifikationen festlegen",
+        "Statut": "Status",
+        "Statut feuille": "Status Stundenzettel",
+        "Statuts": "Status",
+        "Sujet de la réunion...": "Thema der Besprechung …",
+        "Suppr.": "Löschen",
+        "Supprimée": "Gelöscht",
+        "Supprimée (sous-tâches conservées)": "Gelöscht (Unteraufgaben beibehalten)",
+        "Supprimer": "Löschen",
+        "Supprimer cette tâche ?": "Diese Aufgabe löschen?",
+        "Supprimer cette vue": "Diese Ansicht löschen",
+        "sur cette période.": "in diesem Zeitraum.",
+        "surcharge": "Überlastung",
+        "surcharge (> 100%)": "Überlastung (> 100 %)",
+        "Synthèses": "Sammelaufgaben",
+        "Table": "Tabelle",
+        "Table Tasks absente.": "Tabelle Tasks fehlt.",
+        "Tableau": "Tabelle",
+        "Tache": "Aufgabe",
+        "tâche": "Aufgabe",
+        "Tâche": "Aufgabe",
+        "Tâche créée": "Aufgabe angelegt",
+        "Tâche parente ajustée à ses sous-tâches": "Übergeordnete Aufgabe an ihre Unteraufgaben angepasst",
+        "Tâche précédente": "Vorherige Aufgabe",
+        "Tâche suivante": "Nächste Aufgabe",
+        "tâche(s) initialisée(s).": "Aufgabe(n) initialisiert.",
+        "tâche(s) sans charge mais avec estimation + assignés. Répartir l'estimation ÷ nb assignés ?": "Aufgabe(n) ohne Aufwand, aber mit Schätzung und Zuständigen. Schätzung ÷ Anzahl Zuständige verteilen?",
+        "Taches": "Aufgaben",
+        "tâches": "Aufgaben",
+        "Tâches": "Aufgaben",
+        "tâches actives": "aktive Aufgaben",
+        "tâches au total": "Aufgaben insgesamt",
+        "tâches supprimées": "Aufgaben gelöscht",
+        "tâches terminées": "erledigte Aufgaben",
+        "tâches terminées exclues": "erledigte Aufgaben ausgeschlossen",
+        "Tapez une adresse...": "Adresse eingeben …",
+        "TaskFlow - Feuille de temps": "TaskFlow - Stundenzettel",
+        "TaskFlow - Organigramme": "TaskFlow - Organigramm",
+        "Taux": "Anteil",
+        "Taux de complétion %": "Erledigungsquote %",
+        "Team = logins Grist. Reserve au": "Team = Grist-Anmeldungen. Nur für",
+        "Temps & charge": "Zeit & Aufwand",
+        "tension": "angespannt",
+        "tension (85-100%)": "angespannt (85–100 %)",
+        "Terminé": "Erledigt",
+        "Terminées": "Erledigt",
+        "Terminées (tout)": "Erledigt (alle)",
+        "Terminées ce sem.": "Erledigt diese Wo.",
+        "terminées cette semaine": "diese Woche erledigt",
+        "Terminer": "Fertig",
+        "Tests QA": "QA-Tests",
+        "Tests unitaires": "Unit-Tests",
+        "Tests unitaires API": "API-Unit-Tests",
+        "Timeline": "Zeitachse",
+        "Timeline par": "Zeitachse nach",
+        "Timeline par {0}": "Zeitachse nach {0}",
+        "Timeline par personne": "Zeitachse pro Person",
+        "Timeline par personne : les tâches de chacun en barres sur la fenêtre": "Zeitachse pro Person: die Aufgaben jeder Person als Balken im Zeitfenster",
+        "Titre": "Titel",
+        "Titre de la tâche...": "Titel der Aufgabe …",
+        "Titre requis": "Titel erforderlich",
+        "Total": "Gesamt",
+        "Total :": "Summe:",
+        "Total {0}": "Summe {0}",
+        "Total consolidé :": "Konsolidierte Summe:",
+        "Total heures": "Summe Stunden",
+        "Total tâches": "Aufgaben gesamt",
+        "Tous": "Alle",
+        "Tout": "Alle",
+        "Tout effacer": "Alles löschen",
+        "Toutes": "Alle",
+        "Tri": "Sortierung",
+        "Trim": "Quart.",
+        "Trim.": "Quart.",
+        "Trimestre": "Quartal",
+        "Trop de recherches d'affilée : patientez une seconde, puis recommencez.": "Zu viele Suchen hintereinander: Warten Sie eine Sekunde und versuchen Sie es erneut.",
+        "Trop de requêtes.": "Zu viele Anfragen.",
+        "Type": "Typ",
+        "Type inconnu": "Unbekannter Typ",
+        "Unité": "Einheit",
+        "Unite :": "Einheit:",
+        "Unite : {0}": "Einheit: {0}",
+        "Validation design": "Design-Abnahme",
+        "VALIDEE": "FREIGEGEBEN",
+        "valident.": "geben frei.",
+        "Valider": "Freigeben",
+        "Vélocité": "Velocity",
+        "Vendredi": "Freitag",
+        "Vérification de la table Artefacts...": "Tabelle Artefacts wird geprüft …",
+        "Verification...": "Wird geprüft …",
+        "Verifie que ta ligne Team a le bon email / gristUserId.": "Prüfe, ob deine Team-Zeile die richtige E-Mail / gristUserId hat.",
+        "Voir les tâches": "Aufgaben anzeigen",
+        "Voir toutes les tâches de la période": "Alle Aufgaben des Zeitraums anzeigen",
+        "vs capacite": "vs. Kapazität",
+        "Vue": "Ansicht",
+        "Vue Dispo : groupement « Personne » (la marge ne se mesure qu'au global, tous projets confondus)": "Ansicht „Verfügbar“: Gruppierung „Person“ (die Reserve wird nur global über alle Projekte gemessen)",
+        "Vue enregistrée": "Gespeicherte Ansicht",
+        "Vue pluriannuelle, graduée au trimestre": "Mehrjahresansicht, in Quartalen",
+        "Widget relié à la table Tasks (Ctrl+Z dans Grist pour annuler)": "Widget mit der Tabelle Tasks verbunden (Strg+Z in Grist zum Rückgängigmachen)",
+        "Σ fenêtre": "Σ Zeitraum",
+        // __DICT_DE_END__
+    } };
+
+    if (lang !== 'fr') { try { start(); } catch (e) { /* jamais bloquant */ } }
+
+    return {
+        t: t, fmt: fmt, lang: getLang, setLang: setLang, langs: LANGS, langField: langField,
+        locale: locale, months: months, days: days,
+        translateTree: translateTree, start: start,
+        _dict: DICT, _setLangForTests: function (l) { lang = l; exact = null; cache.clear(); }
+    };
+})();
+
 /* ============================================================================
  * taskflow-core.js — Module commun aux widgets TaskFlow
  * ----------------------------------------------------------------------------
@@ -497,8 +1681,8 @@ const TF = (function () {
      * participe/adjectif (Valide, Termine, Livre...) : une phase active comme
      * "Realisation", "A valider", "En cours de validation" ou "Non termine"
      * ne doit jamais etre prise pour une cloture. ------------------------------ */
-    const DONE_HINT = /^\s*(?:termin[ée]e?s?|clos(?:e|es)?|cl[oô]tur[ée]e?s?|fini(?:e|s|es)?|achev[ée]e?s?|livr[ée]e?s?|r[ée]alis[ée]e?s?|compl[eè]t(?:e|es|[ée]e?s?)?|valid[ée]e?s?|done|closed|finished|completed?|delivered)(?![a-zà-ÿ])/i;
-    const DEAD_HINT = /^\s*(?:annul[ée]e?s?|abandonn[ée]e?s?|rejet[ée]e?s?|cancel(?:l?ed)?|caduc(?:que|s|ques)?|rejected|abandoned)(?![a-zà-ÿ])/i;
+    const DONE_HINT = /^\s*(?:termin[ée]e?s?|clos(?:e|es)?|cl[oô]tur[ée]e?s?|fini(?:e|s|es)?|achev[ée]e?s?|livr[ée]e?s?|r[ée]alis[ée]e?s?|compl[eè]t(?:e|es|[ée]e?s?)?|valid[ée]e?s?|erledigt|abgeschlossen|fertig(?:gestellt)?|geliefert|validiert|freigegeben|beendet|done|closed|finished|completed?|delivered)(?![a-zà-ÿ])/i;
+    const DEAD_HINT = /^\s*(?:annul[ée]e?s?|abandonn[ée]e?s?|rejet[ée]e?s?|cancel(?:l?ed)?|caduc(?:que|s|ques)?|rejected|abandoned|abgebrochen|storniert|verworfen|abgelehnt|annulliert|eingestellt)(?![a-zà-ÿ])/i;
 
     /* ----- Dates --------------------------------------------------------------
      * Une colonne Date de Grist stocke des SECONDES a MINUIT UTC. Les widgets
@@ -1021,7 +2205,8 @@ const TF = (function () {
     }
     // Libelle de periode a deux formes : complete (« Octobre 2026 ») et courte (« Oct. 26 »). Le CSS
     // bascule sur la courte quand la place manque ; l'info-bulle garde toujours la forme complete.
-    const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    // Langue de l'interface : voir core/taskflow-i18n.js (absent hors TaskFlow, ex. Whiteboard -> francais).
+    const MOIS_COURTS = (typeof TF_I18N !== 'undefined') ? TF_I18N.months('short') : ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     function monthShort(d) { const m = MOIS_COURTS[d.getMonth()]; return m.charAt(0).toUpperCase() + m.slice(1); }
     function monthYearShort(d) { return monthShort(d) + ' ' + String(d.getFullYear()).slice(-2); }
     function setPeriodLabel(long, short, id) {
@@ -1070,7 +2255,9 @@ const TF = (function () {
     const uiViewsField = () => ({ label: 'Vue', html: '<div class="tf-views"></div>' });
     // Menu « Affichage » : regroupe couleur, niveau, tri et les actions de vue. o = { fields: [{ label, html }], actions: [{ label, onclick, title }] }
     function uiDisplayMenu(o) {
-        const fields = (o.fields || []).map(f => '<label class="tf-field"><span class="tf-field-label">' + escAttr(f.label) + '</span>' + f.html + '</label>').join('');
+        // Choix de la langue (DE/FR), ajoute en fin de chaque menu Affichage des widgets TaskFlow.
+        const allFields = (o.fields || []).concat(typeof TF_I18N !== 'undefined' ? [TF_I18N.langField()] : []);
+        const fields = allFields.map(f => '<label class="tf-field"><span class="tf-field-label">' + escAttr(f.label) + '</span>' + f.html + '</label>').join('');
         const acts = (o.actions || []).map(a => '<button type="button" class="btn tf-menu-action"' + (a.id ? ' id="' + escAttr(a.id) + '"' : '') + ' onclick="' + escAttr(a.onclick) + '"' + (a.title ? ' title="' + escAttr(a.title) + '"' : '') + '>' + escAttr(a.label) + '</button>').join('');
         return '<div class="view-menu"><button type="button" class="btn" data-tray-toggle="display" aria-expanded="false" title="Options d\'affichage" aria-label="Affichage">' +
             uiIcon('sliders') + '<span class="btn-label">Affichage</span><span class="btn-label btn-chev">' + uiIcon('chevD', 12) + '</span></button>' +
@@ -2499,6 +3686,7 @@ const TF = (function () {
         monthYearShort: monthYearShort,
         monthShort: monthShort,
         ui: ui,
+        i18n: (typeof TF_I18N !== 'undefined') ? TF_I18N : null,
         seedStatusChoices: seedStatusChoices,
         setRefDisplayColumns: setRefDisplayColumns,
         parseCharges: parseCharges,
@@ -2526,22 +3714,23 @@ const TF = (function () {
 //  Spec : CRA_FEUILLE_DE_TEMPS_SPEC.md. Opt-in, configurable, natif Grist.
 // =========================================================================
 const DAY = 86400000;
-const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const JOURS = TF_I18N.lang() !== 'fr' ? TF_I18N.days('short').slice(1).concat(TF_I18N.days('short')[0]) : ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
 const S = {
   alone: false, gOk: false,
   me: null,                 // id Team du connecte
   meName: '',               // nom du connecte
   meUserId: null,           // userId Grist
-  team: [], tasks: [], projects: [], entries: [], feuilles: [],
+  team: [], tasks: [], projects: [], entries: [],
   weekStart: 0,             // ms, lundi
   unit: 'heures',           // heures | jours | demi
   hoursPerDay: 7,
   extraRows: [],            // taches ajoutees manuellement a la grille (ids)
   hasTable: false,
-  tab: 'saisie',            // saisie | valider
-  feuilles: [],             // enveloppes personne x semaine (workflow)
-  mesGeres: [],             // ids Team que je supervise (agents_geres de l'annuaire)
+  hasTimes: false,          // colonnes TimeEntries.debut / fin presentes
+  mode: (function () { try { return localStorage.getItem('taskflow_cra_mode') || 'saisies'; } catch (e) { return 'saisies'; } })(), // saisies | semaine
+  // 16/12/2026 : workflow soumettre / valider retire avec l'organigramme (decision de Peter).
+  // La CRA ne sert plus qu'a saisir et exporter ; une table Feuilles existante est ignoree.
 };
 
 // En-tete partagee (meme moteur que Kanban/Gantt/Calendar/Dashboard) : le markup des controles
@@ -2553,11 +3742,11 @@ TF.ui.mount({
     meta: '<div class="status"><span class="dot" id="stDot"></span><span id="stTxt">Demo</span></div>'
   },
   view: [
-    TF.ui.segmented({ cls: 'tab-seg', items: [
-      { label: 'Ma semaine', id: 'tabSaisie', active: true, onclick: "switchTab('saisie')" },
-      { label: 'A valider', id: 'tabValider', onclick: "switchTab('valider')" }
-    ] }),
     TF.ui.periodNav({ id: 'wLabel', text: '', prev: 'weekPrev()', next: 'weekNext()', today: 'weekNow()' }),
+    TF.ui.segmented({ cls: 'mode-seg', items: [
+      { label: 'Saisies', id: 'mSaisies', active: true, onclick: "setMode('saisies')" },
+      { label: 'Semaine', id: 'mSemaine', onclick: "setMode('semaine')" }
+    ] }),
     TF.ui.segmented({ cls: 'unit-seg', items: [
       { label: 'h', id: 'uHeures', active: true, onclick: "setUnit('heures')" },
       { label: 'j', id: 'uJours', onclick: "setUnit('jours')" },
@@ -2566,7 +3755,6 @@ TF.ui.mount({
   ],
   tools: [],
   actions: [
-    TF.ui.button({ id: 'submitBtn', icon: 'check', label: 'Soumettre la semaine', primary: true }),
     TF.ui.button({ id: 'exportBtn', icon: 'download', label: 'Export', title: 'Export Excel (CSV)', onclick: 'exportCSV()' })
   ]
 });
@@ -2612,7 +3800,7 @@ function loadDemo() {
   S.alone = true; S.gOk = false; S.hasTable = true;
   S.team = [{ id: 1, nom: 'Alice Martin' }, { id: 2, nom: 'Bob Durant' }, { id: 3, nom: 'Claire Bernard' }];
   S.me = 1; S.meName = 'Alice Martin';
-  S.projects = [{ id: 1, nom: 'Refonte Portail' }, { id: 2, nom: 'App Mobile' }];
+  S.projects = [{ id: 1, nom: 'Refonte Portail', couleur: '#5a3fd1' }, { id: 2, nom: 'App Mobile', couleur: '#0b8a5f' }];
   S.tasks = [
     { id: 1, titre: 'Analyse besoins', projet: 1, assignees: ['L', 1] },
     { id: 2, titre: 'Dev Backend', projet: 1, assignees: ['L', 1, 2] },
@@ -2621,19 +3809,18 @@ function loadDemo() {
   ];
   S.weekStart = mondayOf(Date.now());
   const d = (i) => msToGrist(S.weekStart + i * DAY);
+  S.hasTimes = true;
+  const e = (id, membre, tache, i, debut, fin, description) => ({ id, membre, tache, date: d(i), debut, fin, heures: dureeHeures(debut, fin), description: description || '' });
   S.entries = [
-    { id: 1, membre: 1, tache: 1, date: d(0), heures: 4 },
-    { id: 2, membre: 1, tache: 2, date: d(0), heures: 3 },
-    { id: 3, membre: 1, tache: 2, date: d(1), heures: 7 },
-    { id: 4, membre: 1, tache: 1, date: d(2), heures: 5 },
-    { id: 5, membre: 2, tache: 2, date: d(0), heures: 6 },
-    { id: 6, membre: 2, tache: 2, date: d(1), heures: 7 },
+    e(1, 1, 1, 0, '08:00', '12:00', ''),
+    e(2, 1, 2, 0, '13:00', '16:00', 'API'),
+    e(3, 1, 2, 1, '08:30', '12:00', ''),
+    e(4, 1, 2, 1, '12:45', '16:15', ''),
+    e(5, 1, 1, 2, '09:00', '11:30', 'Atelier'),
+    e(6, 1, 6, 2, '21:00', '23:00', ''),
+    e(7, 2, 2, 0, '09:00', '15:00', ''),
+    e(8, 2, 2, 1, '09:00', '16:00', ''),
   ];
-  S.feuilles = [
-    { id: 1, membre: 2, semaine: msToGrist(S.weekStart), statut: 'soumis' },
-    { id: 2, membre: 3, semaine: msToGrist(S.weekStart), statut: 'soumis' },
-  ];
-  S.mesGeres = [2, 3];   // demo : Alice supervise Bob + Claire
   render();
 }
 
@@ -2643,44 +3830,23 @@ function render() {
   document.getElementById('stTxt').textContent = (S.gOk ? 'Connecte' : 'Demo') + (S.meName ? ' · ' + S.meName : '');
   document.getElementById('wLabel').textContent = weekLabel();
   document.getElementById('lgUnit').textContent = 'Unite : ' + unitLabel() + (S.unit !== 'heures' ? ' (' + S.hoursPerDay + ' h/jour)' : '');
-  // Onglet "A valider" : visible seulement si je supervise des agents (annuaire)
-  const tv = document.getElementById('tabValider');
-  const pending = S.feuilles.filter(f => S.mesGeres.includes(f.membre) && f.statut === 'soumis').length;
-  tv.style.display = S.mesGeres.length ? 'inline-block' : 'none';
-  tv.textContent = 'A valider' + (pending ? ' (' + pending + ')' : '');
-  document.getElementById('tabSaisie').classList.toggle('active', S.tab === 'saisie');
-  document.getElementById('tabValider').classList.toggle('active', S.tab === 'valider');
-  updateSubmitBtn();
+  document.getElementById('exportBtn').style.display = (S.hasTable && S.me) ? '' : 'none';
   const main = document.getElementById('main');
   if (!S.hasTable) {
     main.innerHTML = '<div class="empty-cta">La feuille de temps n\'est pas encore activee sur ce document.<br>'
-      + 'Elle cree les tables <b>TimeEntries</b> + <b>Feuilles</b> (opt-in, non destructif).<br><br>'
+      + 'Elle cree la table <b>TimeEntries</b> (opt-in, non destructif).<br><br>'
       + '<button class="btn primary" id="activateBtn">Activer la feuille de temps</button></div>';
     const b = document.getElementById('activateBtn'); if (b) b.onclick = activate;
     return;
   }
   if (!S.me) { main.innerHTML = '<div class="empty-cta">Impossible de t\'identifier dans la table Team.<br>Verifie que ta ligne Team a le bon email / gristUserId.</div>'; return; }
-  if (S.tab === 'valider') return renderValider();
-  renderSaisie();
-}
-
-function updateSubmitBtn() {
-  const sb = document.getElementById('submitBtn'), eb = document.getElementById('exportBtn');
-  eb.style.display = (S.hasTable && S.me) ? '' : 'none';
-  if (!(S.tab === 'saisie' && S.hasTable && S.me)) { sb.style.display = 'none'; return; }
-  sb.style.display = '';
-  const st = myStatut();
-  const sbLabel = (t) => { const l = sb.querySelector('.btn-label'); if (l) l.textContent = t; else sb.textContent = t; };
-  if (st === 'valide') { sbLabel('Semaine validee'); sb.disabled = true; sb.className = 'btn'; sb.onclick = null; }
-  else if (st === 'soumis') { sbLabel('Retirer (soumise)'); sb.disabled = false; sb.className = 'btn'; sb.onclick = withdrawWeek; }
-  else { sbLabel('Soumettre la semaine' + (st === 'rejete' ? ' (rejetee)' : '')); sb.disabled = false; sb.className = 'btn primary'; sb.onclick = submitWeek; }
+  if (S.mode === 'semaine') renderSaisie(); else renderSaisies();
 }
 
 function renderSaisie() {
   const main = document.getElementById('main');
-  const days = weekDays(), todayMs = Date.now(), locked = isLocked(), st = myStatut();
+  const days = weekDays(), todayMs = Date.now();
   let html = '';
-  if (st !== 'brouillon') html += '<div class="fstatus ' + st + '">Feuille ' + ({ soumis: 'SOUMISE - en attente de validation', valide: 'VALIDEE', rejete: 'REJETEE - a corriger et resoumettre' }[st] || st) + '</div>';
   html += '<table class="grid"><thead><tr><th class="left">Tache</th><th class="left">Projet / imputation</th>';
   days.forEach((d, i) => { const dt = new Date(d); html += '<th class="day' + (sameDay(d, todayMs) ? ' today' : '') + '">' + JOURS[i] + '<br><small>' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</small></th>'; });
   html += '<th class="total">Total</th></tr></thead><tbody>';
@@ -2690,46 +3856,168 @@ function renderSaisie() {
     html += '<tr><td class="tcell"><div class="tt">' + esc(t.titre) + '</div></td><td class="tcell"><div class="tp">' + esc(projName(t)) + '</div></td>';
     days.forEach((d) => {
       const h = cellHours(t.id, d);
-      html += '<td class="day' + (h ? ' filled' : '') + (sameDay(d, todayMs) ? ' today' : '') + '">'
-        + '<input type="number" min="0" step="' + (S.unit === 'heures' ? '0.5' : '0.25') + '" value="' + fmtQty(h) + '"' + (locked ? ' disabled' : '') + ' onchange="setCell(' + t.id + ',' + d + ',this.value)"></td>';
+      // 16/12/2026 : la semaine est une vue de lecture ; on saisit dans « Saisies » (heure de debut et de fin)
+      html += '<td class="day' + (h ? ' filled' : '') + (sameDay(d, todayMs) ? ' today' : '') + '"><span class="rv">' + fmtQty(h) + '</span></td>';
     });
     html += '<td class="total">' + (fmtQty(taskWeekHours(t.id)) || '0') + '</td></tr>';
   }
   html += '</tbody><tfoot><tr><td class="left" colspan="2">Total ' + unitLabel() + '</td>';
   days.forEach((d) => html += '<td>' + (fmtQty(dayHours(d)) || '0') + '</td>');
   html += '<td class="total">' + (fmtQty(weekHours()) || '0') + '</td></tr></tfoot></table>';
-  if (!locked) {
-    const inGrid = new Set(tasks.map(t => t.id));
-    const addable = S.tasks.filter(t => !inGrid.has(t.id));
-    if (addable.length) html += '<div class="addrow"><select id="addSel"><option value="">+ Ajouter une tache...</option>' + addable.map(t => '<option value="' + t.id + '">' + esc(t.titre) + ' (' + esc(projName(t)) + ')</option>').join('') + '</select></div>';
-  }
+  html += '<p class="mode-note">Vue de lecture : somme des saisies par tache et par jour. Pour saisir ou corriger, passer sur « Saisies ».</p>';
   main.innerHTML = html;
-  const sel = document.getElementById('addSel');
-  if (sel) sel.onchange = () => { if (sel.value) { S.extraRows.push(Number(sel.value)); render(); } };
 }
 
-function renderValider() {
+// ---- Rendu : saisies avec heure de debut et de fin -------------------------
+// Une saisie = un jour, une tache, une heure de debut et une heure de fin (ex. lun. 10:00-11:30).
+// « heures » se calcule depuis debut/fin. Fin avant debut = passage de minuit (compte pour le jour de debut).
+// Une saisie sans heures (anciennes donnees) garde sa duree saisie a la main.
+function minutesDe(x) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(x || '').trim()); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; }
+function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+// Saisie rapide : 10 -> 10:00, 915 -> 09:15, 9.15 / 9,15 / 9h15 -> 09:15, 1330 -> 13:30
+function normHeure(x) {
+  x = String(x || '').trim(); if (!x) return '';
+  let h, m; const a = x.split(/[:.,hH ]/).filter(v => v !== '');
+  if (a.length > 1) { h = +a[0]; m = +a[1]; }
+  else { const d = x.replace(/\D/g, ''); if (!d) return x; if (d.length <= 2) { h = +d; m = 0; } else { h = +d.slice(0, -2); m = +d.slice(-2); } }
+  return Number.isFinite(h) && Number.isFinite(m) && h < 24 && m < 60 ? hhmm(h * 60 + m) : x;
+}
+function finMinutes(debut, fin) { const a = minutesDe(debut), b = minutesDe(fin); if (a == null || b == null || a === b) return null; return b > a ? b : b + 1440; }
+function dureeHeures(debut, fin) { const a = minutesDe(debut), b = finMinutes(debut, fin); return a == null || b == null ? 0 : Math.round((b - a) / 60 * 100) / 100; }
+function aDesHeures(e) { return minutesDe(e.debut) != null && finMinutes(e.debut, e.fin) != null; }
+function fmtDuree(h) { const m = Math.round((Number(h) || 0) * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+function mesSaisies(dayMs) {
+  return S.entries.filter(e => e.membre === S.me && sameDay(gristToMs(e.date), dayMs))
+    .sort((a, b) => (minutesDe(a.debut) ?? 9999) - (minutesDe(b.debut) ?? 9999) || a.id - b.id);
+}
+function projetDe(taskId) { const t = S.tasks.find(x => x.id === taskId); return t ? S.projects.find(p => p.id === t.projet) : null; }
+const TL_DEFAUT = [7 * 60, 19 * 60];
+
+function renderSaisies() {
   const main = document.getElementById('main');
-  const subs = S.feuilles.filter(f => S.mesGeres.includes(f.membre)).sort((a, b) => (a.statut === 'soumis' ? 0 : 1) - (b.statut === 'soumis' ? 0 : 1));
-  if (!subs.length) { main.innerHTML = '<div class="empty-cta">Aucune feuille de ton equipe pour l\'instant.</div>'; return; }
-  let html = '<table class="grid"><thead><tr><th class="left">Agent</th><th class="left">Semaine</th><th class="total">Total</th><th class="left">Statut</th><th class="left">Action</th></tr></thead><tbody>';
-  for (const f of subs) {
-    const p = S.team.find(t => t.id === f.membre), wk = gristToMs(f.semaine);
-    const act = f.statut === 'soumis'
-      ? '<button class="btn primary" onclick="validerFeuille(' + f.id + ')">Valider</button> <button class="btn" onclick="rejeterFeuille(' + f.id + ')">Rejeter</button>' : '';
-    html += '<tr><td class="tcell">' + esc(p ? p.nom : '?') + '</td>'
-      + '<td class="tcell">' + new Date(wk).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + '</td>'
-      + '<td class="total">' + (fmtQty(weekTotalFor(f.membre, wk)) || '0') + '</td>'
-      + '<td class="tcell"><span class="fbadge ' + f.statut + '">' + f.statut + '</span></td>'
-      + '<td class="tcell">' + act + '</td></tr>';
-  }
-  html += '</tbody></table>';
+  const days = weekDays(), todayMs = Date.now();
+  // Fenetre de la frise : 7 h - 19 h, elargie aux saisies de la semaine (soir, nuit)
+  let t0 = TL_DEFAUT[0], t1 = TL_DEFAUT[1];
+  days.forEach(d => mesSaisies(d).filter(aDesHeures).forEach(e => { t0 = Math.min(t0, Math.floor(minutesDe(e.debut) / 60) * 60); t1 = Math.max(t1, Math.min(1440, Math.ceil(finMinutes(e.debut, e.fin) / 60) * 60)); }));
+  const ticks = []; for (let k = Math.ceil(t0 / 120) * 2; k * 60 < t1; k += 2) if (k * 60 > t0) ticks.push(k);
+  const pct = (m) => ((m - t0) / (t1 - t0) * 100).toFixed(3) + '%';
+  const opts = (sel) => {
+    const L = S.tasks;
+    return L.map(t => '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(TF_I18N.t(t.titre)) + (projName(t) ? ' · ' + esc(TF_I18N.t(projName(t))) : '') + '</option>').join('');
+  };
+  let html = '<div class="zl">';
+  days.forEach((d, i) => {
+    const L = mesSaisies(d), dt = new Date(d), we = i >= 5, today = sameDay(d, todayMs);
+    const tot = L.reduce((a, e) => a + (Number(e.heures) || 0), 0);
+    const avec = L.filter(aDesHeures);
+    const ov = new Set();
+    avec.forEach((a, k) => avec.slice(k + 1).forEach(b => { if (minutesDe(a.debut) < finMinutes(b.debut, b.fin) && minutesDe(b.debut) < finMinutes(a.debut, a.fin)) { ov.add(a.id); ov.add(b.id); } }));
+    const lab = '<span class="dl">' + JOURS[i] + ' ' + dt.getDate() + '/' + (dt.getMonth() + 1) + '</span>';
+    html += '<div class="zday' + (we ? ' we' : '') + (today ? ' today' : '') + (L.length ? ' has' : '') + '"><div class="zdh">' + lab;
+    if (we && !L.length) {
+      html += '<span class="mut">Week-end</span><span style="flex:1"></span>';
+    } else {
+      html += '<div class="ztl" data-tl="' + d + '" data-t0="' + t0 + '" data-t1="' + t1 + '" title="Cliquer dans la frise cree une saisie a cette heure">'
+        + ticks.map(k => '<i style="left:' + pct(k * 60) + '"><em>' + k + '</em></i>').join('')
+        + avec.map(e => { const p = projetDe(e.tache), a = Math.max(minutesDe(e.debut), t0), b = Math.min(finMinutes(e.debut, e.fin), t1);
+            return '<span class="zb' + (ov.has(e.id) ? ' ov' : '') + '" data-zfocus="' + e.id + '" style="left:' + pct(a) + ';width:' + ((b - a) / (t1 - t0) * 100).toFixed(3) + '%;' + (p && p.couleur ? 'background:' + esc(p.couleur) : '') + '"></span>'; }).join('')
+        + '</div><span class="ztot">' + fmtDuree(tot) + ' h</span>';
+    }
+    html += '<button class="zplus" data-zadd="' + d + '">+ Saisie</button></div>';
+    html += L.map(e => {
+      const p = projetDe(e.tache), avecH = aDesHeures(e), vide = !e.debut && !e.fin, nuit = avecH && minutesDe(e.fin) < minutesDe(e.debut);
+      const duree = avecH ? '<b' + (nuit ? ' title="Passe minuit"' : '') + '>' + fmtDuree(e.heures) + (nuit ? ' ☾' : '') + '</b>'
+        : vide ? '<input inputmode="decimal" data-ze="' + e.id + '" data-k="heures" value="' + (e.heures ? String(e.heures).replace('.', ',') : '') + '" placeholder="h">'
+        : '<b>Heure a verifier</b>';
+      return '<div class="zr' + (ov.has(e.id) ? ' ov' : '') + '" id="ze-' + e.id + '"' + (p && p.couleur ? ' style="--c:' + esc(p.couleur) + '"' : '') + '>'
+        + '<label class="zf k"><span>Tache</span><select data-ze="' + e.id + '" data-k="tache">' + opts(e.tache) + '</select></label>'
+        + '<label class="zf t"><span>De</span><input inputmode="numeric" maxlength="5" data-ze="' + e.id + '" data-k="debut" value="' + esc(e.debut || '') + '" placeholder="hh:mm"></label>'
+        + '<label class="zf t"><span>A</span><input inputmode="numeric" maxlength="5" data-ze="' + e.id + '" data-k="fin" value="' + esc(e.fin || '') + '" placeholder="hh:mm"></label>'
+        + '<div class="zf zd' + (!avecH && !vide ? ' bad' : '') + '"><span>Duree</span>' + duree + '</div>'
+        + '<label class="zf n"><span>Note</span><input data-ze="' + e.id + '" data-k="description" value="' + esc(e.description || '') + '" placeholder="optionnel"></label>'
+        + '<button class="zx" data-zdel="' + e.id + '" title="Supprimer la saisie">✕</button>'
+        + (ov.has(e.id) ? '<div class="zw">Chevauche une autre saisie</div>' : '') + '</div>';
+    }).join('');
+    html += '</div>';
+  });
+  html += '</div><p class="mode-note">Une saisie = un jour, une tache, de… a… (ex. 10:00-11:30). Saisie rapide : 10 → 10:00, 915 → 09:15. « + Saisie » commence la ou la derniere saisie du jour s\'arrete. Fin avant debut = passage de minuit. La somme par tache alimente « temps passe ».</p>';
   main.innerHTML = html;
 }
+
+// Evenements de la vue Saisies (delegation, une seule fois)
+(function () {
+  const main = document.getElementById('main');
+  main.addEventListener('click', (ev) => {
+    const t = ev.target; let b;
+    if ((b = t.closest('[data-zadd]'))) { ajouterSaisie(Number(b.dataset.zadd)); return; }
+    if ((b = t.closest('[data-zdel]'))) { supprimerSaisie(Number(b.dataset.zdel)); return; }
+    if ((b = t.closest('[data-zfocus]'))) { const r = document.getElementById('ze-' + b.dataset.zfocus); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('hl'); setTimeout(() => r.classList.remove('hl'), 900); } return; }
+    if ((b = t.closest('[data-tl]'))) {
+      const r = b.getBoundingClientRect(), t0 = +b.dataset.t0, t1 = +b.dataset.t1;
+      const m = Math.round((t0 + (ev.clientX - r.left) / r.width * (t1 - t0)) / 15) * 15;
+      ajouterSaisie(Number(b.dataset.tl), Math.min(m, 23 * 60)); return;
+    }
+  });
+  main.addEventListener('change', (ev) => { const t = ev.target; if (t.dataset && t.dataset.ze) modifierSaisie(Number(t.dataset.ze), t.dataset.k, t.value); });
+})();
+
+// Ajoute les colonnes debut / fin a une table TimeEntries existante (non destructif, une fois)
+async function assurerColonnesHeures() {
+  if (S.hasTimes || S.alone) { S.hasTimes = true; return; }
+  await grist.docApi.applyUserActions([['AddColumn', 'TimeEntries', 'debut', { type: 'Text' }], ['AddColumn', 'TimeEntries', 'fin', { type: 'Text' }]]);
+  S.hasTimes = true;
+}
+async function majTempsPasse(ids) {
+  if (S.alone) return;
+  // INTEGRATION (source unique du realise) : Tasks.tempsPasse = somme des TimeEntries de la tache.
+  for (const id of new Set(ids)) { if (!id) continue; try { await grist.docApi.applyUserActions([['UpdateRecord', 'Tasks', id, { tempsPasse: taskRealizedHours(id) }]]); } catch (e) {} }
+}
+async function ajouterSaisie(dayMs, debutMin) {
+  const L = mesSaisies(dayMs), der = L.filter(aDesHeures).slice(-1)[0];
+  const deb = debutMin != null ? debutMin : (der ? finMinutes(der.debut, der.fin) % 1440 : 8 * 60);
+  const fin = Math.min(deb + 60, 23 * 60 + 59);
+  const mesTaches = gridTasks();
+  const tache = der ? der.tache : (L.length ? L[L.length - 1].tache : ((mesTaches[0] || S.tasks[0] || {}).id));
+  if (!tache) { toast('Aucune tache disponible'); return; }
+  const rec = { membre: S.me, tache, date: msToGrist(dayMs), debut: hhmm(deb), fin: hhmm(fin), heures: dureeHeures(hhmm(deb), hhmm(fin)) };
+  try {
+    let id;
+    if (S.alone) id = Math.max(0, ...S.entries.map(e => e.id)) + 1;
+    else { await assurerColonnesHeures(); const r = await grist.docApi.applyUserActions([['AddRecord', 'TimeEntries', null, rec]]); id = r.retValues[0]; }
+    S.entries.push(Object.assign({ id, description: '' }, rec));
+    await majTempsPasse([tache]);
+    render();
+    const el = document.querySelector('[data-ze="' + id + '"][data-k="fin"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); el.select(); }
+  } catch (e) { toast('Ecriture refusee : ' + (e.message || e)); render(); }
+}
+async function modifierSaisie(id, k, v) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  const avant = e.tache, patch = {};
+  if (k === 'tache') patch.tache = Number(v);
+  else if (k === 'debut' || k === 'fin') { patch[k] = normHeure(v); const deb = k === 'debut' ? patch.debut : e.debut, fin = k === 'fin' ? patch.fin : e.fin; if (minutesDe(deb) != null && finMinutes(deb, fin) != null) patch.heures = dureeHeures(deb, fin); }
+  else if (k === 'heures') patch.heures = Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
+  else patch[k] = v;
+  Object.assign(e, patch);
+  try {
+    if (!S.alone) { if ('debut' in patch || 'fin' in patch) await assurerColonnesHeures(); await grist.docApi.applyUserActions([['UpdateRecord', 'TimeEntries', id, patch]]); }
+    if ('heures' in patch || 'tache' in patch) await majTempsPasse([avant, e.tache]);
+  } catch (err) { toast('Ecriture refusee : ' + (err.message || err)); }
+  render();
+}
+async function supprimerSaisie(id) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  S.entries = S.entries.filter(x => x !== e);
+  try { if (!S.alone) await grist.docApi.applyUserActions([['RemoveRecord', 'TimeEntries', id]]); await majTempsPasse([e.tache]); }
+  catch (err) { toast('Ecriture refusee : ' + (err.message || err)); S.entries.push(e); }
+  render();
+}
+function marquerMode() { document.querySelectorAll('.mode-seg button').forEach(x => x.classList.toggle('active', x.id === (S.mode === 'semaine' ? 'mSemaine' : 'mSaisies'))); }
+function setMode(m) { S.mode = m; try { localStorage.setItem('taskflow_cra_mode', m); } catch (e) {} marquerMode(); render(); }
+window.setMode = setMode;
 
 function weekLabel() {
   const s = new Date(S.weekStart), e = new Date(S.weekStart + 6 * DAY);
-  const f = (x) => x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const f = (x) => x.toLocaleDateString(TF_I18N.locale(), { day: 'numeric', month: 'short' });
   return 'Semaine du ' + f(s) + ' au ' + f(e);
 }
 
@@ -2773,34 +4061,15 @@ function setUnit(u) {
   const btn = document.getElementById(map[u]); if (btn) btn.classList.add('active');
   S.unit = u; render();
 }
-function switchTab(t) { S.tab = t; render(); }
-
-// ---- Workflow : soumission / validation par le chef (via l'annuaire) ------
-function myStatut() { const f = S.feuilles.find(x => x.membre === S.me && sameDay(gristToMs(x.semaine), S.weekStart)); return f ? f.statut : 'brouillon'; }
-function isLocked() { return ['soumis', 'valide'].includes(myStatut()); }
-function weekTotalFor(membre, wkMs) { let h = 0; for (let i = 0; i < 7; i++) { const d = wkMs + i * DAY; for (const e of S.entries) if (e.membre === membre && sameDay(gristToMs(e.date), d)) h += Number(e.heures) || 0; } return h; }
-async function setFeuille(membre, wkSec, patch) {
-  const ex = S.feuilles.find(f => f.membre === membre && sameDay(gristToMs(f.semaine), wkSec * 1000));
-  if (ex) { Object.assign(ex, patch); if (!S.alone) await grist.docApi.applyUserActions([['UpdateRecord', 'Feuilles', ex.id, patch]]); return ex; }
-  const base = Object.assign({ membre: membre, semaine: wkSec }, patch);
-  if (S.alone) { const nid = Math.max(0, ...S.feuilles.map(f => f.id)) + 1; const f = Object.assign({ id: nid }, base); S.feuilles.push(f); return f; }
-  const r = await grist.docApi.applyUserActions([['AddRecord', 'Feuilles', null, base]]);
-  const f = Object.assign({ id: r.retValues[0] }, base); S.feuilles.push(f); return f;
-}
-async function submitWeek() { try { await setFeuille(S.me, msToGrist(S.weekStart), { statut: 'soumis' }); render(); toast('Semaine soumise pour validation'); } catch (e) { toast('Refuse : ' + (e.message || e)); } }
-async function withdrawWeek() { try { await setFeuille(S.me, msToGrist(S.weekStart), { statut: 'brouillon' }); render(); toast('Soumission retiree'); } catch (e) { toast('Refuse : ' + (e.message || e)); } }
-window.validerFeuille = async (id) => { const f = S.feuilles.find(x => x.id === id); if (!f) return; f.statut = 'valide'; render(); if (!S.alone) { try { await grist.docApi.applyUserActions([['UpdateRecord', 'Feuilles', id, { statut: 'valide', validePar: S.me, dateValidation: msToGrist(Date.now()) }]]); } catch (e) { toast('Refuse : ' + (e.message || e)); } } toast('Feuille validee'); };
-window.rejeterFeuille = async (id) => { const f = S.feuilles.find(x => x.id === id); if (!f) return; f.statut = 'rejete'; render(); if (!S.alone) { try { await grist.docApi.applyUserActions([['UpdateRecord', 'Feuilles', id, { statut: 'rejete' }]]); } catch (e) { toast('Refuse : ' + (e.message || e)); } } toast('Feuille rejetee'); };
 
 // ---- Export Excel (CSV + BOM, comme le Plan) ------------------------------
 function exportCSV() {
   const nameOf = (id) => { const p = S.team.find(t => t.id === id); return p ? p.nom : id; };
   const taskOf = (id) => { const t = S.tasks.find(x => x.id === id); return t ? t.titre : id; };
   const projOf = (id) => { const t = S.tasks.find(x => x.id === id); if (!t) return ''; const p = S.projects.find(x => x.id === t.projet); return p ? p.nom : ''; };
-  const statutOf = (membre, dateSec) => { const wk = mondayOf(dateSec * 1000); const f = S.feuilles.find(x => x.membre === membre && sameDay(gristToMs(x.semaine), wk)); return f ? f.statut : 'brouillon'; };
   const fmtDate = (sec) => { const d = new Date(sec * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const rows = [['Agent', 'Date', 'Projet/Imputation', 'Tache', 'Heures', 'Statut feuille']];
-  S.entries.slice().sort((a, b) => a.date - b.date).forEach(e => rows.push([nameOf(e.membre), fmtDate(e.date), projOf(e.tache), taskOf(e.tache), String(e.heures), statutOf(e.membre, e.date)]));
+  const rows = [['Agent', 'Date', 'De', 'A', 'Projet/Imputation', 'Tache', 'Heures', 'Note']];
+  S.entries.slice().sort((a, b) => a.date - b.date).forEach(e => rows.push([nameOf(e.membre), fmtDate(e.date), e.debut || '', e.fin || '', projOf(e.tache), taskOf(e.tache), String(e.heures).replace('.', ','), e.description || '']));
   const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'feuilles-de-temps.csv'; a.click();
@@ -2818,39 +4087,20 @@ async function loadGrist() {
   S.weekStart = S.weekStart || mondayOf(Date.now());
   const tables = await grist.docApi.listTables();
   S.hasTable = tables.includes('TimeEntries');
-  S.team = colObjToRows(await grist.docApi.fetchTable('Team')).map(r => ({ id: r.id, nom: r.nom, email: r.email, gristUserId: r.gristUserId, entite: Number(r.entite) || 0, agentsGeres: refIds(r.agents_geres) }));
-  // Annuaire (Entites) : Refs SIMPLES parent/chef — necessaires pour recalculer "qui je gere" cote client
-  // (la colonne FORMULE Team.agents_geres se vide en passant par le relais launcher : valeurs null).
-  S.entites = tables.includes('Entites') ? colObjToRows(await grist.docApi.fetchTable('Entites')).map(e => ({ id: e.id, parent: Number(e.parent) || 0, chef: Number(e.chef) || 0 })) : [];
+  S.team = colObjToRows(await grist.docApi.fetchTable('Team')).map(r => ({ id: r.id, nom: r.nom, email: r.email, gristUserId: r.gristUserId }));
   S.tasks = tables.includes('Tasks') ? colObjToRows(await grist.docApi.fetchTable('Tasks')).map(r => ({ id: r.id, titre: r.titre, projet: r.projet, assignees: r.assignees })) : [];
-  S.projects = tables.includes('Projects') ? colObjToRows(await grist.docApi.fetchTable('Projects')).map(r => ({ id: r.id, nom: r.nom })) : [];
-  S.entries = S.hasTable ? colObjToRows(await grist.docApi.fetchTable('TimeEntries')).map(r => ({ id: r.id, membre: r.membre, tache: r.tache, date: r.date, heures: r.heures })) : [];
-  S.feuilles = tables.includes('Feuilles') ? colObjToRows(await grist.docApi.fetchTable('Feuilles')).map(r => ({ id: r.id, membre: r.membre, semaine: r.semaine, statut: r.statut, validePar: r.validePar, motifRejet: r.motifRejet })) : [];
+  S.projects = tables.includes('Projects') ? colObjToRows(await grist.docApi.fetchTable('Projects')).map(r => ({ id: r.id, nom: r.nom, couleur: r.couleur })) : [];
+  const te = S.hasTable ? await grist.docApi.fetchTable('TimeEntries') : null;
+  S.hasTimes = !!(te && 'debut' in te && 'fin' in te);
+  S.entries = te ? colObjToRows(te).map(r => ({ id: r.id, membre: r.membre, tache: r.tache, date: r.date, heures: r.heures, debut: r.debut || '', fin: r.fin || '', description: r.description || '' })) : [];
   S.meUserId = await getMyUserId();
   // resolution "moi" : par gristUserId (si pont present) sinon 1er membre (fallback demo-like)
   let me = S.team.find(t => t.gristUserId && t.gristUserId === S.meUserId);
   S.me = me ? me.id : (S.team[0] ? S.team[0].id : null);
   const meRow = S.team.find(t => t.id === S.me);
   S.meName = meRow ? meRow.nom : '';
-  // "Qui je gere" : recalcul cote client depuis l'annuaire (Refs simples, robuste au relais) ;
-  // repli sur la formule agents_geres si pas d'Entites mais ids valides (widget direct hors relais).
-  S.mesGeres = S.me ? computeMesGeres(S.me) : [];
-  if (!S.mesGeres.length && meRow) { const f = (meRow.agentsGeres || []).filter(id => id && id !== S.me); if (f.length) S.mesGeres = f; }
   S.gOk = true;
   render();
-}
-// chaine_chefs d'une personne = chefs de son entite + entites ancetres (Entites.parent), borne anti-cycle.
-function chaineChefsOf(entiteId) {
-  const byId = {}; for (const e of (S.entites || [])) byId[e.id] = e;
-  const chefs = []; const seen = new Set(); let e = byId[entiteId];
-  while (e && !seen.has(e.id)) { seen.add(e.id); if (e.chef) chefs.push(e.chef); e = e.parent ? byId[e.parent] : null; }
-  return chefs;
-}
-// agents_geres de "me" = personnes (hors soi) dont la chaine_chefs contient me. Replique F_GERES de l'annuaire.
-function computeMesGeres(me) {
-  const out = [];
-  for (const a of (S.team || [])) { if (a.id === me) continue; if (chaineChefsOf(a.entite).includes(me)) out.push(a.id); }
-  return out;
 }
 
 async function activate() {
@@ -2861,11 +4111,7 @@ async function activate() {
       { id: 'membre', type: 'Ref:Team' }, { id: 'tache', type: 'Ref:Tasks' },
       { id: 'date', type: 'Date' }, { id: 'heures', type: 'Numeric' },
       { id: 'imputation', type: 'Text' }, { id: 'description', type: 'Text' },
-    ]]);
-    if (!tables.includes('Feuilles')) actions.push(['AddTable', 'Feuilles', [
-      { id: 'membre', type: 'Ref:Team' }, { id: 'semaine', type: 'Date' },
-      { id: 'statut', type: 'Choice', widgetOptions: JSON.stringify({ choices: ['brouillon', 'soumis', 'valide', 'rejete'] }) },
-      { id: 'validePar', type: 'Ref:Team' }, { id: 'dateValidation', type: 'Date' }, { id: 'motifRejet', type: 'Text' },
+      { id: 'debut', type: 'Text' }, { id: 'fin', type: 'Text' },
     ]]);
     if (actions.length) await grist.docApi.applyUserActions(actions);
     await loadGrist();
@@ -2879,6 +4125,7 @@ async function activate() {
   // ?demo : donnees d'exemple tout de suite, sans attendre Grist. Necessaire derriere le
   // lanceur (iframe imbriquee) : l'appel ne repond jamais au lieu de rejeter, et le catch
   // ci-dessous ne se declenche alors jamais (meme bascule que kanban.html).
+  marquerMode();
   if (TF.isExplicitDemo()) { loadDemo(); return; }
   try {
     grist.ready({ requiredAccess: 'full' });

@@ -95,6 +95,31 @@ body { display: flex; flex-direction: column; background: var(--bg); }
 /* ── Widget frame ── */
 #frame { flex: 1; border: none; width: 100%; display: block; background: var(--bg); opacity: 0; transition: opacity .18s ease; }
 #frame.visible { opacity: 1; }
+
+/* ── Style Büro-App (16/12/2026) : barre noire en haut, registres verticaux a gauche ── */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 300 600; font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTOlOV.woff2) format('woff2'); }
+:root { --ink: #111; --paper: #fff; --muted: #7a7a7a; --signal: #e8410c; --primary: var(--ink); --bg: var(--paper); --card-bg: var(--paper); --border: var(--ink); }
+@media (prefers-color-scheme: dark) { :root { --ink: #ececec; --paper: #141414; --muted: #9a9a9a; } }
+body { flex-direction: row; border-top: 6px solid var(--ink); background: var(--paper); }
+.navbar { flex-direction: column; width: 64px; height: auto; padding: 0; gap: 0; border-bottom: 0; border-right: 1px solid var(--ink); overflow-y: auto; overflow-x: hidden; }
+.navbar .brand { height: 96px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.navbar .brand span { writing-mode: vertical-rl; transform: rotate(180deg); font: 300 21px var(--ff, 'Inter', sans-serif); letter-spacing: -.02em; color: var(--ink); }
+.tab { flex: 0 0 auto; height: auto; padding: 12px 0; margin: 0; justify-content: center; border: 0; border-top: 1px solid var(--ink); border-bottom: 0; color: var(--ink); font-size: 13px; font-weight: 400; }
+.tab:last-of-type { border-bottom: 1px solid var(--ink); }
+.navbar::after { content: ""; flex: 100 1 0; }
+.tab .vl { writing-mode: vertical-rl; transform: rotate(180deg); display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+.tab .vl i { font: 11px 'JetBrains Mono', monospace; font-style: normal; color: var(--muted); }
+.tab svg { display: none; }
+.tab:hover, .tab:hover .vl i, .tab.active, .tab.active .vl i { color: var(--signal); }
+.tab.active { border-bottom-color: var(--ink); }
+.load-bar { top: 6px; left: 64px; }
+#skeleton { inset: 6px 0 0 64px; }
+.sk-spinner { border-radius: 0; border-top-color: var(--ink); }
+@media (max-width: 600px) { body { flex-direction: column; } .navbar { flex-direction: row; width: auto; height: 44px; border-right: 0; border-bottom: 1px solid var(--ink); overflow-x: auto; }
+  .navbar .brand { display: none; } .tab { height: 44px; padding: 0 12px; border-top: 0; border-left: 1px solid var(--ink); } .tab .vl { writing-mode: horizontal-tb; transform: none; } #skeleton { inset: 50px 0 0 0; } .load-bar { top: 50px; left: 0; } }
 </style>
 </head>
 <body>
@@ -108,19 +133,22 @@ body { display: flex; flex-direction: column; background: var(--bg); }
 
 <script>
 // ── Config (auto local / prod) ─────────────────────────────────────
+// Les widgets sont TOUJOURS resolus relativement au lanceur (jamais un site externe) :
+//  - disposition « source » (projects/tasks_app/index.html, ou serveur local) : <id>.html,
+//    whiteboard dans ../whiteboard/index.html ;
+//  - disposition « publiee » (published/taskflow/index.html) : <id>/ et whiteboard/.
+// Le lanceur sert donc la version du meme depot, quel que soit l'hebergement (GitHub Pages, serveur propre).
 const LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-const PROD  = 'https://nic01asfr.github.io/Widgets-Grist/taskflow/';
-// dev : les widgets sont resolus RELATIVEMENT au lanceur (tasks_app/<id>.html ; le
-// whiteboard est dans projects/whiteboard/), donc sur n'importe quel serveur de dev,
-// port ou worktree. prod : taskflow/<id>/
+const SOURCE = LOCAL || /\/projects\/tasks_app\//.test(location.pathname);
+const PROD  = new URL('./', location.href).href;
 function urlFor(id) {
   // Hors document Grist (dev local, page ouverte directement, apercu de la vitrine), personne ne repond derriere
   // le lanceur : ?demo garde les donnees d'exemple dans les iframes, sans attente.
   // (Grist ajoute ?access=… au lanceur : dans un document, jamais de donnees d'exemple.)
   const dansGrist = /[?&]access=/.test(location.search);
-  const q = '?shell=1' + (!dansGrist ? '&demo=1' : '');
-  if (id === 'whiteboard') return (LOCAL ? new URL('../whiteboard/index.html', location.href).href : PROD + 'whiteboard/') + q;
-  return (LOCAL ? new URL(id + '.html', location.href).href : PROD + id + '/') + q;
+  const q = '?shell=1' + (!dansGrist ? '&demo=1' : '') + (/[?&]lang=/.test(location.search) ? '&lang=' + LANG : '');
+  if (id === 'whiteboard') return (SOURCE ? new URL('../whiteboard/index.html', location.href).href : PROD + 'whiteboard/') + q;
+  return (SOURCE ? new URL(id + '.html', location.href).href : PROD + id + '/') + q;
 }
 
 // ── Onglets (statiques) ──
@@ -131,9 +159,18 @@ const TABS = [
   { id: 'calendar',   label: 'Calendar',   icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' },
   { id: 'plan',       label: 'Plan',       icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="21"/><rect x="5" y="11" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="13" rx="1"/><rect x="16" y="14" width="3" height="5" rx="1"/></svg>' },
   { id: 'cra',        label: 'Feuille de temps', icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
-  { id: 'orgchart',   label: 'Organigramme', icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg>' },
+  { id: 'projets',    label: 'Projets',    icon: '' },
   { id: 'whiteboard', label: 'Whiteboard', icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="3" y1="20" x2="21" y2="20"/><line x1="8" y1="17" x2="8" y2="20"/><line x1="16" y1="17" x2="16" y2="20"/></svg>' },
 ];
+// Langue (meme regle que core/taskflow-i18n.js) : ?lang=fr|de, sinon localStorage taskflow_lang, sinon allemand.
+// Le choix est partage avec les widgets (meme origine) ; ?lang est transmis aux iframes.
+const LANG = (function () {
+  try { const p = new URLSearchParams(location.search).get('lang'); if (p === 'fr' || p === 'de') return p; } catch (_) {}
+  try { const s = localStorage.getItem('taskflow_lang'); if (s === 'fr' || s === 'de') return s; } catch (_) {}
+  return 'de';
+})();
+const LABELS_DE = { calendar: 'Kalender', cra: 'Stundenzettel', projets: 'Projekte' };
+if (LANG === 'de') { TABS.forEach(function (t) { if (LABELS_DE[t.id]) t.label = LABELS_DE[t.id]; }); document.documentElement.lang = 'de'; }
 const LABELS = {}; TABS.forEach(function (t) { LABELS[t.id] = t.label; });
 
 const navbar   = document.getElementById('navbar');
@@ -156,8 +193,8 @@ window.addEventListener('message', function (event) {
 });
 
 // ── Barre d'onglets ──
-navbar.innerHTML = TABS.map(function (t) {
-  return '<button class="tab" data-id="' + t.id + '">' + t.icon + t.label + '</button>';
+navbar.innerHTML = '<div class="brand"><span>TaskFlow</span></div>' + TABS.map(function (t, i) {
+  return '<button class="tab" data-id="' + t.id + '" title="' + t.label + '">' + t.icon + '<span class="vl"><i>' + String(i + 1).padStart(2, '0') + '</i>' + t.label + '</span></button>';
 }).join('');
 navbar.querySelectorAll('.tab[data-id]').forEach(function (b) { b.onclick = function () { go(b.dataset.id); }; });
 
@@ -167,7 +204,7 @@ function go(id) {
   current = id;
   navbar.querySelectorAll('.tab[data-id]').forEach(function (t) { t.classList.toggle('active', t.dataset.id === id); });
   frame.classList.remove('visible');
-  skLabel.textContent = 'Chargement ' + LABELS[id] + '…';
+  skLabel.textContent = (LANG === 'de' ? 'Lade ' : 'Chargement ') + LABELS[id] + '…';
   skeleton.classList.add('visible');
   loadBar.classList.add('loading');
   frame.onload = function () {

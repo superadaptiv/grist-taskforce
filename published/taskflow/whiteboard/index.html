@@ -803,6 +803,96 @@ textarea { line-height: 1.45; }
 /* 17. Focus clavier visible sur ce qui s'ouvre : carte, ligne, barre. */
 .task-card:focus-visible, .task-row:focus-visible, .gantt-bar:focus-visible, .gantt-milestone:focus-visible,
 .event-bar:focus-visible, .week-event-bar:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* 18. Style « Büro-App » (16/12/2026, demande de Peter) : blanc, lignes noires, angles droits, pas d'ombre,
+       Inter en graisse fine, chiffres en mono. L'orange signal est reserve a « aujourd'hui », au retard et au survol.
+       Les couleurs passent par les jetons --kit-* (meme crochet que ThemeDef) : un theme Grist actif reste prioritaire,
+       car il pose ses --kit-* en style en ligne sur <html>. Maquette de reference : mockups/taskflow-bueroapp.html. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 300 600; font-display: swap;
+    src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap;
+    src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTOlOV.woff2) format('woff2'); }
+:root {
+    --ba-ink: #111; --ba-line: #dcdcdc; --ba-muted: #7a7a7a; --ba-hover: #f5f5f5; --ba-signal: #e8410c;
+    --ba-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --kit-accent: #111; --kit-accent-survol: #e8410c; --kit-accent-fond: #f0f0f0;
+    --kit-fond: #fff; --kit-surface: #fff; --kit-surface-2: #f5f5f5;
+    --kit-texte: #111; --kit-texte-2: #7a7a7a; --kit-bord: #dcdcdc;
+    --kit-ok: #0b8a5f; --kit-ok-fond: #e6f3ee; --kit-attention: #f29a00; --kit-attention-fond: #fdf3e0;
+    --kit-alerte: #d0103a; --kit-alerte-fond: #fbe7eb; --kit-info: #2457d6; --kit-info-fond: #e9eefb;
+    --ctl-r: 0px; --seg-r: 0px;
+    --weekend-bg: #f7f4f2;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --ba-ink: #ececec; --ba-line: #333; --ba-muted: #9a9a9a; --ba-hover: #1f1f1f;
+        --kit-accent: #ececec; --kit-accent-fond: #262626;
+        --kit-fond: #141414; --kit-surface: #141414; --kit-surface-2: #1f1f1f;
+        --kit-texte: #ececec; --kit-texte-2: #9a9a9a; --kit-bord: #333;
+        --kit-ok-fond: #10261e; --kit-attention-fond: #2a2110; --kit-alerte-fond: #2a1016; --kit-info-fond: #121b30;
+        --weekend-bg: #1b1918;
+    }
+}
+:root[data-theme="dark"] {
+    --ba-ink: #ececec; --ba-line: #333; --ba-muted: #9a9a9a; --ba-hover: #1f1f1f;
+    --kit-accent: #ececec; --kit-accent-fond: #262626;
+    --kit-fond: #141414; --kit-surface: #141414; --kit-surface-2: #1f1f1f;
+    --kit-texte: #ececec; --kit-texte-2: #9a9a9a; --kit-bord: #333;
+    --weekend-bg: #1b1918;
+}
+body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+/* Angles droits, pas d'ombre (comme la Büro-App 1.2+). Les pastilles d'avatar deviennent des carres. */
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
+/* Barre du haut : ligne noire dessous, titre fin et grand, boutons a filet noir, bouton principal noir. */
+.header { border-bottom: 1px solid var(--ba-ink); background: var(--kit-fond); }
+.header h1, .hz-title-text { font-weight: 300; letter-spacing: -0.02em; font-size: 1.6rem; }
+.header .hz-title svg { display: none; }
+.header .btn, .header .filter-btn, .header .icon-btn, .header .btn-nav, .header .btn-icon, .header select, .search-box input { border-color: var(--ba-ink); }
+.header .btn:hover, .header .filter-btn:hover, .header .icon-btn:hover, .header .btn-nav:hover { color: var(--ba-signal); background: var(--ba-hover); }
+.btn.primary, .btn-primary, .header .btn.primary { background: var(--ba-ink); border-color: var(--ba-ink); color: var(--kit-fond); }
+.btn.primary:hover, .btn-primary:hover, .header .btn.primary:hover { background: var(--ba-signal); border-color: var(--ba-signal); color: #fff; }
+/* Controle segmente : onglets texte, l'actif souligne en noir (comme les registres de la Büro-App). */
+.tf-seg { background: transparent; padding: 0; gap: 18px; }
+.header .tf-seg .btn { padding: 0 2px; height: var(--ctl-h); border-bottom: 3px solid transparent; font-weight: 400; }
+.header .tf-seg .btn:hover { background: transparent; color: var(--ba-signal); }
+.header .tf-seg .btn.active { background: transparent; color: var(--ba-ink); border-bottom-color: var(--ba-ink); }
+.current-period { font-weight: 400; }
+/* Etiquettes : petites capitales espacees ; chiffres : mono. */
+.tf-field-label, .fm-group-label, .filter-section-label, .panel-section-title { color: var(--ba-muted); font-weight: 500; letter-spacing: 0.08em; }
+.panel-count, .last-update { font-family: var(--ba-mono); }
+/* Fiche de tache : filet noir a gauche au lieu de l'ombre. */
+.panel { border-left: 1px solid var(--ba-ink); }
+.panel-header { border-bottom: 1px solid var(--ba-ink); }
+.panel-header .panel-title-edit { font-weight: 400; }
+.tf-modal { border: 1px solid var(--ba-ink); }
+.tf-tray { border-top-color: var(--ba-ink); border-bottom: 1px solid var(--ba-ink); }
+.tf-panel .filter-option:has(input:checked), .tf-panel .filter-check.active, .header .tf-panel .filter-btn.active,
+.header [data-tray-toggle].is-open, .tf-search-toggle.has-filter { background: var(--ba-ink); border-color: var(--ba-ink); color: var(--kit-fond); }
+.task-card:focus-visible, .task-row:focus-visible, .gantt-bar:focus-visible, .gantt-milestone:focus-visible,
+.event-bar:focus-visible, .week-event-bar:focus-visible { outline-color: var(--ba-signal); }
+.demo-badge { background: var(--ba-signal); color: #fff; }
+/* Aujourd'hui en orange signal, week-ends en gris chaud discret (plus de rouge), barres en aplat. */
+.day-cell.today, .month-day.today .day-number, .week-header-cell.today .week-header-date, .mini-day.today, .mini-day.exp.today { background: var(--ba-signal); color: #fff; }
+.grid-cell.today { background: color-mix(in srgb, var(--ba-signal) 6%, transparent); }
+.today-line { background: var(--ba-signal); }
+.today-line::before { color: var(--ba-signal); }
+.day-cell.weekend, .month-header-cell.weekend { color: var(--ba-muted); }
+.gantt-bar.p1, .event-bar.p1, .week-event-bar.p1 { background: var(--danger); }
+.gantt-bar.p2, .event-bar.p2, .week-event-bar.p2 { background: var(--warning); }
+.gantt-bar.p3, .event-bar.p3, .week-event-bar.p3 { background: var(--info); }
+.gantt-bar.p4, .event-bar.p4, .week-event-bar.p4 { background: #8c8c8c; }
+.panel-section-header { background: transparent; }
+/* Les variables des widgets sont rebranchees sur les jetons ci-dessus (le Calendrier redefinissait
+   des valeurs en dur apres son :root, qui ignoraient --kit-*). */
+:root {
+    --primary: var(--kit-accent); --primary-dark: var(--kit-accent-survol); --primary-light: var(--kit-accent-fond);
+    --success: var(--kit-ok); --success-light: var(--kit-ok-fond); --warning: var(--kit-attention); --warning-light: var(--kit-attention-fond);
+    --danger: var(--kit-alerte); --danger-light: var(--kit-alerte-fond); --info: var(--kit-info); --info-light: var(--kit-info-fond);
+    --bg: var(--kit-fond); --card-bg: var(--kit-surface); --surface: var(--kit-surface); --surface-2: var(--kit-surface-2);
+    --text: var(--kit-texte); --text-muted: var(--kit-texte-2); --text-light: var(--ba-muted);
+    --border: var(--kit-bord); --border-dark: var(--ba-ink); --p-50: var(--kit-accent-fond); --p-100: var(--kit-accent-fond);
+}
+.header h1, .hz-title-text { color: var(--ba-ink); }
 /* </taskflow-ui> */
 </style>
 </head>
@@ -1042,8 +1132,8 @@ const TF = (function () {
      * participe/adjectif (Valide, Termine, Livre...) : une phase active comme
      * "Realisation", "A valider", "En cours de validation" ou "Non termine"
      * ne doit jamais etre prise pour une cloture. ------------------------------ */
-    const DONE_HINT = /^\s*(?:termin[ée]e?s?|clos(?:e|es)?|cl[oô]tur[ée]e?s?|fini(?:e|s|es)?|achev[ée]e?s?|livr[ée]e?s?|r[ée]alis[ée]e?s?|compl[eè]t(?:e|es|[ée]e?s?)?|valid[ée]e?s?|done|closed|finished|completed?|delivered)(?![a-zà-ÿ])/i;
-    const DEAD_HINT = /^\s*(?:annul[ée]e?s?|abandonn[ée]e?s?|rejet[ée]e?s?|cancel(?:l?ed)?|caduc(?:que|s|ques)?|rejected|abandoned)(?![a-zà-ÿ])/i;
+    const DONE_HINT = /^\s*(?:termin[ée]e?s?|clos(?:e|es)?|cl[oô]tur[ée]e?s?|fini(?:e|s|es)?|achev[ée]e?s?|livr[ée]e?s?|r[ée]alis[ée]e?s?|compl[eè]t(?:e|es|[ée]e?s?)?|valid[ée]e?s?|erledigt|abgeschlossen|fertig(?:gestellt)?|geliefert|validiert|freigegeben|beendet|done|closed|finished|completed?|delivered)(?![a-zà-ÿ])/i;
+    const DEAD_HINT = /^\s*(?:annul[ée]e?s?|abandonn[ée]e?s?|rejet[ée]e?s?|cancel(?:l?ed)?|caduc(?:que|s|ques)?|rejected|abandoned|abgebrochen|storniert|verworfen|abgelehnt|annulliert|eingestellt)(?![a-zà-ÿ])/i;
 
     /* ----- Dates --------------------------------------------------------------
      * Une colonne Date de Grist stocke des SECONDES a MINUIT UTC. Les widgets
@@ -1566,7 +1656,8 @@ const TF = (function () {
     }
     // Libelle de periode a deux formes : complete (« Octobre 2026 ») et courte (« Oct. 26 »). Le CSS
     // bascule sur la courte quand la place manque ; l'info-bulle garde toujours la forme complete.
-    const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    // Langue de l'interface : voir core/taskflow-i18n.js (absent hors TaskFlow, ex. Whiteboard -> francais).
+    const MOIS_COURTS = (typeof TF_I18N !== 'undefined') ? TF_I18N.months('short') : ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     function monthShort(d) { const m = MOIS_COURTS[d.getMonth()]; return m.charAt(0).toUpperCase() + m.slice(1); }
     function monthYearShort(d) { return monthShort(d) + ' ' + String(d.getFullYear()).slice(-2); }
     function setPeriodLabel(long, short, id) {
@@ -1615,7 +1706,9 @@ const TF = (function () {
     const uiViewsField = () => ({ label: 'Vue', html: '<div class="tf-views"></div>' });
     // Menu « Affichage » : regroupe couleur, niveau, tri et les actions de vue. o = { fields: [{ label, html }], actions: [{ label, onclick, title }] }
     function uiDisplayMenu(o) {
-        const fields = (o.fields || []).map(f => '<label class="tf-field"><span class="tf-field-label">' + escAttr(f.label) + '</span>' + f.html + '</label>').join('');
+        // Choix de la langue (DE/FR), ajoute en fin de chaque menu Affichage des widgets TaskFlow.
+        const allFields = (o.fields || []).concat(typeof TF_I18N !== 'undefined' ? [TF_I18N.langField()] : []);
+        const fields = allFields.map(f => '<label class="tf-field"><span class="tf-field-label">' + escAttr(f.label) + '</span>' + f.html + '</label>').join('');
         const acts = (o.actions || []).map(a => '<button type="button" class="btn tf-menu-action"' + (a.id ? ' id="' + escAttr(a.id) + '"' : '') + ' onclick="' + escAttr(a.onclick) + '"' + (a.title ? ' title="' + escAttr(a.title) + '"' : '') + '>' + escAttr(a.label) + '</button>').join('');
         return '<div class="view-menu"><button type="button" class="btn" data-tray-toggle="display" aria-expanded="false" title="Options d\'affichage" aria-label="Affichage">' +
             uiIcon('sliders') + '<span class="btn-label">Affichage</span><span class="btn-label btn-chev">' + uiIcon('chevD', 12) + '</span></button>' +
@@ -3044,6 +3137,7 @@ const TF = (function () {
         monthYearShort: monthYearShort,
         monthShort: monthShort,
         ui: ui,
+        i18n: (typeof TF_I18N !== 'undefined') ? TF_I18N : null,
         seedStatusChoices: seedStatusChoices,
         setRefDisplayColumns: setRefDisplayColumns,
         parseCharges: parseCharges,

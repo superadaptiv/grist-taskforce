@@ -1,6 +1,6 @@
 {
   "name": "taskflow",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Suite de widgets de gestion de projet pour Grist",
   "authors": [
     {
@@ -14,7 +14,7 @@
       "name": "TaskFlow — Suite complète",
       "url": "",
       "accessLevel": "full",
-      "description": "Suite tout-en-un : Dashboard, Kanban, Gantt, Calendar, Plan, Feuille de temps, Organigramme, Whiteboard dans un seul widget"
+      "description": "Suite tout-en-un : Dashboard, Kanban, Gantt, Calendar, Plan, Feuille de temps, Projets, Whiteboard dans un seul widget"
     },
     {
       "widgetId": "taskflow-kanban",
@@ -56,14 +56,14 @@
       "name": "TaskFlow Feuille de temps",
       "url": "cra/",
       "accessLevel": "full",
-      "description": "Saisie hebdomadaire du temps passé par tâche, avec validation par le chef"
+      "description": "Saisie du temps passé par tâche, avec heure de début et de fin"
     },
     {
-      "widgetId": "taskflow-orgchart",
-      "name": "TaskFlow Organigramme",
-      "url": "orgchart/",
+      "widgetId": "taskflow-projets",
+      "name": "TaskFlow Projets",
+      "url": "projets/",
       "accessLevel": "full",
-      "description": "Annuaire et organigramme des entités, avec droits d'accès dérivés de la hiérarchie"
+      "description": "Créer et gérer les projets (numéro, ID, maître d'ouvrage, adresse), partagés avec l'AVA"
     }
   ]
 }
